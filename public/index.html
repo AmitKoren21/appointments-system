@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="app.title"></title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 data-i18n="app.title"></h1>
+    <nav>
+      <button class="tab active" data-tab="appointments" data-i18n="tabs.appointments"></button>
+      <button class="tab" data-tab="customers" data-i18n="tabs.customers"></button>
+      <button class="tab" data-tab="services" data-i18n="tabs.services"></button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="message" class="message hidden"></div>
+
+    <!-- Appointments screen -->
+    <section id="appointments" class="panel">
+      <div class="card">
+        <h2 data-i18n="appointments.newTitle"></h2>
+        <form id="appointment-form">
+          <label><span data-i18n="appointments.customer"></span>
+            <select id="appt-customer" required></select>
+          </label>
+          <label><span data-i18n="appointments.service"></span>
+            <select id="appt-service" required></select>
+          </label>
+          <label><span data-i18n="appointments.date"></span>
+            <input type="date" id="appt-date" required>
+          </label>
+          <label><span data-i18n="appointments.time"></span>
+            <input type="time" id="appt-time" step="900" required>
+          </label>
+          <label class="wide"><span data-i18n="appointments.notes"></span>
+            <input type="text" id="appt-notes" data-i18n-placeholder="appointments.notesPlaceholder">
+          </label>
+          <button type="submit" data-i18n="appointments.submit"></button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h2 data-i18n="appointments.dayTitle"></h2>
+          <input type="date" id="day-filter">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="appointments.time"></th>
+              <th data-i18n="appointments.customer"></th>
+              <th data-i18n="appointments.phone"></th>
+              <th data-i18n="appointments.service"></th>
+              <th data-i18n="appointments.price"></th>
+              <th data-i18n="appointments.status"></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="appointments-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Customers screen -->
+    <section id="customers" class="panel hidden">
+      <div class="card">
+        <h2 id="customer-form-title" data-i18n="customers.addTitle"></h2>
+        <form id="customer-form">
+          <input type="hidden" id="cust-id">
+          <label><span data-i18n="customers.fullName"></span> <input type="text" id="cust-name" required></label>
+          <label><span data-i18n="customers.phone"></span> <input type="tel" id="cust-phone" required></label>
+          <label><span data-i18n="customers.email"></span> <input type="email" id="cust-email"></label>
+          <button type="submit" data-i18n="common.save"></button>
+          <button type="button" id="cust-cancel" class="secondary hidden" data-i18n="customers.cancelEdit"></button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h2 data-i18n="customers.listTitle"></h2>
+          <input type="search" id="customer-search" data-i18n-placeholder="customers.searchPlaceholder">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="customers.name"></th>
+              <th data-i18n="customers.phone"></th>
+              <th data-i18n="customers.email"></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="customers-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Services screen -->
+    <section id="services" class="panel hidden">
+      <div class="card">
+        <h2 data-i18n="services.addTitle"></h2>
+        <form id="service-form">
+          <label><span data-i18n="services.serviceName"></span> <input type="text" id="srv-name" required></label>
+          <label><span data-i18n="services.durationMinutes"></span> <input type="number" id="srv-duration" min="5" step="5" required></label>
+          <label><span data-i18n="services.priceShekel"></span> <input type="number" id="srv-price" min="0" required></label>
+          <button type="submit" data-i18n="common.add"></button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 data-i18n="services.listTitle"></h2>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="services.name"></th>
+              <th data-i18n="services.duration"></th>
+              <th data-i18n="services.price"></th>
+            </tr>
+          </thead>
+          <tbody id="services-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="locales/he.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

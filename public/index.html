@@ -7,17 +7,63 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Login / sign up screen (shown when not logged in) -->
+  <div id="auth-screen" class="hidden">
+    <header>
+      <h1 data-i18n="app.title"></h1>
+    </header>
+    <main class="auth-main">
+      <div id="auth-message" class="message hidden"></div>
+
+      <div class="card" id="login-card">
+        <h2 data-i18n="auth.loginTitle"></h2>
+        <form id="login-form" class="stacked">
+          <label><span data-i18n="auth.email"></span> <input type="email" id="login-email" dir="ltr" required></label>
+          <label><span data-i18n="auth.password"></span> <input type="password" id="login-password" dir="ltr" required></label>
+          <button type="submit" data-i18n="auth.login"></button>
+        </form>
+        <p class="switch"><span data-i18n="auth.noAccount"></span> <a href="#" id="to-signup" data-i18n="auth.toSignup"></a></p>
+      </div>
+
+      <div class="card hidden" id="signup-card">
+        <h2 data-i18n="auth.signupTitle"></h2>
+        <form id="signup-form" class="stacked">
+          <label><span data-i18n="auth.businessName"></span> <input type="text" id="signup-name" required></label>
+          <label><span data-i18n="auth.email"></span> <input type="email" id="signup-email" dir="ltr" required></label>
+          <label><span data-i18n="auth.password"></span> <input type="password" id="signup-password" dir="ltr" minlength="6" required>
+            <small data-i18n="auth.passwordHint"></small></label>
+          <label><span data-i18n="auth.slug"></span> <input type="text" id="signup-slug" dir="ltr" pattern="[a-z0-9\-]{3,30}" required>
+            <small data-i18n="auth.slugHint"></small></label>
+          <button type="submit" data-i18n="auth.signup"></button>
+        </form>
+        <p class="switch"><span data-i18n="auth.hasAccount"></span> <a href="#" id="to-login" data-i18n="auth.toLogin"></a></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Business screen (shown after logging in) -->
+  <div id="app-screen" class="hidden">
   <header>
-    <h1 data-i18n="app.title"></h1>
+    <div>
+      <h1 data-i18n="app.title"></h1>
+      <div id="business-name" class="business-name"></div>
+    </div>
     <nav>
       <button class="tab active" data-tab="appointments" data-i18n="tabs.appointments"></button>
       <button class="tab" data-tab="customers" data-i18n="tabs.customers"></button>
       <button class="tab" data-tab="services" data-i18n="tabs.services"></button>
+      <button type="button" id="logout" class="tab" data-i18n="auth.logout"></button>
     </nav>
   </header>
 
   <main>
     <div id="message" class="message hidden"></div>
+
+    <div class="booking-link">
+      <span data-i18n="auth.bookingLink"></span>
+      <a id="booking-link" href="#" target="_blank" dir="ltr"></a>
+      <button type="button" id="copy-link" class="small secondary" data-i18n="auth.copy"></button>
+    </div>
 
     <!-- Appointments screen -->
     <section id="appointments" class="panel">
@@ -72,7 +118,7 @@
         <form id="customer-form">
           <input type="hidden" id="cust-id">
           <label><span data-i18n="customers.fullName"></span> <input type="text" id="cust-name" required></label>
-          <label><span data-i18n="customers.phone"></span> <input type="tel" id="cust-phone" required></label>
+          <label><span data-i18n="customers.phone"></span> <input type="tel" id="cust-phone" dir="ltr" required></label>
           <label><span data-i18n="customers.email"></span> <input type="email" id="cust-email"></label>
           <button type="submit" data-i18n="common.save"></button>
           <button type="button" id="cust-cancel" class="secondary hidden" data-i18n="customers.cancelEdit"></button>
@@ -124,9 +170,12 @@
       </div>
     </section>
   </main>
+  </div>
 
   <script src="locales/he.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <!-- Only exists in dev mode (pnpm dev); ignored otherwise -->
+  <script src="/dev-reload.js" onerror="this.remove()"></script>
 </body>
 </html>

@@ -1,0 +1,79 @@
+// Business sign up, log in, and "who am I"
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const pool = require('../db');
+const { createToken, requireAuth } = require('../auth');
+const { isValidEmail, isValidSlug } = require('../validation');
+const router = express.Router();
+
+const MIN_PASSWORD_LENGTH = 6;
+
+// POST /api/auth/signup - create a business account
+router.post('/signup', async (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const slug = String(req.body.slug || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+
+    if (!name || !email || !slug || !password) {
+      return res.status(400).json({ error: 'AUTH_FIELDS_REQUIRED' });
+    }
+    if (!isValidEmail(email)) return res.status(400).json({ error: 'EMAIL_INVALID' });
+    if (!isValidSlug(slug)) return res.status(400).json({ error: 'SLUG_INVALID' });
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
+    }
+
+    // Store only a hash of the password (bcrypt adds a random salt)
+    const passwordHash = await bcrypt.hash(password, 10);
+    const result = await pool.query(
+      `INSERT INTO businesses (name, slug, email, password_hash)
+       VALUES ($1, $2, $3, $4) RETURNING id, name, slug, email`,
+      [name, slug, email, passwordHash]
+    );
+    const business = result.rows[0];
+    res.status(201).json({ token: createToken(business.id), business });
+  } catch (err) {
+    if (err.code === '23505') { // UNIQUE violation
+      const field = err.constraint && err.constraint.includes('slug') ? 'SLUG_EXISTS' : 'EMAIL_EXISTS';
+      return res.status(409).json({ error: field });
+    }
+    next(err);
+  }
+});
+
+// POST /api/auth/login - check email + password and return a token
+router.post('/login', async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+    if (!email || !password) return res.status(400).json({ error: 'AUTH_FIELDS_REQUIRED' });
+
+    const result = await pool.query('SELECT * FROM businesses WHERE email = $1', [email]);
+    const business = result.rows[0];
+
+    // Same error for "no such email" and "wrong password", so we don't reveal which emails exist
+    const ok = business && (await bcrypt.compare(password, business.password_hash));
+    if (!ok) return res.status(401).json({ error: 'INVALID_CREDENTIALS' });
+
+    res.json({
+      token: createToken(business.id),
+      business: { id: business.id, name: business.name, slug: business.slug, email: business.email },
+    });
+  } catch (err) { next(err); }
+});
+
+// GET /api/auth/me - the logged-in business
+router.get('/me', requireAuth, async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, name, slug, email FROM businesses WHERE id = $1',
+      [req.businessId]
+    );
+    if (result.rowCount === 0) return res.status(401).json({ error: 'UNAUTHORIZED' });
+    res.json(result.rows[0]);
+  } catch (err) { next(err); }
+});
+
+module.exports = router;

@@ -1,12 +1,43 @@
-// Runs schema.sql to create the tables and sample data
+// Creates the tables (schema.sql) and adds a demo business with sample data
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 const pool = require('./db');
+
+const DEMO_EMAIL = 'demo@example.com';
+const DEMO_PASSWORD = '123456';
 
 async function init() {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
   await pool.query(sql);
+
+  // Demo business (passwords are never stored as plain text, only as a hash)
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const business = await pool.query(
+    `INSERT INTO businesses (name, slug, email, password_hash)
+     VALUES ($1, $2, $3, $4) RETURNING id`,
+    ['מספרת דוגמה', 'demo', DEMO_EMAIL, passwordHash]
+  );
+  const businessId = business.rows[0].id;
+
+  await pool.query(
+    `INSERT INTO services (business_id, name, duration_minutes, price) VALUES
+       ($1, 'תספורת נשים', 45, 120),
+       ($1, 'תספורת גברים', 30, 70),
+       ($1, 'צבע', 90, 250),
+       ($1, 'פן', 30, 80)`,
+    [businessId]
+  );
+
+  await pool.query(
+    `INSERT INTO customers (business_id, full_name, phone, email) VALUES
+       ($1, 'דנה כהן', '0501234567', 'dana@example.com'),
+       ($1, 'יוסי לוי', '0527654321', NULL)`,
+    [businessId]
+  );
+
   console.log('Database created successfully');
+  console.log(`Demo login: ${DEMO_EMAIL} / ${DEMO_PASSWORD} (booking page: /book/demo)`);
   await pool.end();
 }
 

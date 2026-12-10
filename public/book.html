@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="booking.title"></title>
+  <!-- Absolute paths ("/style.css"), because this page is opened at /book/<slug> -->
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="business-title"></h1>
+      <div class="business-name" data-i18n="booking.title"></div>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div id="message" class="message hidden"></div>
+
+    <!-- Booking form -->
+    <div class="card" id="booking-card">
+      <form id="booking-form" class="stacked">
+        <label><span data-i18n="booking.service"></span>
+          <select id="book-service" required></select>
+        </label>
+        <div class="two-cols">
+          <label><span data-i18n="booking.date"></span> <input type="date" id="book-date" required></label>
+          <label><span data-i18n="booking.time"></span> <input type="time" id="book-time" step="900" required></label>
+        </div>
+        <label><span data-i18n="booking.fullName"></span> <input type="text" id="book-name" autocomplete="name" required></label>
+        <label><span data-i18n="booking.phone"></span>
+          <input type="tel" id="book-phone" dir="ltr" autocomplete="tel" data-i18n-placeholder="booking.phonePlaceholder" required>
+        </label>
+        <label><span data-i18n="booking.notes"></span>
+          <input type="text" id="book-notes" data-i18n-placeholder="booking.notesPlaceholder">
+        </label>
+        <button type="submit" data-i18n="booking.submit"></button>
+      </form>
+    </div>
+
+    <!-- Shown after a successful booking -->
+    <div class="card hidden success-card" id="success-card">
+      <h2 data-i18n="booking.successTitle"></h2>
+      <p id="success-text"></p>
+      <button type="button" id="book-another" class="secondary" data-i18n="booking.bookAnother"></button>
+    </div>
+  </main>
+
+  <script src="/locales/he.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/book.js"></script>
+  <!-- Only exists in dev mode (pnpm dev); ignored otherwise -->
+  <script src="/dev-reload.js" onerror="this.remove()"></script>
+</body>
+</html>

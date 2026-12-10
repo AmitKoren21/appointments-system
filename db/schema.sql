@@ -1,28 +1,44 @@
 -- Appointment management system - database schema
+-- Every business has its own services, customers and appointments.
 DROP TABLE IF EXISTS appointments;
 DROP TABLE IF EXISTS services;
 DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS businesses;
 
--- Customers
-CREATE TABLE customers (
-  id         SERIAL PRIMARY KEY,
-  full_name  VARCHAR(100) NOT NULL,
-  phone      VARCHAR(20)  NOT NULL UNIQUE,
-  email      VARCHAR(100),
-  created_at TIMESTAMP DEFAULT NOW()
+-- Businesses: the only users who log in
+CREATE TABLE businesses (
+  id            SERIAL PRIMARY KEY,
+  name          VARCHAR(100) NOT NULL,
+  slug          VARCHAR(30)  NOT NULL UNIQUE,  -- used in the booking link: /book/<slug>
+  email         VARCHAR(100) NOT NULL UNIQUE,
+  password_hash VARCHAR(100) NOT NULL,
+  created_at    TIMESTAMP DEFAULT NOW()
 );
 
--- Services (haircut, color, etc.)
+-- Customers: no login, identified by phone number within a business
+CREATE TABLE customers (
+  id          SERIAL PRIMARY KEY,
+  business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  full_name   VARCHAR(100) NOT NULL,
+  phone       VARCHAR(20)  NOT NULL,
+  email       VARCHAR(100),
+  created_at  TIMESTAMP DEFAULT NOW(),
+  UNIQUE (business_id, phone)  -- the same phone can be a customer of several businesses
+);
+
+-- Services (haircut, treatment, etc.)
 CREATE TABLE services (
   id               SERIAL PRIMARY KEY,
+  business_id      INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
   name             VARCHAR(100) NOT NULL,
   duration_minutes INTEGER NOT NULL CHECK (duration_minutes > 0),
   price            NUMERIC(8,2) NOT NULL CHECK (price >= 0)
 );
 
--- Appointments: each one belongs to one customer and one service
+-- Appointments: each one belongs to one business, one customer and one service
 CREATE TABLE appointments (
   id          SERIAL PRIMARY KEY,
+  business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
   customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
   service_id  INTEGER NOT NULL REFERENCES services(id),
   start_time  TIMESTAMP NOT NULL,
@@ -33,15 +49,4 @@ CREATE TABLE appointments (
   CHECK (end_time > start_time)
 );
 
-CREATE INDEX idx_appointments_start ON appointments(start_time);
-
--- Sample data
-INSERT INTO services (name, duration_minutes, price) VALUES
-  ('תספורת נשים', 45, 120),
-  ('תספורת גברים', 30, 70),
-  ('צבע', 90, 250),
-  ('פן', 30, 80);
-
-INSERT INTO customers (full_name, phone, email) VALUES
-  ('דנה כהן', '050-1234567', 'dana@example.com'),
-  ('יוסי לוי', '052-7654321', NULL);
+CREATE INDEX idx_appointments_business_start ON appointments(business_id, start_time);

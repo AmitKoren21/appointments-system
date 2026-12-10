@@ -107,3 +107,37 @@ tr.cancelled td:last-child { text-decoration: none; }
 
 .hidden { display: none !important; }
 .empty { text-align: center; color: var(--color-text-muted); padding: 16px; }
+
+/* ---------- Login, sign up and booking page ---------- */
+.auth-main { max-width: 440px; }
+
+form.stacked { flex-direction: column; align-items: stretch; }
+form.stacked label { width: 100%; }
+form.stacked button { align-self: flex-start; margin-top: 4px; }
+label small { color: var(--color-text-muted); font-size: .8rem; }
+
+.two-cols { display: flex; gap: 12px; }
+.two-cols label { flex: 1; }
+
+.switch { margin: 16px 0 0; font-size: .9rem; color: var(--color-text-muted); }
+a { color: var(--color-accent); }
+
+.business-name { font-size: .9rem; opacity: .85; margin-top: 2px; }
+
+/* Booking link bar on the business screen */
+.booking-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--color-accent-light);
+  color: var(--color-primary);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  font-size: .9rem;
+}
+.booking-link a { font-weight: 600; word-break: break-all; }
+
+.success-card { text-align: center; }
+.success-card h2 { color: var(--color-success); }

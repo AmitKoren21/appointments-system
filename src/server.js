@@ -3,17 +3,33 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 
+const authRouter = require('./routes/auth');
+const publicRouter = require('./routes/public');
 const customersRouter = require('./routes/customers');
 const servicesRouter = require('./routes/services');
 const appointmentsRouter = require('./routes/appointments');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const isDev = process.argv.includes('--dev'); // set by "pnpm dev"
 
 app.use(express.json()); // parse JSON request bodies
+
+// Dev mode: reload the browser automatically when files change
+if (isDev) {
+  require('./devReload')(app, path.join(__dirname, '..', 'public'));
+}
+
 app.use(express.static(path.join(__dirname, '..', 'public'))); // serve the front-end files
 
+// Customer booking page: /book/<business slug>
+app.get('/book/:slug', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'public', 'book.html'));
+});
+
 // API routes
+app.use('/api/auth', authRouter);       // business sign up and log in
+app.use('/api/public', publicRouter);   // booking page, no login
 app.use('/api/customers', customersRouter);
 app.use('/api/services', servicesRouter);
 app.use('/api/appointments', appointmentsRouter);

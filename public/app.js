@@ -2,20 +2,30 @@
 
 // ---------- Helpers ----------
 
-// Send a request to the server and return the response. On error, throw it with the server's message
+// The login token is kept in the browser between visits
+const TOKEN_KEY = 'token';
+const getToken = () => localStorage.getItem(TOKEN_KEY);
+
+// Send a request to the server and return the response. On error, throw it with the server's message.
+// Adds the login token to every request.
 async function api(url, options = {}) {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+  const headers = { 'Content-Type': 'application/json' };
+  if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
+
+  const res = await fetch(url, { ...options, headers });
   if (res.status === 204) return null;
   const data = await res.json();
+
+  // Token missing or expired: go back to the login screen
+  if (res.status === 401 && getToken()) {
+    logout();
+  }
   if (!res.ok) throw new Error(data.error ? t(`errors.${data.error}`) : t('common.error'));
   return data;
 }
 
-function showMessage(text, type = 'success') {
-  const box = document.getElementById('message');
+function showMessage(text, type = 'success', boxId = 'message') {
+  const box = document.getElementById(boxId);
   box.textContent = text;
   box.className = `message ${type}`;
   clearTimeout(showMessage.timer);
@@ -41,9 +51,9 @@ function formatTime(value) {
 }
 
 // ---------- Tab switching ----------
-document.querySelectorAll('.tab').forEach((btn) => {
+document.querySelectorAll('.tab[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab[data-tab]').forEach((b) => b.classList.remove('active'));
     document.querySelectorAll('.panel').forEach((p) => p.classList.add('hidden'));
     btn.classList.add('active');
     document.getElementById(btn.dataset.tab).classList.remove('hidden');
@@ -212,6 +222,68 @@ document.getElementById('appointment-form').addEventListener('submit', async (e)
 
 document.getElementById('day-filter').addEventListener('change', loadAppointments);
 
+// ---------- Login and sign up ----------
+function showAuthScreen() {
+  document.getElementById('app-screen').classList.add('hidden');
+  document.getElementById('auth-screen').classList.remove('hidden');
+}
+
+function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  showAuthCard('login');
+  showAuthScreen();
+}
+
+// Show the login card or the sign up card
+function showAuthCard(name) {
+  document.getElementById('login-card').classList.toggle('hidden', name !== 'login');
+  document.getElementById('signup-card').classList.toggle('hidden', name !== 'signup');
+  document.getElementById('auth-message').classList.add('hidden');
+}
+
+document.getElementById('to-signup').addEventListener('click', (e) => { e.preventDefault(); showAuthCard('signup'); });
+document.getElementById('to-login').addEventListener('click', (e) => { e.preventDefault(); showAuthCard('login'); });
+document.getElementById('logout').addEventListener('click', logout);
+
+// Both forms get back { token, business }: save the token and open the business screen
+async function handleAuth(url, body) {
+  try {
+    const result = await api(url, { method: 'POST', body: JSON.stringify(body) });
+    localStorage.setItem(TOKEN_KEY, result.token);
+    document.getElementById('login-form').reset();
+    document.getElementById('signup-form').reset();
+    await startApp();
+  } catch (err) { showMessage(err.message, 'error', 'auth-message'); }
+}
+
+document.getElementById('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  handleAuth('/api/auth/login', {
+    email: document.getElementById('login-email').value,
+    password: document.getElementById('login-password').value,
+  });
+});
+
+document.getElementById('signup-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  handleAuth('/api/auth/signup', {
+    name: document.getElementById('signup-name').value,
+    email: document.getElementById('signup-email').value,
+    password: document.getElementById('signup-password').value,
+    slug: document.getElementById('signup-slug').value,
+  });
+});
+
+// Typing the booking link name: keep it lowercase, no spaces
+document.getElementById('signup-slug').addEventListener('input', (e) => {
+  e.target.value = e.target.value.toLowerCase().replace(/\s+/g, '-');
+});
+
+document.getElementById('copy-link').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(document.getElementById('booking-link').href);
+  showMessage(t('auth.copied'));
+});
+
 // ---------- Initial load ----------
 async function refreshAll() {
   await Promise.all([
@@ -221,8 +293,25 @@ async function refreshAll() {
   ]);
 }
 
+// Open the business screen: show the business name and booking link, then load its data
+async function startApp() {
+  try {
+    const business = await api('/api/auth/me');
+    document.getElementById('business-name').textContent = business.name;
+    const link = document.getElementById('booking-link');
+    link.href = `${location.origin}/book/${business.slug}`;
+    link.textContent = link.href;
+
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-screen').classList.remove('hidden');
+    await Promise.all([loadServices(), refreshAll()]);
+  } catch (err) {
+    if (getToken()) showMessage(t('common.serverUnavailable', { message: err.message }), 'error');
+  }
+}
+
 applyTranslations();
 document.getElementById('day-filter').value = today();
 document.getElementById('appt-date').value = today();
-Promise.all([loadServices(), refreshAll()])
-  .catch((err) => showMessage(t('common.serverUnavailable', { message: err.message }), 'error'));
+if (getToken()) startApp();
+else showAuthScreen();

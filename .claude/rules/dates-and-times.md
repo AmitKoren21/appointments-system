@@ -1,0 +1,51 @@
+---
+paths:
+  - "src/**/*.js"
+  - "public/**/*.js"
+  - "db/**/*"
+---
+
+# Dates and times
+
+The system works in Israel time only. There is no time zone conversion anywhere.
+
+## Storage
+
+- Appointment moments are `TIMESTAMP` (without time zone): `start_time`, `end_time`.
+- Weekly working hours use `TIME` (`09:00`) and a weekday number `0-6` (0 = Sunday, like
+  JavaScript's `getDay()`).
+- Specific days off use `DATE`.
+- `src/db.js` makes `pg` return `TIMESTAMP` as plain text (`"2027-01-05 10:00:00"`). Keep it that way.
+
+## Formats
+
+| Where | Format | Example |
+| --- | --- | --- |
+| API in/out, database | `YYYY-MM-DD HH:MM[:SS]` | `2027-01-05 10:00` |
+| Date only | `YYYY-MM-DD` | `2027-01-05` |
+| Time only | `HH:MM` | `09:30` |
+| Shown to the user | `DD/MM/YYYY`, `HH:MM` (24h) | `05/01/2027`, `09:30` |
+
+## Calculations
+
+- Do time math in **minutes since midnight** (integers), e.g. `09:30` → `570`. Convert with two small
+  helpers (`toMinutes('09:30')`, `toTime(570)`), not with `Date` objects. This avoids time zone and
+  daylight-saving surprises and is easy to explain.
+- In SQL, use `timestamp + make_interval(mins => $n)` for "start + duration".
+- Slots start every `SLOT_MINUTES = 15` minutes. A service may be longer than one slot.
+- An appointment fits a free gap when `slot_start + duration <= gap_end`.
+- Compare `"HH:MM"` or `"YYYY-MM-DD HH:MM"` strings only when both have the exact same format;
+  otherwise convert to minutes first.
+
+## In the browser
+
+- Today's date: build `YYYY-MM-DD` from local `getFullYear()/getMonth()/getDate()`, never from
+  `toISOString()` (that's UTC and can give yesterday's date).
+- Format for display by cutting the string (`value.slice(11, 16)` for the time) instead of
+  `new Date(value)`.
+- `<input type="date">` and `<input type="time">` already use `YYYY-MM-DD` and `HH:MM`.
+
+## Rules
+
+- No bookings in the past (compare with the current Israel time on the server).
+- Bookings must fit inside the employee's working hours for that weekday and not on a day off.

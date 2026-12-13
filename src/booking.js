@@ -1,11 +1,22 @@
 // Booking logic shared by the business screen and the public booking page
 const pool = require('./db');
 
+// The current local time as "YYYY-MM-DD HH:MM". The server runs in Israel, so local time is Israel time.
+function nowDateTime() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 // Books an appointment if the time is free.
 // Pass either customerId (existing customer) or newCustomer: { fullName, phone }
 // (public booking page - the customer is saved only if the booking succeeds).
+// startTime must already be a valid "YYYY-MM-DD HH:MM" (checked by the route).
 // Returns { appointment } on success, or { error, status } if it can't be booked.
 async function createAppointment({ businessId, customerId, newCustomer, serviceId, startTime, notes }) {
+  // No bookings in the past. Both strings have the same format, so comparing them as text works.
+  if (startTime < nowDateTime()) return { status: 400, error: 'TIME_IN_PAST' };
+
   const client = await pool.connect();
   try {
     // Everything below runs in one transaction

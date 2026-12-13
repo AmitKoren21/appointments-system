@@ -50,3 +50,10 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Search | Type part of a name or phone | List filters |
 | Delete customer | Delete one with appointments | Customer and their appointments are gone |
 | Add service | Name, duration, price | Appears in the list and in the booking forms |
+
+## Server robustness
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Broken JSON | `curl -X POST localhost:3002/api/auth/login -H 'Content-Type: application/json' -d '{bad'` | 400 `{"error":"INVALID_JSON"}` |
+| Body too large | POST a JSON body over 20kb to `/api/auth/login` | 413 `{"error":"BODY_TOO_LARGE"}` |

@@ -56,4 +56,7 @@ A start time before the current Israel time is 400 `TIME_IN_PAST`, on both booki
 ## Status codes
 
 400 invalid input · 401 not logged in / bad credentials · 404 not found (including other
-businesses' records) · 409 conflict · 500 `SERVER_ERROR`.
+businesses' records) · 409 conflict · 413 `BODY_TOO_LARGE` · 500 `SERVER_ERROR`.
+
+Any endpoint: a body that isn't valid JSON is 400 `INVALID_JSON`; a body over 20kb is 413
+`BODY_TOO_LARGE`.

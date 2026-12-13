@@ -1,6 +1,9 @@
 // Login tokens (JWT) and the middleware that protects the business routes
 const jwt = require('jsonwebtoken');
 
+// How much work bcrypt does per hash (2^10 rounds): slow for attackers, fast enough for logins
+const BCRYPT_ROUNDS = 10;
+
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-me';
 if (!process.env.JWT_SECRET) {
   console.warn('Warning: JWT_SECRET is not set in .env, using an insecure default');
@@ -27,4 +30,4 @@ function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { createToken, requireAuth };
+module.exports = { BCRYPT_ROUNDS, createToken, requireAuth };

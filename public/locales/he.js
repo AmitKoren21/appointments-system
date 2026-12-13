@@ -114,6 +114,8 @@ const he = {
     SERVICE_FIELDS_INVALID: 'יש למלא שם, משך חיובי ומחיר תקין',
     SERVICE_NOT_FOUND: 'השירות לא נמצא',
     DATE_REQUIRED: 'יש לבחור תאריך',
+    DATE_INVALID: 'התאריך לא תקין',
+    START_TIME_INVALID: 'מועד התור לא תקין',
     APPOINTMENT_FIELDS_REQUIRED: 'יש לבחור לקוח, שירות ומועד',
     APPOINTMENT_OVERLAP: 'השעה הזו תפוסה - יש תור אחר שחופף לה',
     APPOINTMENT_NOT_FOUND: 'התור לא נמצא',
@@ -128,6 +130,8 @@ const he = {
     BUSINESS_NOT_FOUND: 'העסק לא נמצא',
     BOOKING_FIELDS_REQUIRED: 'יש למלא שירות, מועד, שם וטלפון',
     TIME_IN_PAST: 'אי אפשר לקבוע תור בזמן שכבר עבר',
+    INVALID_JSON: 'הבקשה לא תקינה',
+    BODY_TOO_LARGE: 'הבקשה גדולה מדי',
     SERVER_ERROR: 'שגיאת שרת',
   },
 };

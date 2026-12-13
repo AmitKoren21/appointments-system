@@ -3,16 +3,18 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const pool = require('./db');
+const { BCRYPT_ROUNDS } = require('./auth');
 
 const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = '123456';
 
+// Drops and recreates all tables, then adds the demo business with services and customers
 async function init() {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
   await pool.query(sql);
 
   // Demo business (passwords are never stored as plain text, only as a hash)
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, BCRYPT_ROUNDS);
   const business = await pool.query(
     `INSERT INTO businesses (name, slug, email, password_hash)
      VALUES ($1, $2, $3, $4) RETURNING id`,

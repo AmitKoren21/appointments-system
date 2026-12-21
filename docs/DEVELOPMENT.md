@@ -52,6 +52,7 @@ pnpm dev
 | `password authentication failed` | username/password in `DATABASE_URL` don't match PostgreSQL |
 | `relation "businesses" does not exist` | run `pnpm db:init` |
 | `EADDRINUSE` | the port is taken; change `PORT` in `.env` (Vite picks the next free port by itself and prints it) |
+| `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | a package in `pnpm-lock.yaml` is less than a day old. Don't turn the rule off: pin the newest version that is at least a day old (`pnpm add -D vite@<version>`) and commit the new lockfile |
 | `Cannot GET /` on port 3002 | `dist/` was not built: use `pnpm start`, or `pnpm dev` and port 5173 |
 | Booking page in dev shows the business screen | open `/book/<slug>` on 5173 after restarting `pnpm dev` (the rewrite is in `vite.config.mjs`) |
 | Old client version on port 3002 | run `pnpm build` again (or just `pnpm start`) |

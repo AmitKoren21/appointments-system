@@ -29,8 +29,10 @@ There are two kinds of users:
 
 ## Authentication
 
-- **Sign up** (`POST /api/auth/signup`) stores a bcrypt hash of the password (never the password).
-- **Log in** (`POST /api/auth/login`) compares the password with `bcrypt.compare` and returns a JWT
+- **Sign up** (`POST /api/auth/signup`) stores a bcrypt hash of the password (never the password),
+  with `BCRYPT_ROUNDS = 10` from `src/auth.js` (the demo seed in `src/initDb.js` uses the same value).
+- **Log in** (`POST /api/auth/login`) reads only `id, name, slug, email, password_hash` of the
+  business (never `SELECT *`), compares the password with `bcrypt.compare` and returns a JWT
   signed with `JWT_SECRET`. The token holds `{ businessId }` and expires after 7 days.
 - The client keeps the token in `localStorage` and sends `Authorization: Bearer <token>` on every
   request. A 401 answer sends the user back to the login screen.
@@ -60,8 +62,14 @@ All bookings, from the business screen and from the public page, go through
    doesn't leave a new customer behind.
 6. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
 
+Steps 3-6 are small helpers in the same file (`getServiceDuration()`, `hasOverlap()`,
+`upsertCustomer()`, `insertAppointment()`), so `createAppointment()` reads as the list above.
+It never touches `req`/`res`: it returns `{ appointment }` or `{ error, status }`, and the route
+turns that into the HTTP answer.
+
 Complexity: with an index on `(business_id, start_time)`, the overlap query checks only that
-business's appointments around the requested time.
+business's appointments around the requested time: about O(log n + k), where n is the number of
+the business's appointments and k the rows checked near the requested time.
 
 ## Internationalization (i18n)
 

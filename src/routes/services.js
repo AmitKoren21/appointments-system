@@ -20,16 +20,16 @@ router.get('/', async (req, res, next) => {
 // POST /api/services - add a service
 router.post('/', async (req, res, next) => {
   try {
-    const { name, duration_minutes, price } = req.body;
-    const duration = Number(duration_minutes);
-    const cost = Number(price);
+    const name = String(req.body.name || '').trim();
+    const duration = Number(req.body.duration_minutes);
+    const cost = Number(req.body.price);
     if (!name || !(duration > 0) || !(cost >= 0)) {
       return res.status(400).json({ error: 'SERVICE_FIELDS_INVALID' });
     }
     const result = await pool.query(
       `INSERT INTO services (business_id, name, duration_minutes, price)
        VALUES ($1, $2, $3, $4) RETURNING *`,
-      [req.businessId, name.trim(), duration, cost]
+      [req.businessId, name, duration, cost]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) { next(err); }

@@ -27,7 +27,9 @@
 - Every file starts with a one-line comment that says what it is for
   (`// Appointments management for the logged-in business`).
 - Order inside a file: requires, constants, helper functions, routes or main code, `module.exports`.
-- One `module.exports = { ... }` at the bottom, listing everything the file shares.
+- One `module.exports` at the bottom. A file that shares several things exports an object
+  listing all of them (`module.exports = { createToken, requireAuth };`); a file that shares a
+  single thing (a router, the database pool) may export it directly (`module.exports = router;`).
 - `.editorconfig` sets UTF-8, 2-space indentation and LF line endings for every editor.
 
 ## Comments

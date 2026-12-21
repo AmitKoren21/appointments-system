@@ -10,9 +10,10 @@ const servicesRouter = require('./routes/services');
 const appointmentsRouter = require('./routes/appointments');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const DEFAULT_PORT = 3000; // used only if PORT is missing from .env
+const PORT = process.env.PORT || DEFAULT_PORT;
 const isDev = process.argv.includes('--dev'); // set by "pnpm dev"
-const MAX_BODY_SIZE = '20kb'; // our requests are small forms; a bigger body is a mistake or an attack
+const MAX_BODY_SIZE = '20kb'; // no form in the app sends more than a few hundred bytes
 
 app.use(express.json({ limit: MAX_BODY_SIZE })); // parse JSON request bodies
 
@@ -35,7 +36,8 @@ app.use('/api/customers', customersRouter);
 app.use('/api/services', servicesRouter);
 app.use('/api/appointments', appointmentsRouter);
 
-// General error handler. A broken or too large JSON body is the client's mistake (4xx), not ours.
+// General error handler.
+// express.json() marks its own errors with err.type: they are bad input, not server failures.
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'INVALID_JSON' });
   if (err.type === 'entity.too.large') return res.status(413).json({ error: 'BODY_TOO_LARGE' });

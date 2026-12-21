@@ -4,7 +4,7 @@
 const slug = location.pathname.split('/').filter(Boolean).pop();
 let services = [];
 
-// Shows a message under the form (errors by default); it stays until hideMessage()
+// Shows a text in the message box (an error by default)
 function showMessage(text, type = 'error') {
   const box = document.getElementById('message');
   box.textContent = text;
@@ -24,14 +24,14 @@ async function api(url, options = {}) {
   return data;
 }
 
-// Prevent HTML injection when displaying text from the server
+// Prevent HTML injection when displaying text from the database
 function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
 }
 
-// Today's date as YYYY-MM-DD (local time, not toISOString which is UTC)
+// Today's date as YYYY-MM-DD (local time)
 function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -62,9 +62,12 @@ async function loadBusiness() {
   }
 }
 
+// Send the booking and show the confirmation card
 document.getElementById('booking-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   hideMessage();
+  const submitButton = e.target.querySelector('button[type="submit"]');
+  submitButton.disabled = true; // a double click can't book twice
   const serviceId = document.getElementById('book-service').value;
   const date = document.getElementById('book-date').value;
   const time = document.getElementById('book-time').value;
@@ -92,6 +95,8 @@ document.getElementById('booking-form').addEventListener('submit', async (e) => 
     document.getElementById('success-card').classList.remove('hidden');
   } catch (err) {
     showMessage(err.message);
+  } finally {
+    submitButton.disabled = false;
   }
 });
 

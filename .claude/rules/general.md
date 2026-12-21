@@ -11,7 +11,9 @@
 - Every new feature or fixed bug adds rows to `docs/TEST-PLAN.md`: the main path and at least one
   error path, with the exact Hebrew message the user should see.
 - Israel only: one time zone (Asia/Jerusalem), no time zone handling.
-- The demo runs on the student's laptop. Don't add deployment config unless asked.
+- The app runs on the student's laptop. The database is a free Neon project (online), with
+  Postgres.app as the offline backup; both work by changing only `DATABASE_URL`. Don't add
+  deployment config unless asked.
 - Planned scope and open items are in `docs/ROADMAP.md`. Check it before building a feature.
 - New dependencies: only when they clearly save work, with the reason in `docs/CHALLENGES.md`.
   `pnpm-workspace.yaml` accepts only versions published at least a day ago; don't turn that off
@@ -31,6 +33,10 @@
 
 ## File layout
 
+- The repo has two sides, `server/` and `client/`. Each keeps its own code, config and `.env`
+  (with a `.env.example` next to it). The root holds only what both share: `package.json`, the
+  lockfile, `pnpm-workspace.yaml`, `.editorconfig`, `.gitignore`, the docs and `.claude/`.
+  A value both sides need (the server port) lives in both `.env` files, documented in both examples.
 - Every code file (`.js`, `.jsx`, `.mjs`, `.sql`) starts with a one-line comment that says what it is for
   (`// Appointments management for the logged-in business`).
 - Order inside a file: requires/imports, constants, helper functions (or small helper components),
@@ -71,7 +77,7 @@
   scope, mention that the proposal doc should be updated too.
 - Suggest a commit after each working step, with a short English message in the imperative
   (`Add working hours`, `Fix overlap check for cancelled appointments`).
-- Never commit `.env`, `node_modules` or `dist`.
+- Never commit `server/.env`, `client/.env`, `node_modules` or `client/dist`.
 
 ## Problems and decisions log (`docs/CHALLENGES.md`)
 

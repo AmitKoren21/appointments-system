@@ -11,7 +11,7 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | --- | --- | --- |
 | Colors | `COLORS` -> `palette` | Teal palette. `primary` = accent `#1F8A84` (buttons, links, focus), `secondary` = deep teal `#134E52` (header, titles), `error` / `success`, `background`, `text`, `divider` |
 | Brand extras | `palette.brand` | `gradientEnd` (header gradient), `surfaceMuted` (table header) |
-| Font | `typography.fontFamily` | Heebo (`@fontsource-variable/heebo`, bundled into `dist/`, works offline) |
+| Font | `typography.fontFamily` | Heebo (`@fontsource-variable/heebo`, bundled into `client/dist/`, works offline) |
 | Headings | `typography.h1`, `h2` | 1.5rem page title, 1.2rem card titles |
 | Spacing | `spacing: 8` | `sx={{ mt: 2 }}` = 16px. Use multiples, not pixel values |
 | Shape | `shape.borderRadius: 10` | Buttons and fields; cards are rounder (16px) |

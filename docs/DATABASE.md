@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL. The schema is in `db/schema.sql`; `pnpm db:init` (`src/initDb.js`) drops all tables,
+PostgreSQL. The schema is in `server/db/schema.sql`; `pnpm db:init` (`server/initDb.js`) drops all tables,
 recreates them and adds a demo business. There are no migrations yet.
 
 ## Tables
@@ -58,14 +58,14 @@ No login; identified by phone within a business.
 
 Index: `(business_id, start_time)` for the daily list and the overlap check.
 
-## Demo data (`src/initDb.js`)
+## Demo data (`server/initDb.js`)
 
 - Business "מספרת דוגמה", slug `demo`, login `demo@example.com` / `123456`
 - 4 services and 2 customers
 
 ## Notes
 
-- `src/db.js` makes `pg` return `TIMESTAMP` columns as plain text so times don't shift by time zone
+- `server/db.js` makes `pg` return `TIMESTAMP` columns as plain text so times don't shift by time zone
   when sent to the browser.
 - Booking writes run inside a transaction with `pg_advisory_xact_lock(business_id)`;
   see `docs/ARCHITECTURE.md`.

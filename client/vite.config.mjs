@@ -1,13 +1,14 @@
-// Vite settings: dev server with hot reload for client/, and the production build into dist/
+// Vite settings: dev server with hot reload for client/, and the production build into client/dist/
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 
-const DEFAULT_API_PORT = 3000; // same fallback as src/server.js
+const CLIENT_DIR = import.meta.dirname; // this file sits in client/
+const DEFAULT_API_PORT = 3000; // same fallback as server/server.js
 const BOOK_PAGE_PATH = /^\/book\/[^/.]+\/?$/; // /book/<slug>, without a file extension
 
 // Dev only: /book/<slug> is not a real file, so answer it with book.html.
-// In production Express does the same (src/server.js, GET /book/:slug).
+// In production Express does the same (server/server.js, GET /book/:slug).
 function bookPageRoute() {
   return {
     name: 'book-page-route',
@@ -21,11 +22,12 @@ function bookPageRoute() {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), ''); // reads PORT from .env
-  const apiPort = env.PORT || DEFAULT_API_PORT;
+  // client/.env: API_PORT must be the same number as PORT in server/.env
+  const env = loadEnv(mode, CLIENT_DIR, '');
+  const apiPort = env.API_PORT || DEFAULT_API_PORT;
 
   return {
-    root: 'client',
+    root: CLIENT_DIR,
     publicDir: false, // no files to copy as-is: everything in client/ goes through the build
     // react(): turns JSX into JavaScript and keeps component state on hot reload
     plugins: [react(), bookPageRoute()],
@@ -35,13 +37,13 @@ export default defineConfig(({ mode }) => {
       proxy: { '/api/': `http://localhost:${apiPort}` },
     },
     build: {
-      outDir: resolve(import.meta.dirname, 'dist'),
+      outDir: resolve(CLIENT_DIR, 'dist'),
       emptyOutDir: true,
       // Two pages, so two entry points
       rolldownOptions: {
         input: {
-          main: resolve(import.meta.dirname, 'client/index.html'),
-          book: resolve(import.meta.dirname, 'client/book.html'),
+          main: resolve(CLIENT_DIR, 'index.html'),
+          book: resolve(CLIENT_DIR, 'book.html'),
         },
       },
     },

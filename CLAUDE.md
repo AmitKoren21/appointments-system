@@ -9,14 +9,14 @@ must be able to explain every line at the oral defense. Prefer simple, readable 
 ```bash
 pnpm install      # install dependencies
 pnpm dev          # Express API + Vite dev server with hot reload (open http://localhost:5173)
-pnpm build        # build the client into dist/ with Vite
-pnpm start        # build, then run Express alone, serving dist/ (http://localhost:<PORT>)
+pnpm build        # build the client into client/dist/ with Vite
+pnpm start        # build, then run Express alone, serving client/dist/ (http://localhost:<PORT>)
 pnpm db:init      # DROP and recreate all tables + demo data (deletes everything)
 ```
 
 Demo login after `pnpm db:init`: `demo@example.com` / `123456`, booking page `/book/demo`.
-In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `PORT` (in `.env`,
-currently 3002). After `pnpm start` the whole app runs at `http://localhost:<PORT>`.
+In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `API_PORT` (in
+`client/.env`), which must equal `PORT` in `server/.env`. After `pnpm start` the whole app runs at `http://localhost:<PORT>`.
 
 ## Stack
 
@@ -24,33 +24,40 @@ currently 3002). After `pnpm start` the whole app runs at `http://localhost:<POR
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
 - Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript)
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
-  production build into `dist/`
-- In production one Express server serves the API and the built client from `dist/`
+  production build into `client/dist/`
+- In production one Express server serves the API and the built client from `client/dist/`
 - Package manager: **pnpm** (not npm)
 
 ## Layout
 
+Each side keeps its own code, config and `.env`. The root holds only what both share.
+
 ```
-src/server.js          entry point: middleware, routes, serves dist/
-src/auth.js            createToken, requireAuth middleware
-src/booking.js         createAppointment: transaction + overlap check (core logic)
-src/validation.js      phone / email / slug / date helpers
-src/db.js              PostgreSQL pool (TIMESTAMP returned as text)
-src/routes/*.js        one router per resource (auth, public, customers, services, appointments)
-db/schema.sql          tables; src/initDb.js runs it and seeds demo data
-client/index.html      business screen, entry client/main.jsx -> components/BusinessApp.jsx
-client/book.html       public customer booking page, entry client/book.jsx -> components/BookingPage.jsx
-client/components/     React components (one per screen or reusable part)
+package.json, pnpm-lock.yaml, pnpm-workspace.yaml   shared: one install, scripts for both sides
+.editorconfig, .gitignore, CLAUDE.md, README.md, docs/, .claude/   shared tooling and docs
+
+server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never committed)
+server/server.js         entry point: middleware, routes, serves client/dist/
+server/auth.js           createToken, requireAuth middleware
+server/booking.js        createAppointment: transaction + overlap check (core logic)
+server/validation.js     id / phone / email / slug / date helpers and text limits
+server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
+server/routes/*.js       one router per resource (auth, public, customers, services, appointments)
+server/db/schema.sql     tables; server/initDb.js runs it and seeds demo data
+
+client/.env(.example)    API_PORT for the dev proxy (= PORT in server/.env)
+client/vite.config.mjs   Vite: client/ root, /api proxy, /book/<slug> in dev, two-page build
+client/index.html        business screen, entry client/main.jsx -> components/BusinessApp.jsx
+client/book.html         public customer booking page, entry client/book.jsx -> components/BookingPage.jsx
+client/components/       React components (one per screen or reusable part)
 client/AppProviders.jsx  RTL Emotion cache + theme + feedback, wraps every page
-client/dates.js        today(), formatTime(), formatDate() (no time zones)
-client/useSending.js   hook: disables a button while its request runs, shows errors
-client/theme.js        MUI theme: colors, font, spacing (the design tokens)
-client/feedback.jsx    Snackbar messages + confirm Dialog, used through useFeedback()
-client/api.js          api() fetch helper and login token, shared by both pages
-client/locales/he.js   ALL user-facing text (Hebrew), read through t() in client/i18n.js
-vite.config.mjs        Vite: client/ root, /api proxy, /book/<slug> in dev, two-page build
-dist/                  build output (not committed)
-docs/                  architecture, API, database, design and development docs
+client/theme.js          MUI theme: colors, font, spacing (the design tokens)
+client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFeedback()
+client/api.js            api() fetch helper and login token, shared by both pages
+client/dates.js          today(), formatTime(), formatDate() (no time zones)
+client/useSending.js     hook: disables a button while its request runs, shows errors
+client/locales/he.js     ALL user-facing text (Hebrew), read through t() in client/i18n.js
+client/dist/             build output (not committed)
 ```
 
 ## Core concepts
@@ -60,7 +67,7 @@ docs/                  architecture, API, database, design and development docs
 - **Businesses log in; customers don't.** Customers book on `/book/<slug>` with full name + phone.
   The phone (digits only) identifies a customer within a business.
 - **No overlapping appointments** per business. All bookings go through `createAppointment()` in
-  `src/booking.js`, which locks the business calendar inside a transaction.
+  `server/booking.js`, which locks the business calendar inside a transaction.
 - **Errors are codes, not text.** The server returns `{ error: 'SOME_CODE' }`; the client translates
   it with `t('errors.SOME_CODE')`.
 
@@ -76,7 +83,8 @@ docs/                  architecture, API, database, design and development docs
 - After a change that affects behavior, update the matching file in `docs/`.
 - Every fixed bug, design decision with alternatives, or conflict gets an entry in `docs/CHALLENGES.md`
   (Hebrew, for the project book and the defense).
-- Never edit `.env` (it holds secrets). Document new variables in `.env.example` instead.
+- Never edit `server/.env` or `client/.env` (they hold secrets and local settings). Document new
+  variables in the matching `.env.example` instead.
 - When the user asks to explain something, explain it in Hebrew, simply, as for an exam.
 
 Detailed standards are in `.claude/rules/` (general always; server, client, database, API and

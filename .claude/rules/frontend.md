@@ -28,8 +28,8 @@ paths:
   component per file (small helper components used only there may sit above it in the same file).
 - Each page has an entry file (`main.jsx`, `book.jsx`) that renders `<AppProviders>` around its top
   component. A new page needs its HTML file, an entry file, and an entry in
-  `rolldownOptions.input` in `vite.config.mjs`; a page under a sub-path also needs an Express route
-  in `src/server.js` and the dev rewrite in `vite.config.mjs`.
+  `rolldownOptions.input` in `client/vite.config.mjs`; a page under a sub-path also needs an Express route
+  in `server/server.js` and the dev rewrite in `client/vite.config.mjs`.
 - Shared code: `api.js` (server calls), `dates.js`, `i18n.js`, `feedback.jsx`, `useSending.js`.
   Don't copy a helper into a second component: move it into a shared file.
 - Talk to the server only through `api()` (adds the JWT, handles 401).

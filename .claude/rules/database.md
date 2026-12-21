@@ -1,15 +1,15 @@
 ---
 paths:
-  - "db/**/*"
-  - "src/initDb.js"
-  - "src/db.js"
+  - "server/db/**/*"
+  - "server/initDb.js"
+  - "server/db.js"
 ---
 
 # Database standards
 
 ## Schema
 
-- The schema lives only in `db/schema.sql`. Demo data lives in `src/initDb.js` (it needs bcrypt to
+- The schema lives only in `server/db/schema.sql`. Demo data lives in `server/initDb.js` (it needs bcrypt to
   hash the demo password).
 - `pnpm db:init` drops and recreates everything. There are no migrations, so warn the user that a
   schema change means running `db:init` and losing local data.
@@ -45,5 +45,5 @@ paths:
 
 ## After a schema change
 
-Update `docs/DATABASE.md`, the seed in `src/initDb.js`, and the ERD in the proposal if the
+Update `docs/DATABASE.md`, the seed in `server/initDb.js`, and the ERD in the proposal if the
 tables or relationships changed.

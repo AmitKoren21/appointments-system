@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/**/*.js"
+  - "server/**/*.js"
   - "client/**/*.{js,jsx}"
-  - "db/**/*"
+  - "server/db/**/*"
 ---
 
 # Dates and times
@@ -15,7 +15,7 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 - Weekly working hours use `TIME` (`09:00`) and a weekday number `0-6` (0 = Sunday, like
   JavaScript's `getDay()`).
 - Specific days off use `DATE`.
-- `src/db.js` makes `pg` return `TIMESTAMP` as plain text (`"2027-01-05 10:00:00"`). Keep it that way.
+- `server/db.js` makes `pg` return `TIMESTAMP` as plain text (`"2027-01-05 10:00:00"`). Keep it that way.
 
 ## Formats
 

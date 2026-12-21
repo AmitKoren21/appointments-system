@@ -1,7 +1,7 @@
 // Main server file
-require('dotenv').config();
-const express = require('express');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') }); // server/.env
+const express = require('express');
 
 const authRouter = require('./routes/auth');
 const publicRouter = require('./routes/public');
@@ -10,10 +10,10 @@ const servicesRouter = require('./routes/services');
 const appointmentsRouter = require('./routes/appointments');
 
 const app = express();
-const DEFAULT_PORT = 3000; // used only if PORT is missing from .env
+const DEFAULT_PORT = 3000; // used only if PORT is missing from server/.env
 const PORT = process.env.PORT || DEFAULT_PORT;
 const MAX_BODY_SIZE = '20kb'; // no form in the app sends more than a few hundred bytes
-const CLIENT_DIR = path.join(__dirname, '..', 'dist'); // the client after "vite build"
+const CLIENT_DIR = path.join(__dirname, '..', 'client', 'dist'); // the client after "vite build"
 
 app.use(express.json({ limit: MAX_BODY_SIZE })); // parse JSON request bodies
 

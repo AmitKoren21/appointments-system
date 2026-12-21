@@ -2,7 +2,7 @@
 
 All endpoints are under `/api`, accept and return JSON, and report errors as
 `{ "error": "CODE" }` (translated in `client/locales/he.js`).
-A request body may be at most 20kb (`express.json({ limit: '20kb' })` in `src/server.js`).
+A request body may be at most 20kb (`express.json({ limit: '20kb' })` in `server/server.js`).
 
 (auth) = requires `Authorization: Bearer <token>` (from signup or login). All (auth) data is limited to
 the logged-in business.
@@ -57,7 +57,7 @@ A start time before the current Israel time is 400 `TIME_IN_PAST`, on both booki
 ## Input limits
 
 - Names (business, customer, service) up to 100 characters, emails up to 100 (`NAME_TOO_LONG`,
-  `EMAIL_TOO_LONG`), notes up to 500 (`NOTES_TOO_LONG`). The limits are in `src/validation.js`.
+  `EMAIL_TOO_LONG`), notes up to 500 (`NOTES_TOO_LONG`). The limits are in `server/validation.js`.
 - Ids must be positive whole numbers. A bad id in the URL (`/customers/abc`) is 404 `..._NOT_FOUND`;
   a bad `customer_id` / `service_id` in the body is 400 `CUSTOMER_ID_INVALID` / `SERVICE_ID_INVALID`.
 - A service's `duration_minutes` is a whole number from 1 to 1440 (a day), and `price` is 0 to

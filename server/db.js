@@ -1,5 +1,6 @@
 // PostgreSQL database connection
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') }); // server/.env
 const { Pool, types } = require('pg');
 
 // Return TIMESTAMP columns as plain text ("2026-12-04 10:00:00")

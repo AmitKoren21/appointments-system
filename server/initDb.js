@@ -10,7 +10,7 @@ const DEMO_PASSWORD = '123456';
 
 // Drops and recreates all tables, then adds the demo business with services and customers
 async function init() {
-  const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
+  const sql = fs.readFileSync(path.join(__dirname, 'db', 'schema.sql'), 'utf8');
   await pool.query(sql);
 
   // Demo business (passwords are never stored as plain text, only as a hash)

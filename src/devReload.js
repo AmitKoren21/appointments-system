@@ -5,6 +5,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const RELOAD_DELAY_MS = 100; // groups several quick saves into one reload
+
 // Adds the dev-only reload routes to the app and starts watching public/
 function setupDevReload(app, publicDir) {
   const clients = new Set();
@@ -30,14 +32,13 @@ function setupDevReload(app, publicDir) {
     res.sendFile(path.join(__dirname, 'devReloadClient.js'));
   });
 
-  // Watch public/ and tell the browsers to reload.
-  // The short delay groups several quick saves into one reload.
+  // Watch public/ and tell the browsers to reload (after a short delay)
   let timer;
   fs.watch(publicDir, { recursive: true }, () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       clients.forEach((client) => client.write('data: reload\n\n'));
-    }, 100);
+    }, RELOAD_DELAY_MS);
   });
 
   console.log('Dev mode: browser auto-reload is on');

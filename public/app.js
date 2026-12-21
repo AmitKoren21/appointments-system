@@ -4,6 +4,7 @@
 
 // The login token is kept in the browser between visits
 const TOKEN_KEY = 'token';
+const MESSAGE_HIDE_MS = 4000; // success messages disappear after 4 seconds
 const getToken = () => localStorage.getItem(TOKEN_KEY);
 
 // Send a request to the server and return the response. On error, throw it with the server's message.
@@ -30,7 +31,7 @@ function showMessage(text, type = 'success', boxId = 'message') {
   box.textContent = text;
   box.className = `message ${type}`;
   clearTimeout(showMessage.timer);
-  showMessage.timer = setTimeout(() => box.classList.add('hidden'), 4000);
+  showMessage.timer = setTimeout(() => box.classList.add('hidden'), MESSAGE_HIDE_MS);
 }
 
 // Prevent HTML injection when displaying text the user typed

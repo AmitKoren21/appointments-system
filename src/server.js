@@ -10,7 +10,8 @@ const servicesRouter = require('./routes/services');
 const appointmentsRouter = require('./routes/appointments');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const DEFAULT_PORT = 3000; // used only if PORT is missing from .env
+const PORT = process.env.PORT || DEFAULT_PORT;
 const isDev = process.argv.includes('--dev'); // set by "pnpm dev"
 const MAX_BODY_SIZE = '20kb'; // no form in the app sends more than a few hundred bytes
 

@@ -60,7 +60,7 @@ docs/                  architecture, API, database and development docs
 - Write code, comments, logs and commit messages in English. User-facing text is Hebrew and lives
   only in `client/locales/he.js`.
 - Plain JavaScript only: no TypeScript, frontend frameworks or automated tests (decided with the user).
-  Vite is the only client tooling (decided with the user, see `docs/CHALLENGES.md` #18).
+  Vite is the only client tooling (decided with the user, see `docs/CHALLENGES.md` #21).
 - Add a dependency only when it clearly saves work, and say why.
 - Before building a feature, check `docs/ROADMAP.md` for the agreed scope and decisions.
 - After a change that affects behavior, update the matching file in `docs/`.

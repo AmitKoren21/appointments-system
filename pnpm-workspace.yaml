@@ -1,0 +1,3 @@
+# Install only package versions published at least 1 day ago (supply-chain safety).
+# Same rule as on the development laptop, so the lockfile always passes it.
+minimumReleaseAge: 1440

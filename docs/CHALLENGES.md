@@ -202,9 +202,9 @@
 **איפה בקוד:** `vite.config.mjs`, `package.json` (scripts, devDependencies: `vite`, `concurrently`), `src/server.js` (מגיש `dist/`), `client/*.html` (`type="module"`), `client/i18n.js`, `client/locales/he.js`, `client/app.js` (מאזינים על `customers-table` ו-`appointments-table`, `api()`), `client/book.js`.
 **לספר / למצגת:** בפיתוח יש שני שרתים: Vite מגיש את הלקוח עם רענון חם ומעביר את `/api` ל-Express; ב-production יש שרת אחד, Express, שמגיש את הקבצים ש-Vite בנה. הקוד של הלקוח נשאר JavaScript רגיל, רק מחולק למודולים.
 
-## 19. `pnpm install` נכשל: גרסה של Vite שפורסמה באותו יום
+## 22. `pnpm install` נכשל: גרסה של Vite שפורסמה באותו יום
 **תאריך:** 2026-12-21 · **סוג:** אבטחה / באג
-**הבעיה:** אחרי המיזוג של רשומה 18, `pnpm dev` על המחשב של הסטודנט נכשל עם `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`: `vite@8.4.5` פורסם כמה שעות קודם.
+**הבעיה:** אחרי המיזוג של רשומה 21, `pnpm dev` על המחשב של הסטודנט נכשל עם `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`: `vite@8.4.5` פורסם כמה שעות קודם.
 **הסיבה:** ב-pnpm של הסטודנט מופעל כלל `minimumReleaseAge` (יום אחד): לא מתקינים גרסה שפורסמה לפני פחות מיום. הכלל מגן מפני "supply-chain attack", כשמישהו פורץ לחשבון של ספרייה ומפרסם גרסה זדונית. בדרך כלל גרסה כזו מתגלה ומוסרת תוך שעות. ה-lockfile נוצר בסביבה שלא הפעילה את הכלל, ולכן נכנסה אליו הגרסה החדשה ביותר.
 **חלופות שנשקלו:**
 - לכבות את הכלל או להוריד את הזמן: עוקף הגנת אבטחה כדי שהתקנה תעבור. נפסל.

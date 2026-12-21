@@ -3,7 +3,9 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
 const { BCRYPT_ROUNDS, createToken, requireAuth } = require('../auth');
-const { isValidEmail, isValidSlug } = require('../validation');
+const {
+  MAX_NAME_LENGTH, MAX_EMAIL_LENGTH, isValidEmail, isValidSlug,
+} = require('../validation');
 const router = express.Router();
 
 const MIN_PASSWORD_LENGTH = 6;
@@ -19,6 +21,8 @@ router.post('/signup', async (req, res, next) => {
     if (!name || !email || !slug || !password) {
       return res.status(400).json({ error: 'AUTH_FIELDS_REQUIRED' });
     }
+    if (name.length > MAX_NAME_LENGTH) return res.status(400).json({ error: 'NAME_TOO_LONG' });
+    if (email.length > MAX_EMAIL_LENGTH) return res.status(400).json({ error: 'EMAIL_TOO_LONG' });
     if (!isValidEmail(email)) return res.status(400).json({ error: 'EMAIL_INVALID' });
     if (!isValidSlug(slug)) return res.status(400).json({ error: 'SLUG_INVALID' });
     if (password.length < MIN_PASSWORD_LENGTH) {

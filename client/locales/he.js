@@ -136,5 +136,10 @@ export const he = {
     INVALID_JSON: 'הבקשה לא תקינה',
     BODY_TOO_LARGE: 'הבקשה גדולה מדי',
     SERVER_ERROR: 'שגיאת שרת',
+    NAME_TOO_LONG: 'השם ארוך מדי (עד 100 תווים)',
+    EMAIL_TOO_LONG: 'כתובת האימייל ארוכה מדי (עד 100 תווים)',
+    NOTES_TOO_LONG: 'ההערות ארוכות מדי (עד 500 תווים)',
+    CUSTOMER_ID_INVALID: 'יש לבחור לקוח מהרשימה',
+    SERVICE_ID_INVALID: 'יש לבחור שירות מהרשימה',
   },
 };

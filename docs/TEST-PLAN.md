@@ -71,6 +71,24 @@ Run these in a terminal while `pnpm dev` is running.
 | Service name not text | With the token: POST `/api/services` with `{"name":123,"duration_minutes":30,"price":50}` | 201, the service is saved with the name "123" (not 500) |
 | Service name only spaces | Add a service with name `"   "` (DevTools or curl) | 400 `SERVICE_FIELDS_INVALID`, "יש למלא שם, משך חיובי ומחיר תקין" |
 
+## Ids and text limits
+
+With the token from a login (`TOKEN`), `-H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json'`.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Normal edit still works | Customers tab: edit a customer → שמור | Green "פרטי הלקוח עודכנו" |
+| Id that isn't a number | `curl -X DELETE localhost:3002/api/customers/abc` (with token) | 404 `CUSTOMER_NOT_FOUND`, not 500 |
+| Cancel with a bad id | `curl -X PATCH localhost:3002/api/appointments/1.5/cancel` (with token) | 404 `APPOINTMENT_NOT_FOUND` |
+| Bad customer id in a booking | POST `/api/appointments` with `{"customer_id":"abc","service_id":1,"start_time":"2027-06-01 10:00"}` | 400 `CUSTOMER_ID_INVALID` ("יש לבחור לקוח מהרשימה") |
+| Bad service id on the booking page | POST `/api/public/demo/appointments` with `"service_id":"x"` and valid name, phone and time | 400 `SERVICE_ID_INVALID` ("יש לבחור שירות מהרשימה") |
+| Name too long | Add a customer with a name of 101 characters | Red "השם ארוך מדי (עד 100 תווים)" |
+| Business name too long | Sign up with a business name of 101 characters | Red "השם ארוך מדי (עד 100 תווים)" |
+| Email too long | Add a customer with an email over 100 characters | Red "כתובת האימייל ארוכה מדי (עד 100 תווים)" |
+| Notes too long | Book (business screen or `/book/demo`) with notes of 501 characters | Red "ההערות ארוכות מדי (עד 500 תווים)", no appointment saved |
+| Service duration not whole | POST `/api/services` with `"duration_minutes":1.5` | 400 `SERVICE_FIELDS_INVALID` ("יש למלא שם, משך חיובי ומחיר תקין"), not 500 |
+| Service price too big | POST `/api/services` with `"price":10000000` | 400 `SERVICE_FIELDS_INVALID` |
+
 ## Dev server and build (Vite)
 
 | Test | Steps | Expected |

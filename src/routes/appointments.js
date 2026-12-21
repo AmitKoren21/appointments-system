@@ -3,7 +3,9 @@ const express = require('express');
 const pool = require('../db');
 const { requireAuth } = require('../auth');
 const { createAppointment } = require('../booking');
-const { isValidDate, isValidDateTime } = require('../validation');
+const {
+  MAX_NOTES_LENGTH, isValidId, isValidDate, isValidDateTime,
+} = require('../validation');
 const router = express.Router();
 
 router.use(requireAuth); // every route here needs a logged-in business
@@ -33,10 +35,14 @@ router.get('/', async (req, res, next) => {
 // POST /api/appointments - book an appointment for an existing customer
 router.post('/', async (req, res, next) => {
   try {
-    const { customer_id, service_id, start_time, notes } = req.body;
+    const { customer_id, service_id, start_time } = req.body;
+    const notes = String(req.body.notes || '').trim();
     if (!customer_id || !service_id || !start_time) {
       return res.status(400).json({ error: 'APPOINTMENT_FIELDS_REQUIRED' });
     }
+    if (!isValidId(customer_id)) return res.status(400).json({ error: 'CUSTOMER_ID_INVALID' });
+    if (!isValidId(service_id)) return res.status(400).json({ error: 'SERVICE_ID_INVALID' });
+    if (notes.length > MAX_NOTES_LENGTH) return res.status(400).json({ error: 'NOTES_TOO_LONG' });
     if (!isValidDateTime(start_time)) return res.status(400).json({ error: 'START_TIME_INVALID' });
 
     // Make sure the customer belongs to this business
@@ -61,6 +67,7 @@ router.post('/', async (req, res, next) => {
 // PATCH /api/appointments/:id/cancel - cancel an appointment
 router.patch('/:id/cancel', async (req, res, next) => {
   try {
+    if (!isValidId(req.params.id)) return res.status(404).json({ error: 'APPOINTMENT_NOT_FOUND' });
     const result = await pool.query(
       `UPDATE appointments SET status = 'cancelled'
        WHERE id = $1 AND business_id = $2 RETURNING *`,

@@ -27,6 +27,7 @@
 - Hebrew UI through i18n; server returns error codes
 - Vite: dev server with hot reload and `/api` proxy, production build served by Express
 - Client moved to React + MUI: theme, Snackbar messages, confirm Dialog, status chips (`docs/DESIGN.md`)
+- Input checks: ids, text lengths, service duration and price (no more 500 on bad input)
 
 ## Next (in this order)
 
@@ -37,7 +38,7 @@
 4. **Booking page uses slots:** customer picks service → date → a slot (and optionally an employee).
 5. **Business calendar:** daily and weekly view per employee.
 6. **Reports:** income per month, popular services, cancellation rate, load per employee.
-7. **Hardening:** login rate limit, input length limits (see backend rules).
+7. **Hardening:** login rate limit (see backend rules).
 
 ## Possible extensions (only if time allows)
 

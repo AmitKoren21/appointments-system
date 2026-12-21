@@ -13,6 +13,9 @@
 - Israel only: one time zone (Asia/Jerusalem), no time zone handling.
 - The demo runs on the student's laptop. Don't add deployment config unless asked.
 - Planned scope and open items are in `docs/ROADMAP.md`. Check it before building a feature.
+- New dependencies: only when they clearly save work, with the reason in `docs/CHALLENGES.md`.
+  `pnpm-workspace.yaml` accepts only versions published at least a day ago; don't turn that off
+  (see `docs/CHALLENGES.md` #22).
 
 ## Code style
 
@@ -20,18 +23,25 @@
 - `const` by default, `let` only when the value changes, never `var`.
 - `async`/`await`, not `.then()` chains (except tiny one-liners in the browser).
 - Functions do one thing and stay short (roughly under 40 lines). Extract helpers instead of nesting.
+  React components are measured without their JSX: keep the logic short, and move a part of the
+  JSX into a small component when the file passes ~150 lines.
 - Early returns for invalid input instead of deep `if`/`else`.
 - No magic numbers: name them (`const SLOT_MINUTES = 15;`) at the top of the file.
 - Remove unused code, variables and `console.log` debugging before finishing.
 
 ## File layout
 
-- Every file starts with a one-line comment that says what it is for
+- Every code file (`.js`, `.jsx`, `.mjs`, `.sql`) starts with a one-line comment that says what it is for
   (`// Appointments management for the logged-in business`).
-- Order inside a file: requires, constants, helper functions, routes or main code, `module.exports`.
-- One `module.exports` at the bottom. A file that shares several things exports an object
-  listing all of them (`module.exports = { createToken, requireAuth };`); a file that shares a
-  single thing (a router, the database pool) may export it directly (`module.exports = router;`).
+- Order inside a file: requires/imports, constants, helper functions (or small helper components),
+  routes or the main code/component, then the exports.
+- Server (CommonJS): one `module.exports` at the bottom. A file that shares several things exports
+  an object listing all of them (`module.exports = { createToken, requireAuth };`); a file that
+  shares a single thing (a router, the database pool) may export it directly
+  (`module.exports = router;`).
+- Client (ES modules): one export statement at the bottom, `export default AppointmentsTab;` for a
+  component or hook, `export { api, getToken };` for a file of helpers. No `export` in front of
+  each function.
 - `.editorconfig` sets UTF-8, 2-space indentation and LF line endings for every editor.
 
 ## Comments
@@ -44,7 +54,8 @@
 
 ## Naming
 
-- Files: `camelCase.js` for modules, lowercase resource names for routers (`routes/employees.js`).
+- Files: `camelCase.js` for modules and hooks (`useSending.js`), `PascalCase.jsx` for React
+  components (`AppointmentsTab.jsx`), lowercase resource names for routers (`routes/employees.js`).
 - Database columns and API JSON fields: `snake_case` (`full_name`, `start_time`).
 - JavaScript variables and functions: `camelCase`; booleans read as questions (`isDev`, `hasOverlap`).
 - Constants: `UPPER_SNAKE_CASE`.

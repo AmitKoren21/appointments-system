@@ -15,12 +15,15 @@ paths:
   DELETE and lookups of related ids (an `employee_id` or `service_id` in the body must belong to
   the same business). A record of another business behaves as "not found" (404).
 - Passwords: only `bcrypt.hash` / `bcrypt.compare`, with the cost in the constant `BCRYPT_ROUNDS`.
-  Never log or return `password_hash`.
-  `SELECT` only the columns you need from `businesses`.
+  Never log or return `password_hash`, and `SELECT` only the columns you need from `businesses`.
 - Login errors never reveal whether an email exists (`INVALID_CREDENTIALS` for both cases).
-- Limit login and signup attempts per IP (simple in-memory counter is enough; answer 429
-  `TOO_MANY_ATTEMPTS`).
-- Limit input sizes: names ≤ 100 chars, notes ≤ 500, `express.json({ limit: '20kb' })`.
+- Request bodies are limited with `express.json({ limit: MAX_BODY_SIZE })` (20kb, done).
+- Check text lengths in the route with the limits in `src/validation.js` (`MAX_NAME_LENGTH` 100
+  and `MAX_EMAIL_LENGTH` 100, matching `VARCHAR(100)`; `MAX_NOTES_LENGTH` 500) and answer 400
+  (`NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `NOTES_TOO_LONG`). Without the check a longer value reaches
+  Postgres and fails as a 500.
+- Planned (ROADMAP step 7, not built yet): limit login and signup attempts per IP (a simple
+  in-memory counter is enough; answer 429 `TOO_MANY_ATTEMPTS`).
 - Secrets only from `process.env`. Never hard-code them or print them.
 - Logs may include ids and error messages, never phone numbers, emails or passwords.
 
@@ -42,6 +45,11 @@ paths:
 - Logic modules (like `booking.js`) don't touch `req`/`res`. They return `{ <result> }` on success
   or `{ error: 'CODE', status: 4xx }` when the action is refused, and throw only on real failures.
   The route turns that into the HTTP response.
+- Ids from the URL or body (`:id`, `customer_id`, `service_id`) are checked with `isValidId()`
+  before they reach SQL; otherwise `'abc'` fails as a Postgres cast error (500). A bad id in the
+  URL answers 404 (`..._NOT_FOUND`), a bad id in the body answers 400 (`SERVICE_ID_INVALID`).
+- Numbers going into a typed column must fit it: a whole number for `INTEGER`, at most
+  999999.99 for `NUMERIC(8,2)`.
 - Validate the *format* of dates and times from the request (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM`)
   with the helpers in `src/validation.js` before they reach SQL. A bad value answers 400 with a
   specific code, never falls through to a database cast error (500).
@@ -52,9 +60,10 @@ paths:
   `src/booking.js`: overlap check and insert in one transaction with an advisory lock.
 - Overlap: `new_start < existing_end AND new_end > existing_start`, cancelled appointments ignored.
   Back-to-back appointments are allowed.
-- Once employees exist, overlap and availability are **per employee**, and the lock is per
-  employee (`pg_advisory_xact_lock(employeeId)`).
-- A booking must fall inside the employee's working hours for that weekday, and not in the past.
+- A booking may not start in the past (checked in `createAppointment()`).
+- Once employees exist (ROADMAP steps 1-3): overlap and availability are **per employee**, the
+  lock is per employee (`pg_advisory_xact_lock(employeeId)`), and a booking must fall inside the
+  employee's working hours for that weekday.
 - Time handling follows `.claude/rules/dates-and-times.md`.
 
 ## Transactions

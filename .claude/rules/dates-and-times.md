@@ -1,7 +1,7 @@
 ---
 paths:
   - "src/**/*.js"
-  - "client/**/*.js"
+  - "client/**/*.{js,jsx}"
   - "db/**/*"
 ---
 
@@ -21,7 +21,8 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 
 | Where | Format | Example |
 | --- | --- | --- |
-| API in/out, database | `YYYY-MM-DD HH:MM[:SS]` | `2027-01-05 10:00` |
+| API in (request) | `YYYY-MM-DD HH:MM` | `2027-01-05 10:00` |
+| API out, database | `YYYY-MM-DD HH:MM:SS` | `2027-01-05 10:00:00` |
 | Date only | `YYYY-MM-DD` | `2027-01-05` |
 | Time only | `HH:MM` | `09:30` |
 | Shown to the user | `DD/MM/YYYY`, `HH:MM` (24h) | `05/01/2027`, `09:30` |
@@ -48,4 +49,5 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 ## Rules
 
 - No bookings in the past (compare with the current Israel time on the server).
-- Bookings must fit inside the employee's working hours for that weekday and not on a day off.
+- Once working hours exist (ROADMAP step 2): bookings must fit inside the employee's working hours
+  for that weekday and not on a day off.

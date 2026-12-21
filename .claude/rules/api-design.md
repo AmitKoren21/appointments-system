@@ -29,7 +29,12 @@ paths:
 
 - JSON fields are `snake_case`, matching the database columns.
 - Never return secret or internal columns (`password_hash`).
-- Times are strings `"YYYY-MM-DD HH:MM:SS"`; dates `"YYYY-MM-DD"`; money as numbers in shekels.
+- Times are sent as `"YYYY-MM-DD HH:MM"` and returned as `"YYYY-MM-DD HH:MM:SS"`; dates
+  `"YYYY-MM-DD"`.
+- Money is in shekels. It is stored as `NUMERIC(8,2)`, and `pg` returns `NUMERIC` as a string
+  (`"120.00"`), so the client shows it with `Number(price)`.
+- Public endpoints (`/api/public/...`) return only the fields the booking page needs, not the
+  whole row (no customer ids, phones or notes of others).
 
 ## Errors
 

@@ -21,7 +21,7 @@ Rules: password at least 6 characters; `slug` is 3-30 lowercase English letters,
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }] }` | 404 `BUSINESS_NOT_FOUND` |
-| POST | `/public/:slug/appointments` | `full_name, phone, service_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `PHONE_INVALID`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
+| POST | `/public/:slug/appointments` | `full_name, phone, service_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `PHONE_INVALID`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
 
 The customer is matched by phone within the business; a new phone creates a new customer.
 
@@ -45,11 +45,13 @@ The customer is matched by phone within the business; a new phone creates a new 
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer and service details | `DATE_REQUIRED` |
-| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
+| GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer and service details | `DATE_REQUIRED`, `DATE_INVALID` |
+| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `START_TIME_INVALID`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
 
-`start_time` format: `"YYYY-MM-DD HH:MM"`. Times come back as `"YYYY-MM-DD HH:MM:SS"`
+`start_time` format: `"YYYY-MM-DD HH:MM"` (`:SS` optional); `date` format: `"YYYY-MM-DD"`.
+Both must be a real date and time (`2027-02-30` or `25:00` answer 400), checked in
+`src/validation.js` before the value reaches the database. Times come back as `"YYYY-MM-DD HH:MM:SS"`
 (no time zone).
 
 ## Status codes

@@ -2,8 +2,17 @@
 const express = require('express');
 const pool = require('../db');
 const { createAppointment } = require('../booking');
-const { normalizePhone, isValidPhone } = require('../validation');
+const { normalizePhone, isValidPhone, isValidDateTime } = require('../validation');
 const router = express.Router();
+
+// Current time as "YYYY-MM-DD HH:MM". The server runs in Israel (the student's laptop),
+// so the local clock is Israel time and no time zone conversion is needed.
+function nowString() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${date} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
 
 // Finds the business by the slug in the URL, or answers 404
 async function findBusiness(slug) {
@@ -39,9 +48,11 @@ router.post('/:slug/appointments', async (req, res, next) => {
       return res.status(400).json({ error: 'BOOKING_FIELDS_REQUIRED' });
     }
     if (!isValidPhone(phone)) return res.status(400).json({ error: 'PHONE_INVALID' });
+    if (!isValidDateTime(start_time)) return res.status(400).json({ error: 'START_TIME_INVALID' });
 
-    // No booking in the past
-    if (new Date(start_time) < new Date()) {
+    // No booking in the past. Both strings are "YYYY-MM-DD HH:MM", so comparing
+    // them as text gives the same order as comparing the times.
+    if (start_time.slice(0, 16) < nowString()) {
       return res.status(400).json({ error: 'TIME_IN_PAST' });
     }
 

@@ -114,6 +114,8 @@ const he = {
     SERVICE_FIELDS_INVALID: 'יש למלא שם, משך חיובי ומחיר תקין',
     SERVICE_NOT_FOUND: 'השירות לא נמצא',
     DATE_REQUIRED: 'יש לבחור תאריך',
+    DATE_INVALID: 'התאריך לא תקין',
+    START_TIME_INVALID: 'התאריך או השעה של התור לא תקינים',
     APPOINTMENT_FIELDS_REQUIRED: 'יש לבחור לקוח, שירות ומועד',
     APPOINTMENT_OVERLAP: 'השעה הזו תפוסה - יש תור אחר שחופף לה',
     APPOINTMENT_NOT_FOUND: 'התור לא נמצא',

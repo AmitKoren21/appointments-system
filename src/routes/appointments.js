@@ -3,6 +3,7 @@ const express = require('express');
 const pool = require('../db');
 const { requireAuth } = require('../auth');
 const { createAppointment } = require('../booking');
+const { isValidDate, isValidDateTime } = require('../validation');
 const router = express.Router();
 
 router.use(requireAuth); // every route here needs a logged-in business
@@ -12,6 +13,7 @@ router.get('/', async (req, res, next) => {
   try {
     const date = req.query.date;
     if (!date) return res.status(400).json({ error: 'DATE_REQUIRED' });
+    if (!isValidDate(date)) return res.status(400).json({ error: 'DATE_INVALID' });
 
     const result = await pool.query(
       `SELECT a.id, a.start_time, a.end_time, a.status, a.notes,
@@ -35,6 +37,7 @@ router.post('/', async (req, res, next) => {
     if (!customer_id || !service_id || !start_time) {
       return res.status(400).json({ error: 'APPOINTMENT_FIELDS_REQUIRED' });
     }
+    if (!isValidDateTime(start_time)) return res.status(400).json({ error: 'START_TIME_INVALID' });
 
     // Make sure the customer belongs to this business
     const customer = await pool.query(

@@ -35,8 +35,11 @@ app.use('/api/customers', customersRouter);
 app.use('/api/services', servicesRouter);
 app.use('/api/appointments', appointmentsRouter);
 
-// General error handler
+// General error handler.
+// express.json() marks its own errors with err.type: they are bad input, not server failures.
 app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'JSON_INVALID' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'BODY_TOO_LARGE' });
   console.error(err);
   res.status(500).json({ error: 'SERVER_ERROR' });
 });

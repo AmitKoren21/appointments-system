@@ -130,6 +130,8 @@ const he = {
     BUSINESS_NOT_FOUND: 'העסק לא נמצא',
     BOOKING_FIELDS_REQUIRED: 'יש למלא שירות, מועד, שם וטלפון',
     TIME_IN_PAST: 'אי אפשר לקבוע תור בזמן שכבר עבר',
+    JSON_INVALID: 'הבקשה לא תקינה',
+    BODY_TOO_LARGE: 'הבקשה גדולה מדי',
     SERVER_ERROR: 'שגיאת שרת',
   },
 };

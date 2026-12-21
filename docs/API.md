@@ -58,4 +58,7 @@ Both must be a real date and time (`2027-02-30` or `25:00` answer 400), checked 
 ## Status codes
 
 400 invalid input · 401 not logged in / bad credentials · 404 not found (including other
-businesses' records) · 409 conflict · 500 `SERVER_ERROR`.
+businesses' records) · 409 conflict · 413 `BODY_TOO_LARGE` · 500 `SERVER_ERROR`.
+
+Any endpoint with a body can also answer 400 `JSON_INVALID` (the body is not valid JSON) or
+413 `BODY_TOO_LARGE` (over 20kb). The global error handler in `src/server.js` sends both.

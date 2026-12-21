@@ -49,3 +49,15 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Search | Type part of a name or phone | List filters |
 | Delete customer | Delete one with appointments | Customer and their appointments are gone |
 | Add service | Name, duration, price | Appears in the list and in the booking forms |
+
+## Server input checks
+
+Run these in a terminal while `pnpm dev` is running.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Broken JSON | `curl -X POST localhost:3002/api/auth/login -H 'Content-Type: application/json' -d '{bad'` | 400 `{"error":"JSON_INVALID"}` ("הבקשה לא תקינה"), not 500 |
+| Body too large | `node -e "console.log(JSON.stringify({email:'a'.repeat(30000)}))" \| curl -X POST localhost:3002/api/auth/login -H 'Content-Type: application/json' -d @-` | 413 `{"error":"BODY_TOO_LARGE"}` ("הבקשה גדולה מדי") |
+| Normal login still works | Log in with `demo@example.com` / `123456` | Business screen opens |
+| Service name not text | With the token: POST `/api/services` with `{"name":123,"duration_minutes":30,"price":50}` | 201, the service is saved with the name "123" (not 500) |
+| Service name only spaces | Add a service with name `"   "` (DevTools or curl) | 400 `SERVICE_FIELDS_INVALID`, "יש למלא שם, משך חיובי ומחיר תקין" |

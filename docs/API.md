@@ -47,12 +47,11 @@ The customer is matched by phone within the business; a new phone creates a new 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer and service details | `DATE_REQUIRED`, `DATE_INVALID` |
-| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `START_TIME_INVALID`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
+| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
 
-`start_time` format: `"YYYY-MM-DD HH:MM"` (`:SS` optional); `date` format: `"YYYY-MM-DD"`.
-Both must be a real date and time (`2027-02-30` or `25:00` answer 400), checked in
-`src/validation.js` before the value reaches the database. Times come back as `"YYYY-MM-DD HH:MM:SS"`
+`start_time` format: `"YYYY-MM-DD HH:MM"` (checked; anything else is 400 `START_TIME_INVALID`).
+A start time before the current Israel time is 400 `TIME_IN_PAST`, on both booking paths. Times come back as `"YYYY-MM-DD HH:MM:SS"`
 (no time zone).
 
 ## Status codes
@@ -60,5 +59,5 @@ Both must be a real date and time (`2027-02-30` or `25:00` answer 400), checked 
 400 invalid input · 401 not logged in / bad credentials · 404 not found (including other
 businesses' records) · 409 conflict · 413 `BODY_TOO_LARGE` · 500 `SERVER_ERROR`.
 
-Any endpoint with a body can also answer 400 `JSON_INVALID` (the body is not valid JSON) or
-413 `BODY_TOO_LARGE` (over 20kb). The global error handler in `src/server.js` sends both.
+Any endpoint: a body that isn't valid JSON is 400 `INVALID_JSON`; a body over 20kb is 413
+`BODY_TOO_LARGE`.

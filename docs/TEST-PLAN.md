@@ -37,6 +37,8 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Taken slot | Book a time that overlaps | "השעה הזו תפוסה"; no new customer is created |
 | Past time | Book yesterday | "אי אפשר לקבוע תור בזמן שכבר עבר" |
 | Bad start time (API) | POST `/api/public/demo/appointments` with `start_time: "abc"` | 400 `START_TIME_INVALID` |
+| Impossible date or hour (API) | Same POST with `start_time: "2027-02-30 10:00"`, then `"2027-01-05 25:00"` | 400 `START_TIME_INVALID` (not 500) |
+| Earlier today | Book today at a time that already passed | "אי אפשר לקבוע תור בזמן שכבר עבר" |
 | Bad phone | Phone `123` | "מספר הטלפון לא תקין" |
 | Unknown business | Open `/book/nosuch` | "העסק לא נמצא" |
 | Mobile | Open on a phone-width window (360px) | No horizontal scroll, fields usable |

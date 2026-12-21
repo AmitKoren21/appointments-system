@@ -29,8 +29,10 @@ There are two kinds of users:
 
 ## Authentication
 
-- **Sign up** (`POST /api/auth/signup`) stores a bcrypt hash of the password (never the password).
-- **Log in** (`POST /api/auth/login`) compares the password with `bcrypt.compare` and returns a JWT
+- **Sign up** (`POST /api/auth/signup`) stores a bcrypt hash of the password (never the password),
+  with `BCRYPT_ROUNDS = 10` from `src/auth.js` (the demo seed in `src/initDb.js` uses the same value).
+- **Log in** (`POST /api/auth/login`) reads only `id, name, slug, email, password_hash` of the
+  business (never `SELECT *`), compares the password with `bcrypt.compare` and returns a JWT
   signed with `JWT_SECRET`. The token holds `{ businessId }` and expires after 7 days.
 - The client keeps the token in `localStorage` and sends `Authorization: Bearer <token>` on every
   request. A 401 answer sends the user back to the login screen.

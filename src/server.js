@@ -12,8 +12,9 @@ const appointmentsRouter = require('./routes/appointments');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isDev = process.argv.includes('--dev'); // set by "pnpm dev"
+const MAX_BODY_SIZE = '20kb'; // no form in the app sends more than a few hundred bytes
 
-app.use(express.json()); // parse JSON request bodies
+app.use(express.json({ limit: MAX_BODY_SIZE })); // parse JSON request bodies
 
 // Dev mode: reload the browser automatically when files change
 if (isDev) {

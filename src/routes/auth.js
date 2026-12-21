@@ -2,7 +2,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
-const { createToken, requireAuth } = require('../auth');
+const { BCRYPT_ROUNDS, createToken, requireAuth } = require('../auth');
 const { isValidEmail, isValidSlug } = require('../validation');
 const router = express.Router();
 
@@ -26,7 +26,7 @@ router.post('/signup', async (req, res, next) => {
     }
 
     // Store only a hash of the password (bcrypt adds a random salt)
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const result = await pool.query(
       `INSERT INTO businesses (name, slug, email, password_hash)
        VALUES ($1, $2, $3, $4) RETURNING id, name, slug, email`,
@@ -50,7 +50,10 @@ router.post('/login', async (req, res, next) => {
     const password = String(req.body.password || '');
     if (!email || !password) return res.status(400).json({ error: 'AUTH_FIELDS_REQUIRED' });
 
-    const result = await pool.query('SELECT * FROM businesses WHERE email = $1', [email]);
+    const result = await pool.query(
+      'SELECT id, name, slug, email, password_hash FROM businesses WHERE email = $1',
+      [email]
+    );
     const business = result.rows[0];
 
     // Same error for "no such email" and "wrong password", so we don't reveal which emails exist

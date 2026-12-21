@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
+// Adds the /dev/reload endpoint and tells open browsers to reload when files in publicDir change
 function setupDevReload(app, publicDir) {
   const clients = new Set();
 

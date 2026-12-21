@@ -2,7 +2,7 @@
 const express = require('express');
 const pool = require('../db');
 const { createAppointment } = require('../booking');
-const { normalizePhone, isValidPhone } = require('../validation');
+const { normalizePhone, isValidPhone, isValidDateTime } = require('../validation');
 const router = express.Router();
 
 // Finds the business by the slug in the URL, or answers 404
@@ -39,11 +39,7 @@ router.post('/:slug/appointments', async (req, res, next) => {
       return res.status(400).json({ error: 'BOOKING_FIELDS_REQUIRED' });
     }
     if (!isValidPhone(phone)) return res.status(400).json({ error: 'PHONE_INVALID' });
-
-    // No booking in the past
-    if (new Date(start_time) < new Date()) {
-      return res.status(400).json({ error: 'TIME_IN_PAST' });
-    }
+    if (!isValidDateTime(start_time)) return res.status(400).json({ error: 'START_TIME_INVALID' });
 
     // The customer is saved together with the appointment, only if the time is free
     const result = await createAppointment({

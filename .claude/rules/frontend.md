@@ -1,13 +1,13 @@
 ---
 paths:
-  - "public/**/*"
+  - "client/**/*"
 ---
 
 # Client standards
 
 ## Text and language
 
-- **No Hebrew strings in HTML or JS.** Every visible text comes from `public/locales/he.js`:
+- **No Hebrew strings in HTML or JS.** Every visible text comes from `client/locales/he.js`:
   - HTML: `data-i18n="section.key"` (text) or `data-i18n-placeholder="section.key"`.
   - JS: `t('section.key')`, with parameters `t('common.minutes', { n: 30 })`.
 - Pages are `lang="he" dir="rtl"`. Inputs for email, password, phone, links and slugs get `dir="ltr"`.
@@ -23,12 +23,19 @@ paths:
 
 ## Structure
 
-- No framework, no build step. One JS file per page: `app.js` (business screen), `book.js`
-  (customer booking page). Shared code: `i18n.js`. If a helper is needed on both pages, move it
-  into a shared file (e.g. `public/common.js`) instead of copying it a third time.
+- No framework. Vite serves `client/` in dev and builds it into `dist/`. One JS file per page:
+  `app.js` (business screen), `book.js` (customer booking page). Shared code: `i18n.js`. If a helper is needed on both pages, move it
+  into a shared file (e.g. `client/common.js`) instead of copying it a third time.
 - Talk to the server only through the `api()` helper (adds the JWT, handles 401).
 - Pages served under a sub-path (`book.html` at `/book/<slug>`) use absolute asset paths (`/style.css`).
-- Keep `<script src="/dev-reload.js" onerror="this.remove()">` at the end of every page.
+- Every JS file is an ES module: share with `export`, use with `import ... from './file.js'`.
+  Each page loads one entry script: `<script type="module" src="/app.js">`.
+- Modules don't create global variables, so no inline handlers (`onclick="..."`) in HTML or in
+  `innerHTML` templates. Put `data-action` / `data-id` on the button and handle clicks with one
+  listener on the table (event delegation).
+- A new page needs its HTML file in `client/` and an entry in `rolldownOptions.input` in
+  `vite.config.mjs`; a page under a sub-path also needs an Express route in `src/server.js` and
+  the dev rewrite in `vite.config.mjs`.
 - Group code in `app.js` by screen with `// ---------- Section ----------` headers.
 
 ## UI patterns
@@ -52,7 +59,7 @@ paths:
 
 ## Styling
 
-- Use the CSS variables at the top of `public/style.css`. Never hard-code a color in a rule; add a
+- Use the CSS variables at the top of `client/style.css`. Never hard-code a color in a rule; add a
   variable if a new color is needed. The palette is Teal, chosen to suit all business types.
 - Reuse existing classes (`.card`, `.message`, `.hidden`, `.empty`, `button.secondary`,
   `button.danger`, `button.small`, `form.stacked`, `.two-cols`) before adding new ones.

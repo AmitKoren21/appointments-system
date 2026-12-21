@@ -35,7 +35,7 @@ paths:
 - Keep business logic out of routers when it's more than a query or two: put it in a module in
   `src/` (like `booking.js`) so it can be explained on its own.
 - Response bodies and status codes follow `.claude/rules/api-design.md`.
-- Add every new error code to `errors` in `public/locales/he.js` with a Hebrew message, and to
+- Add every new error code to `errors` in `client/locales/he.js` with a Hebrew message, and to
   `docs/API.md`.
 - Postgres unique violation is `err.code === '23505'`: map it to a specific 409 code.
 - Logic modules (like `booking.js`) don't touch `req`/`res`. They return `{ <result> }` on success

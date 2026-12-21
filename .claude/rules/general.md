@@ -3,7 +3,9 @@
 ## Project decisions (don't change without asking the user)
 
 - Plain JavaScript (CommonJS on the server, browser scripts on the client). No TypeScript.
-- No frontend framework, no bundler, no build step.
+- No frontend framework. Vite is the dev server and build tool for `client/` (decided with the user,
+  replacing the earlier "no build step" rule); don't add Vite plugins or other client tooling
+  without asking.
 - No automated tests (not required by Mahat). Verify changes by running the app; the manual
   test plan is in `docs/TEST-PLAN.md`.
 - Every new feature or fixed bug adds rows to `docs/TEST-PLAN.md`: the main path and at least one
@@ -51,12 +53,13 @@
 ## Workflow
 
 - Make the smallest change that does the job; don't refactor unrelated code in the same change.
-- Before calling a change done: run `pnpm dev`, try the main path and one error path in the browser.
+- Before calling a change done: run `pnpm dev`, try the main path and one error path in the browser
+  at `http://localhost:5173`. For client changes, also run `pnpm build` once to check the build.
 - After a feature changes behavior, update the matching file in `docs/` and, if it changes the
   scope, mention that the proposal doc should be updated too.
 - Suggest a commit after each working step, with a short English message in the imperative
   (`Add working hours`, `Fix overlap check for cancelled appointments`).
-- Never commit `.env` or `node_modules`.
+- Never commit `.env`, `node_modules` or `dist`.
 
 ## Problems and decisions log (`docs/CHALLENGES.md`)
 

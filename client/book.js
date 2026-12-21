@@ -1,4 +1,5 @@
 // Customer booking page: /book/<slug>. No login - the customer gives a name and phone.
+import { t, applyTranslations } from './i18n.js';
 
 // The business slug is the last part of the address, e.g. /book/demo -> "demo"
 const slug = location.pathname.split('/').filter(Boolean).pop();
@@ -19,7 +20,8 @@ function hideMessage() {
 // Same helper as in app.js: send a request and turn server error codes into Hebrew text
 async function api(url, options = {}) {
   const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
-  const data = await res.json();
+  // Not JSON (e.g. the dev proxy answers 502 when Express is down): fall back to a general error
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ? t(`errors.${data.error}`) : t('common.error'));
   return data;
 }

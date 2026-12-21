@@ -10,6 +10,7 @@ function isValidPhone(phone) {
   return /^0\d{8,9}$/.test(phone);
 }
 
+// Simple email shape: something@something.something, no spaces
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || ''));
 }

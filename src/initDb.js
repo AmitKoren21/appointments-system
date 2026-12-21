@@ -8,6 +8,7 @@ const { BCRYPT_ROUNDS } = require('./auth');
 const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = '123456';
 
+// Runs schema.sql (drops and recreates all tables), then inserts the demo data
 async function init() {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
   await pool.query(sql);

@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
+// Adds the dev-only reload routes to the app and starts watching public/
 function setupDevReload(app, publicDir) {
   const clients = new Set();
 

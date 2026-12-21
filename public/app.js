@@ -24,6 +24,7 @@ async function api(url, options = {}) {
   return data;
 }
 
+// Shows a success or error text in a message box (the main one by default)
 function showMessage(text, type = 'success', boxId = 'message') {
   const box = document.getElementById(boxId);
   box.textContent = text;
@@ -63,6 +64,7 @@ document.querySelectorAll('.tab[data-tab]').forEach((btn) => {
 // ---------- Customers ----------
 let customers = [];
 
+// Loads the customers table, filtered by the search text
 async function loadCustomers(search = '') {
   customers = await api(`/api/customers?search=${encodeURIComponent(search)}`);
   const tbody = document.getElementById('customers-table');
@@ -88,6 +90,7 @@ async function fillCustomerSelect() {
     all.map((c) => `<option value="${c.id}">${escapeHtml(c.full_name)} (${escapeHtml(c.phone)})</option>`).join('');
 }
 
+// Clears the customer form back to "add" mode
 function resetCustomerForm() {
   document.getElementById('customer-form').reset();
   document.getElementById('cust-id').value = '';
@@ -95,6 +98,7 @@ function resetCustomerForm() {
   document.getElementById('cust-cancel').classList.add('hidden');
 }
 
+// Fills the customer form with an existing customer for editing
 function editCustomer(id) {
   const c = customers.find((x) => x.id === id);
   document.getElementById('cust-id').value = c.id;
@@ -105,6 +109,7 @@ function editCustomer(id) {
   document.getElementById('cust-cancel').classList.remove('hidden');
 }
 
+// Deletes a customer after confirmation (their appointments are deleted too)
 async function deleteCustomer(id) {
   if (!confirm(t('customers.confirmDelete'))) return;
   try {
@@ -114,6 +119,7 @@ async function deleteCustomer(id) {
   } catch (err) { showMessage(err.message, 'error'); }
 }
 
+// Save the customer form: update when editing, otherwise add
 document.getElementById('customer-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = document.getElementById('cust-id').value;
@@ -139,6 +145,7 @@ document.getElementById('cust-cancel').addEventListener('click', resetCustomerFo
 document.getElementById('customer-search').addEventListener('input', (e) => loadCustomers(e.target.value));
 
 // ---------- Services ----------
+// Loads the services table and the service list in the booking form
 async function loadServices() {
   const services = await api('/api/services');
   document.getElementById('services-table').innerHTML = services.map((s) => `
@@ -152,6 +159,7 @@ async function loadServices() {
     services.map((s) => `<option value="${s.id}">${escapeHtml(s.name)} (${t('common.minutes', { n: s.duration_minutes })})</option>`).join('');
 }
 
+// Add a new service
 document.getElementById('service-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
@@ -170,6 +178,7 @@ document.getElementById('service-form').addEventListener('submit', async (e) => 
 });
 
 // ---------- Appointments ----------
+// Loads the appointments of the day chosen in the day filter
 async function loadAppointments() {
   const date = document.getElementById('day-filter').value;
   const list = await api(`/api/appointments?date=${date}`);
@@ -189,6 +198,7 @@ async function loadAppointments() {
     : `<tr><td colspan="7" class="empty">${t('appointments.empty')}</td></tr>`;
 }
 
+// Cancels an appointment after confirmation (the time becomes free again)
 async function cancelAppointment(id) {
   if (!confirm(t('appointments.confirmCancel'))) return;
   try {
@@ -198,6 +208,7 @@ async function cancelAppointment(id) {
   } catch (err) { showMessage(err.message, 'error'); }
 }
 
+// Book an appointment, then show the day of the new appointment
 document.getElementById('appointment-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const date = document.getElementById('appt-date').value;
@@ -223,11 +234,13 @@ document.getElementById('appointment-form').addEventListener('submit', async (e)
 document.getElementById('day-filter').addEventListener('change', loadAppointments);
 
 // ---------- Login and sign up ----------
+// Hides the business screen and shows login / sign up
 function showAuthScreen() {
   document.getElementById('app-screen').classList.add('hidden');
   document.getElementById('auth-screen').classList.remove('hidden');
 }
 
+// Forgets the token and goes back to the login card
 function logout() {
   localStorage.removeItem(TOKEN_KEY);
   showAuthCard('login');
@@ -279,12 +292,14 @@ document.getElementById('signup-slug').addEventListener('input', (e) => {
   e.target.value = e.target.value.toLowerCase().replace(/\s+/g, '-');
 });
 
+// Copy the booking link to the clipboard
 document.getElementById('copy-link').addEventListener('click', async () => {
   await navigator.clipboard.writeText(document.getElementById('booking-link').href);
   showMessage(t('auth.copied'));
 });
 
 // ---------- Initial load ----------
+// Reloads everything that changes when customers or appointments change
 async function refreshAll() {
   await Promise.all([
     loadCustomers(document.getElementById('customer-search').value),

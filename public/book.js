@@ -4,12 +4,14 @@
 const slug = location.pathname.split('/').filter(Boolean).pop();
 let services = [];
 
+// Shows a text in the message box (an error by default)
 function showMessage(text, type = 'error') {
   const box = document.getElementById('message');
   box.textContent = text;
   box.className = `message ${type}`;
 }
 
+// Hides the message box before a new attempt
 function hideMessage() {
   document.getElementById('message').classList.add('hidden');
 }
@@ -22,12 +24,14 @@ async function api(url, options = {}) {
   return data;
 }
 
+// Prevent HTML injection when displaying text from the database
 function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
 }
 
+// Today's date as YYYY-MM-DD (local time)
 function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -58,6 +62,7 @@ async function loadBusiness() {
   }
 }
 
+// Send the booking and show the confirmation card
 document.getElementById('booking-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   hideMessage();

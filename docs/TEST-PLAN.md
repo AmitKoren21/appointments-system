@@ -23,8 +23,10 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Overlap | Book another appointment starting inside the first one | "השעה הזו תפוסה" |
 | Back to back | Book right when the previous one ends | Allowed |
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |
-| Invalid day filter | In DevTools console: `api('/api/appointments?date=2026-13-45')` (or `fetch` with the token) | 400 `DATE_INVALID`, "התאריך לא תקין" (not 500) |
-| Invalid start time | POST `/api/appointments` with `start_time: "abc"` | 400 `START_TIME_INVALID`, "התאריך או השעה של התור לא תקינים" |
+| Past date blocked in form | Open the date picker | Days before today can't be chosen |
+| Past time | Today, a time that already passed → קבע תור | "אי אפשר לקבוע תור בזמן שכבר עבר" |
+| Bad start time (API) | In the console: `api('/api/appointments', { method: 'POST', body: JSON.stringify({ customer_id: 1, service_id: 1, start_time: 'abc' }) })` | Error "מועד התור לא תקין" (400, not a server error) |
+| Bad date (API) | In the console: `api('/api/appointments?date=2027-02-31')` | Error "התאריך לא תקין" (400) |
 
 ## Public booking page (`/book/demo`)
 
@@ -34,9 +36,10 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Same phone again | Book with the same phone and a different name | Same customer, name updated |
 | Taken slot | Book a time that overlaps | "השעה הזו תפוסה"; no new customer is created |
 | Past time | Book yesterday | "אי אפשר לקבוע תור בזמן שכבר עבר" |
-| Bad phone | Phone `123` | "מספר הטלפון לא תקין" |
-| Invalid start time | `curl -X POST localhost:3002/api/public/demo/appointments -H 'Content-Type: application/json' -d '{"full_name":"Test","phone":"0501234567","service_id":1,"start_time":"abc"}'` | 400 `{"error":"START_TIME_INVALID"}` (not 500); also try `2027-02-30 10:00` and `2027-01-05 25:00` |
+| Bad start time (API) | POST `/api/public/demo/appointments` with `start_time: "abc"` | 400 `START_TIME_INVALID` |
+| Impossible date or hour (API) | Same POST with `start_time: "2027-02-30 10:00"`, then `"2027-01-05 25:00"` | 400 `START_TIME_INVALID` (not 500) |
 | Earlier today | Book today at a time that already passed | "אי אפשר לקבוע תור בזמן שכבר עבר" |
+| Bad phone | Phone `123` | "מספר הטלפון לא תקין" |
 | Unknown business | Open `/book/nosuch` | "העסק לא נמצא" |
 | Mobile | Open on a phone-width window (360px) | No horizontal scroll, fields usable |
 
@@ -49,3 +52,10 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Search | Type part of a name or phone | List filters |
 | Delete customer | Delete one with appointments | Customer and their appointments are gone |
 | Add service | Name, duration, price | Appears in the list and in the booking forms |
+
+## Server robustness
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Broken JSON | `curl -X POST localhost:3002/api/auth/login -H 'Content-Type: application/json' -d '{bad'` | 400 `{"error":"INVALID_JSON"}` |
+| Body too large | POST a JSON body over 20kb to `/api/auth/login` | 413 `{"error":"BODY_TOO_LARGE"}` |

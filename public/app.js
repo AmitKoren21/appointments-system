@@ -5,6 +5,7 @@
 // The login token is kept in the browser between visits
 const TOKEN_KEY = 'token';
 const getToken = () => localStorage.getItem(TOKEN_KEY);
+const MESSAGE_HIDE_MS = 4000; // success messages disappear after 4 seconds
 
 // Send a request to the server and return the response. On error, throw it with the server's message.
 // Adds the login token to every request.
@@ -24,12 +25,13 @@ async function api(url, options = {}) {
   return data;
 }
 
+// Shows a success or error message in a message box, and hides it after a few seconds
 function showMessage(text, type = 'success', boxId = 'message') {
   const box = document.getElementById(boxId);
   box.textContent = text;
   box.className = `message ${type}`;
   clearTimeout(showMessage.timer);
-  showMessage.timer = setTimeout(() => box.classList.add('hidden'), 4000);
+  showMessage.timer = setTimeout(() => box.classList.add('hidden'), MESSAGE_HIDE_MS);
 }
 
 // Prevent HTML injection when displaying text the user typed
@@ -63,6 +65,7 @@ document.querySelectorAll('.tab[data-tab]').forEach((btn) => {
 // ---------- Customers ----------
 let customers = [];
 
+// Loads the customers (filtered by search) and draws the customers table
 async function loadCustomers(search = '') {
   customers = await api(`/api/customers?search=${encodeURIComponent(search)}`);
   const tbody = document.getElementById('customers-table');
@@ -88,6 +91,7 @@ async function fillCustomerSelect() {
     all.map((c) => `<option value="${c.id}">${escapeHtml(c.full_name)} (${escapeHtml(c.phone)})</option>`).join('');
 }
 
+// Puts the customer form back in "add new" mode
 function resetCustomerForm() {
   document.getElementById('customer-form').reset();
   document.getElementById('cust-id').value = '';
@@ -95,6 +99,7 @@ function resetCustomerForm() {
   document.getElementById('cust-cancel').classList.add('hidden');
 }
 
+// Fills the customer form with an existing customer so it can be edited
 function editCustomer(id) {
   const c = customers.find((x) => x.id === id);
   document.getElementById('cust-id').value = c.id;
@@ -105,6 +110,7 @@ function editCustomer(id) {
   document.getElementById('cust-cancel').classList.remove('hidden');
 }
 
+// Deletes a customer after confirmation (their appointments are deleted with them)
 async function deleteCustomer(id) {
   if (!confirm(t('customers.confirmDelete'))) return;
   try {
@@ -189,6 +195,7 @@ async function loadAppointments() {
     : `<tr><td colspan="7" class="empty">${t('appointments.empty')}</td></tr>`;
 }
 
+// Cancels an appointment after confirmation, which frees its time
 async function cancelAppointment(id) {
   if (!confirm(t('appointments.confirmCancel'))) return;
   try {
@@ -228,6 +235,7 @@ function showAuthScreen() {
   document.getElementById('auth-screen').classList.remove('hidden');
 }
 
+// Forgets the login token and goes back to the login card
 function logout() {
   localStorage.removeItem(TOKEN_KEY);
   showAuthCard('login');
@@ -313,5 +321,6 @@ async function startApp() {
 applyTranslations();
 document.getElementById('day-filter').value = today();
 document.getElementById('appt-date').value = today();
+document.getElementById('appt-date').min = today(); // no bookings in the past
 if (getToken()) startApp();
 else showAuthScreen();

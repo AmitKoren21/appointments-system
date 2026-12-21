@@ -6,6 +6,8 @@
 - No frontend framework, no bundler, no build step.
 - No automated tests (not required by Mahat). Verify changes by running the app; the manual
   test plan is in `docs/TEST-PLAN.md`.
+- Every new feature or fixed bug adds rows to `docs/TEST-PLAN.md`: the main path and at least one
+  error path, with the exact Hebrew message the user should see.
 - Israel only: one time zone (Asia/Jerusalem), no time zone handling.
 - The demo runs on the student's laptop. Don't add deployment config unless asked.
 - Planned scope and open items are in `docs/ROADMAP.md`. Check it before building a feature.
@@ -19,6 +21,14 @@
 - Early returns for invalid input instead of deep `if`/`else`.
 - No magic numbers: name them (`const SLOT_MINUTES = 15;`) at the top of the file.
 - Remove unused code, variables and `console.log` debugging before finishing.
+
+## File layout
+
+- Every file starts with a one-line comment that says what it is for
+  (`// Appointments management for the logged-in business`).
+- Order inside a file: requires, constants, helper functions, routes or main code, `module.exports`.
+- One `module.exports = { ... }` at the bottom, listing everything the file shares.
+- `.editorconfig` sets UTF-8, 2-space indentation and LF line endings for every editor.
 
 ## Comments
 

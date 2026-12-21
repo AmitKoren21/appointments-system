@@ -9,8 +9,11 @@
 <body>
   <!-- Login / sign up screen (shown when not logged in) -->
   <div id="auth-screen" class="hidden">
-    <header>
-      <h1 data-i18n="app.title"></h1>
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <h1 data-i18n="app.title"></h1>
+      </div>
     </header>
     <main class="auth-main">
       <div id="auth-message" class="message hidden"></div>
@@ -44,9 +47,12 @@
   <!-- Business screen (shown after logging in) -->
   <div id="app-screen" class="hidden">
   <header>
-    <div>
-      <h1 data-i18n="app.title"></h1>
-      <div id="business-name" class="business-name"></div>
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <h1 data-i18n="app.title"></h1>
+        <div id="business-name" class="business-name"></div>
+      </div>
     </div>
     <nav>
       <button class="tab active" data-tab="appointments" data-i18n="tabs.appointments"></button>

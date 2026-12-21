@@ -223,7 +223,7 @@ async function loadAppointments() {
           <td>${escapeHtml(a.phone)}</td>
           <td>${escapeHtml(a.service_name)}</td>
           <td>₪${Number(a.price)}</td>
-          <td>${a.status === 'scheduled' ? t('appointments.statusScheduled') : t('appointments.statusCancelled')}</td>
+          <td><span class="badge ${a.status}">${a.status === 'scheduled' ? t('appointments.statusScheduled') : t('appointments.statusCancelled')}</span></td>
           <td>${a.status === 'scheduled'
             ? `<button class="small danger" data-action="cancel" data-id="${a.id}">${t('common.cancel')}</button>`
             : ''}</td>

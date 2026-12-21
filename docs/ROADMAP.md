@@ -16,6 +16,7 @@
 | Time zone | Israel only, no conversion |
 | Demo | Runs locally on the laptop |
 | Colors | Teal palette, suits all business types |
+| Design | Design system in `client/style.css` (tokens + components), Heebo font. See `docs/DESIGN.md` |
 
 ## Done
 
@@ -25,6 +26,7 @@
 - Public booking page `/book/<slug>` (name + phone, no account)
 - Hebrew UI through i18n; server returns error codes
 - Vite: dev server with hot reload and `/api` proxy, production build served by Express
+- Design system: tokens, components, Heebo font, status badges (`docs/DESIGN.md`)
 
 ## Next (in this order)
 

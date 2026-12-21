@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/heebo':
+        specifier: ^5.3.1
+        version: 5.3.1
       bcryptjs:
         specifier: ^2.4.3
         version: 2.4.3
@@ -32,6 +35,9 @@ importers:
         version: 8.4.4
 
 packages:
+
+  '@fontsource-variable/heebo@5.3.1':
+    resolution: {integrity: sha512-3c+S43gd/ch0cxBO731g7Dcs2BDdlSpfT6845HdGrEMYngHtoHQx8frbAmaxT8NjNK02jM3U5b72sWMolg9Uzw==}
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -764,6 +770,8 @@ packages:
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
 snapshots:
+
+  '@fontsource-variable/heebo@5.3.1': {}
 
   '@oxc-project/types@0.163.0': {}
 

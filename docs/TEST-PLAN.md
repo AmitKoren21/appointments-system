@@ -85,3 +85,17 @@ Run these in a terminal while `pnpm dev` is running.
 | Edit / delete / cancel buttons | Customers tab: עריכה, מחיקה; appointments: ביטול | Each works as before (they now use `data-action`, not `onclick`) |
 | Production run | Stop dev, `pnpm start`, open `http://localhost:3002` and `/book/demo` | Both pages work; `dist/` was rebuilt |
 | Unknown booking link | `http://localhost:3002/book/nope` | "העסק לא נמצא" |
+
+## Design (look and feel)
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Font | Open the login screen | Text is in Heebo (rounded Hebrew font), not Arial |
+| Font offline | `pnpm start`, turn off Wi-Fi, refresh | Same font: it comes from `dist/`, not from the internet |
+| Login screen | Open `http://localhost:5173` | Tall dark header with the logo, the login card rises over its bottom edge, full-width "כניסה" button |
+| Tabs | Log in, click each tab | The active tab is a white pill; the others are white text on the header |
+| Status badges | Appointments of a day with a cancelled appointment | "מתוכנן" in a green pill, "בוטל" in a grey pill; the cancelled row's text is struck through but its badge isn't |
+| Row buttons | Customers tab | "עריכה" light teal, "מחיקה" light red that turns solid red on hover |
+| Error look | Log in with a wrong password | Red box with a stripe on the right: "אימייל או סיסמה שגויים" |
+| Booking success | Book on `/book/demo` | Card with a green check mark and "התור נקבע" |
+| Phone width | Booking page and business screen at 360px | No sideways scroll of the page; tabs fill the width; form fields are one per row |

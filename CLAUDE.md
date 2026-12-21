@@ -41,7 +41,7 @@ client/book.html       public customer booking page, logic in client/book.js
 client/locales/he.js   ALL user-facing text (Hebrew), read through t() in client/i18n.js
 vite.config.mjs        Vite: client/ root, /api proxy, /book/<slug> in dev, two-page build
 dist/                  build output (not committed)
-docs/                  architecture, API, database and development docs
+docs/                  architecture, API, database, design and development docs
 ```
 
 ## Core concepts
@@ -71,5 +71,5 @@ docs/                  architecture, API, database and development docs
 
 Detailed standards are in `.claude/rules/` (general always; server, client, database, API and
 dates/times rules load with matching files). Background docs: `docs/ARCHITECTURE.md`, `docs/API.md`,
-`docs/DATABASE.md`, `docs/DEVELOPMENT.md`, `docs/ROADMAP.md`, `docs/TEST-PLAN.md`,
+`docs/DATABASE.md`, `docs/DESIGN.md`, `docs/DEVELOPMENT.md`, `docs/ROADMAP.md`, `docs/TEST-PLAN.md`,
 `docs/CHALLENGES.md`.

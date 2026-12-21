@@ -59,8 +59,8 @@ paths:
 
 ## Styling
 
-- Use the CSS variables at the top of `client/style.css`. Never hard-code a color in a rule; add a
-  variable if a new color is needed. The palette is Teal, chosen to suit all business types.
+- Use the CSS variables (design tokens) at the top of `client/style.css`, documented in
+  `docs/DESIGN.md`. Never hard-code a color in a rule (add a variable); use the `--space-*` and `--radius-*` scales for spacing and corners. The palette is Teal, chosen to suit all business types.
 - Reuse existing classes (`.card`, `.message`, `.hidden`, `.empty`, `button.secondary`,
-  `button.danger`, `button.small`, `form.stacked`, `.two-cols`) before adding new ones.
+  `button.danger`, `button.small`, `form.stacked`, `.two-cols`, `.badge`, `header.hero`) before adding new ones.
 - Use logical properties (`margin-inline-start`) or test in RTL when adding spacing on one side.

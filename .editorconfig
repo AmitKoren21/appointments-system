@@ -1,3 +1,4 @@
+# Editor settings shared by every editor (VS Code needs the EditorConfig extension)
 root = true
 
 [*]

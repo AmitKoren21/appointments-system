@@ -14,7 +14,8 @@ paths:
   of the router) and filters every query by `business_id = req.businessId`, including UPDATE,
   DELETE and lookups of related ids (an `employee_id` or `service_id` in the body must belong to
   the same business). A record of another business behaves as "not found" (404).
-- Passwords: only `bcrypt.hash` / `bcrypt.compare`. Never log or return `password_hash`.
+- Passwords: only `bcrypt.hash` / `bcrypt.compare`, with the cost in the constant `BCRYPT_ROUNDS`.
+  Never log or return `password_hash`.
   `SELECT` only the columns you need from `businesses`.
 - Login errors never reveal whether an email exists (`INVALID_CREDENTIALS` for both cases).
 - Limit login and signup attempts per IP (simple in-memory counter is enough; answer 429
@@ -34,17 +35,16 @@ paths:
 - Wrap each handler in `try { ... } catch (err) { next(err); }`; the global handler answers 500.
 - Keep business logic out of routers when it's more than a query or two: put it in a module in
   `src/` (like `booking.js`) so it can be explained on its own.
-- Response bodies and status codes follow `.claude/rules/api-design.md`.
-- Add every new error code to `errors` in `public/locales/he.js` with a Hebrew message, and to
-  `docs/API.md`.
-- Postgres unique violation is `err.code === '23505'`: map it to a specific 409 code.
 - Logic modules (like `booking.js`) don't touch `req`/`res`. They return `{ <result> }` on success
   or `{ error: 'CODE', status: 4xx }` when the action is refused, and throw only on real failures.
   The route turns that into the HTTP response.
 - Validate the *format* of dates and times from the request (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM`)
-  with a helper in `src/validation.js` before they reach SQL. A bad value must answer 400 with a
-  specific code, never fall through to a database cast error (500).
-- Name the bcrypt cost: `const BCRYPT_ROUNDS = 10;`.
+  with the helpers in `src/validation.js` before they reach SQL. A bad value answers 400 with a
+  specific code, never falls through to a database cast error (500).
+- Response bodies and status codes follow `.claude/rules/api-design.md`.
+- Add every new error code to `errors` in `public/locales/he.js` with a Hebrew message, and to
+  `docs/API.md`.
+- Postgres unique violation is `err.code === '23505'`: map it to a specific 409 code.
 
 ## Bookings and scheduling
 

@@ -359,5 +359,6 @@ async function startApp() {
 applyTranslations();
 document.getElementById('day-filter').value = today();
 document.getElementById('appt-date').value = today();
+document.getElementById('appt-date').min = today(); // no bookings in the past
 if (getToken()) startApp();
 else showAuthScreen();

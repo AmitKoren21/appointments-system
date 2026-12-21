@@ -35,8 +35,7 @@ paths:
 
 - Body is always `{ "error": "UPPER_SNAKE_CODE" }`, nothing else. No Hebrew, no stack traces.
 - 400 invalid or missing input · 401 not logged in · 404 not found or belongs to another business
-  · 409 conflict (duplicate, overlap, outside working hours) · 413 `BODY_TOO_LARGE`
-  · 429 too many attempts
+  · 409 conflict (duplicate, overlap, outside working hours) · 413 `BODY_TOO_LARGE` · 429 too many attempts
   · 500 `SERVER_ERROR` (from the global handler only).
 - One specific code per reason (`PHONE_INVALID`, not a generic `INVALID_INPUT`), so the client
   can show a precise Hebrew message.

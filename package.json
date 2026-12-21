@@ -2,12 +2,12 @@
   "name": "appointments-system",
   "version": "1.0.0",
   "description": "מערכת לניהול תורים - פרויקט גמר מה\"ט",
-  "main": "src/server.js",
+  "main": "server/server.js",
   "scripts": {
-    "dev": "concurrently --kill-others --names api,web \"node --watch src/server.js\" \"vite\"",
-    "build": "vite build",
-    "start": "vite build && node src/server.js",
-    "db:init": "node src/initDb.js"
+    "dev": "concurrently --kill-others --names api,web \"node --watch server/server.js\" \"vite --config client/vite.config.mjs\"",
+    "build": "vite build --config client/vite.config.mjs",
+    "start": "pnpm build && node server/server.js",
+    "db:init": "node server/initDb.js"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

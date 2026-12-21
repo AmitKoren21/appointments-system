@@ -4,35 +4,54 @@
 
 - Node.js 20.19+ or 22.12+ (required by Vite 8)
 - pnpm (`npm install -g pnpm`)
-- PostgreSQL running locally (DBeaver or pgAdmin are handy for looking at the data)
+- PostgreSQL: a free [Neon](https://neon.tech) project (online, the default), or Postgres.app on the
+  laptop as an offline backup. DBeaver or pgAdmin are handy for looking at the data in either one
 
 ## First-time setup
 
 ```bash
 pnpm install
-cp .env.example .env          # then edit the values
-# create an empty database called "appointments" (DBeaver: Databases -> Create New Database)
-pnpm db:init
+cp server/.env.example server/.env   # then edit the values
+cp client/.env.example client/.env   # API_PORT = the same number as PORT in server/.env
+pnpm db:init                         # creates the tables + demo data in DATABASE_URL's database
 pnpm dev
 ```
 
-## Environment variables (`.env`)
+## Database
 
-| Variable | Example | Purpose |
-| --- | --- | --- |
-| `PORT` | `3002` | port the server listens on |
-| `DATABASE_URL` | `postgresql://postgres:password@localhost:5432/appointments` | PostgreSQL connection |
-| `JWT_SECRET` | any long random text | signs login tokens; without it a weak default is used and a warning is printed |
+**Neon (default, online).** Sign up at neon.tech, create a project in the Frankfurt region
+(`eu-central-1`, closest to Israel), and copy its connection string into `DATABASE_URL` in
+`server/.env`. Replace the end of the string with `?sslmode=verify-full`: `pg` warns about
+`sslmode=require` on every start, and `verify-full` is the same check without the warning. Then
+run `pnpm db:init` once. Free plan limits (per month, reset each billing period): 100 compute
+hours, 5 GB transfer, 1 GB storage. The database sleeps after 5 idle minutes and wakes on the
+next query, so the first request after a break is a little slower. Neon needs internet.
 
-`.env` is not committed. New variables go into `.env.example` with a placeholder value.
+**Postgres.app (backup, offline).** Start the server in Postgres.app, create a database called
+`appointments` (DBeaver: Databases -> Create New Database), put the local URL from
+`server/.env.example` into `DATABASE_URL`, and run `pnpm db:init`. Switching between the two is
+only a change of `DATABASE_URL` and a restart of `pnpm dev`. Before the defense, prepare both, in
+case there is no internet in the room.
+
+## Environment variables
+
+Each side has its own `.env`, next to its code. Neither is committed; new variables go into the
+matching `.env.example` with a placeholder value.
+
+| File | Variable | Example | Purpose |
+| --- | --- | --- | --- |
+| `server/.env` | `PORT` | `3002` | port the server listens on |
+| `server/.env` | `DATABASE_URL` | `postgresql://postgres:password@localhost:5432/appointments` | PostgreSQL connection |
+| `server/.env` | `JWT_SECRET` | any long random text | signs login tokens; without it a weak default is used and a warning is printed |
+| `client/.env` | `API_PORT` | `3002` | where the Vite dev server sends `/api`; must equal `PORT` above. Only used by `pnpm dev` |
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Express (`[api]`) and Vite (`[web]`) in one terminal. Open `http://localhost:5173`. component changes apply in place (Fast Refresh), other JS/HTML changes reload the page, `src/` changes restart Express. Ctrl+C stops both |
-| `pnpm build` | builds the client into `dist/` |
-| `pnpm start` | builds, then runs Express alone on `PORT`, serving `dist/` (the way to run the demo) |
+| `pnpm dev` | Express (`[api]`) and Vite (`[web]`) in one terminal. Open `http://localhost:5173`. component changes apply in place (Fast Refresh), other JS/HTML changes reload the page, `server/` changes restart Express. Ctrl+C stops both |
+| `pnpm build` | builds the client into `client/dist/` |
+| `pnpm start` | builds, then runs Express alone on `PORT`, serving `client/dist/` (the way to run the demo) |
 | `pnpm db:init` | drops and recreates all tables + demo data |
 
 ## Trying it out
@@ -48,16 +67,20 @@ pnpm dev
 | Symptom | Cause / fix |
 | --- | --- |
 | `Cannot find module 'bcryptjs'` (or another package) | run `pnpm install` |
-| `ECONNREFUSED ...:5432` | PostgreSQL isn't running, or `DATABASE_URL` is wrong |
+| `ECONNREFUSED ...:5432` | local PostgreSQL isn't running (Postgres.app: Start), or `DATABASE_URL` is wrong |
+| `getaddrinfo ENOTFOUND ep-....neon.tech` | no internet, or a typo in the Neon host in `DATABASE_URL`; offline, switch to Postgres.app |
+| `SECURITY WARNING: The SSL modes 'prefer', 'require'...` | end the Neon `DATABASE_URL` with `?sslmode=verify-full` |
+| Error with SQLSTATE `53000` | the Neon free plan's monthly compute ran out; it resets next month. Switch to Postgres.app meanwhile |
 | `password authentication failed` | username/password in `DATABASE_URL` don't match PostgreSQL |
 | `relation "businesses" does not exist` | run `pnpm db:init` |
-| `EADDRINUSE` | the port is taken; change `PORT` in `.env` (Vite picks the next free port by itself and prints it) |
+| `EADDRINUSE` | the port is taken; change `PORT` in `server/.env` and `API_PORT` in `client/.env` (Vite picks the next free port for itself and prints it) |
+| `[vite] http proxy error ... ECONNREFUSED` right after a port change | `API_PORT` in `client/.env` doesn't match `PORT` in `server/.env` |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | a package in `pnpm-lock.yaml` is less than a day old. Don't turn the rule off: pin the newest version that is at least a day old (`pnpm add -D vite@<version>`) and commit the new lockfile |
-| `Cannot GET /` on port 3002 | `dist/` was not built: use `pnpm start`, or `pnpm dev` and port 5173 |
-| Booking page in dev shows the business screen | open `/book/<slug>` on 5173 after restarting `pnpm dev` (the rewrite is in `vite.config.mjs`) |
+| `Cannot GET /` on port 3002 | `client/dist/` was not built: use `pnpm start`, or `pnpm dev` and port 5173 |
+| Booking page in dev shows the business screen | open `/book/<slug>` on 5173 after restarting `pnpm dev` (the rewrite is in `client/vite.config.mjs`) |
 | Old client version on port 3002 | run `pnpm build` again (or just `pnpm start`) |
 | `[vite] http proxy error ... ECONNREFUSED` | Express isn't running or crashed: look at the `[api]` lines |
-| Blank page, `404 /api.js` in the console | the proxy key in `vite.config.mjs` must be `'/api/'` (with the slash), otherwise the client file `api.js` is sent to Express |
+| Blank page, `404 /api.js` in the console | the proxy key in `client/vite.config.mjs` must be `'/api/'` (with the slash), otherwise the client file `api.js` is sent to Express |
 | Logged out right away | the token is invalid (e.g. `JWT_SECRET` changed); log in again |
 
 ## Git

@@ -14,7 +14,8 @@
 | Notifications | No SMS or email |
 | Automated tests | None (not required). Manual test plan in `docs/TEST-PLAN.md` |
 | Time zone | Israel only, no conversion |
-| Demo | Runs locally on the laptop |
+| Demo | The app runs on the laptop |
+| Database | Neon free plan (online). Postgres.app on the laptop is the offline backup |
 | Colors | Teal palette, suits all business types |
 | Design | MUI theme in `client/theme.js` (tokens + component defaults), Heebo font, RTL. See `docs/DESIGN.md` |
 

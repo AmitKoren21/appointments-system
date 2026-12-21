@@ -98,10 +98,10 @@ With the token from a login (`TOKEN`), `-H "Authorization: Bearer $TOKEN" -H 'Co
 | Booking page in dev | Open `http://localhost:5173/book/demo` | Booking page of "מספרת דוגמה" with its services |
 | Hot update (Fast Refresh) | With the customer form half filled, change a color in `client/theme.js` or a text in a component and save | The change shows; the typed text stays (no reload) |
 | JS reload | Save `client/dates.js` | The page reloads by itself |
-| Server restart | Save a file in `src/` | `[api]` restarts; the next action on the page works without a refresh |
+| Server restart | Save a file in `server/` | `[api]` restarts; the next action on the page works without a refresh |
 | Express down | Run only `pnpm exec vite` (no Express), log in on 5173 | Red message "שגיאה" under the login form, and `[vite] http proxy error` in the terminal |
 | Edit / delete / cancel buttons | Customers tab: עריכה, מחיקה; appointments: ביטול | Each works (React `onClick` on each button) |
-| Production run | Stop dev, `pnpm start`, open `http://localhost:3002` and `/book/demo` | Both pages work; `dist/` was rebuilt |
+| Production run | Stop dev, `pnpm start`, open `http://localhost:3002` and `/book/demo` | Both pages work; `client/dist/` was rebuilt |
 | Unknown booking link | `http://localhost:3002/book/nope` | "העסק לא נמצא" |
 
 ## Design and feedback (React + MUI)
@@ -109,7 +109,7 @@ With the token from a login (`TOKEN`), `-H "Authorization: Bearer $TOKEN" -H 'Co
 | Test | Steps | Expected |
 | --- | --- | --- |
 | Font | Open the login screen | Text is in Heebo (rounded Hebrew font), not Arial |
-| Font offline | `pnpm start`, turn off Wi-Fi, refresh | Same font: it comes from `dist/`, not from the internet |
+| Font offline | `pnpm start`, turn off Wi-Fi, refresh | Same font: it comes from `client/dist/`, not from the internet |
 | RTL | Open any screen | Labels, table columns and the select arrow are on the right side, text reads right to left |
 | Login screen | Open `http://localhost:5173` | Tall dark header with the logo, the login card rises over its bottom edge, full-width "כניסה" button |
 | Login error | Log in with a wrong password | Red message at the bottom: "אימייל או סיסמה שגויים"; it stays until closed with ✕ |

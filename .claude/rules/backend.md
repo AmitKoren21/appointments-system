@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/**/*.js"
+  - "server/**/*.js"
 ---
 
 # Server standards
@@ -18,7 +18,7 @@ paths:
   Never log or return `password_hash`, and `SELECT` only the columns you need from `businesses`.
 - Login errors never reveal whether an email exists (`INVALID_CREDENTIALS` for both cases).
 - Request bodies are limited with `express.json({ limit: MAX_BODY_SIZE })` (20kb, done).
-- Check text lengths in the route with the limits in `src/validation.js` (`MAX_NAME_LENGTH` 100
+- Check text lengths in the route with the limits in `server/validation.js` (`MAX_NAME_LENGTH` 100
   and `MAX_EMAIL_LENGTH` 100, matching `VARCHAR(100)`; `MAX_NOTES_LENGTH` 500) and answer 400
   (`NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `NOTES_TOO_LONG`). Without the check a longer value reaches
   Postgres and fails as a 500.
@@ -29,7 +29,7 @@ paths:
 
 ## Routes
 
-- One router file per resource in `src/routes/`, mounted in `src/server.js` under `/api/...`.
+- One router file per resource in `server/routes/`, mounted in `server/server.js` under `/api/...`.
 - Handler shape:
   1. read and normalize input (`trim`, `normalizePhone`, `Number(...)`)
   2. validate and return early with `res.status(400).json({ error: 'CODE' })`
@@ -37,7 +37,7 @@ paths:
   4. respond
 - Wrap each handler in `try { ... } catch (err) { next(err); }`; the global handler answers 500.
 - Keep business logic out of routers when it's more than a query or two: put it in a module in
-  `src/` (like `booking.js`) so it can be explained on its own.
+  `server/` (like `booking.js`) so it can be explained on its own.
 - Response bodies and status codes follow `.claude/rules/api-design.md`.
 - Add every new error code to `errors` in `client/locales/he.js` with a Hebrew message, and to
   `docs/API.md`.
@@ -51,13 +51,13 @@ paths:
 - Numbers going into a typed column must fit it: a whole number for `INTEGER`, at most
   999999.99 for `NUMERIC(8,2)`.
 - Validate the *format* of dates and times from the request (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM`)
-  with the helpers in `src/validation.js` before they reach SQL. A bad value answers 400 with a
+  with the helpers in `server/validation.js` before they reach SQL. A bad value answers 400 with a
   specific code, never falls through to a database cast error (500).
 
 ## Bookings and scheduling
 
 - Never insert into `appointments` directly from a route. Use `createAppointment()` in
-  `src/booking.js`: overlap check and insert in one transaction with an advisory lock.
+  `server/booking.js`: overlap check and insert in one transaction with an advisory lock.
 - Overlap: `new_start < existing_end AND new_end > existing_start`, cancelled appointments ignored.
   Back-to-back appointments are allowed.
 - A booking may not start in the past (checked in `createAppointment()`).

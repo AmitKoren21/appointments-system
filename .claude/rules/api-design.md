@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/routes/**/*.js"
-  - "src/server.js"
+  - "server/routes/**/*.js"
+  - "server/server.js"
   - "docs/API.md"
 ---
 
@@ -47,9 +47,9 @@ paths:
 
 ## Checklist: adding a new resource
 
-1. Table in `db/schema.sql` with `business_id` (see database rules) + seed rows in `src/initDb.js`.
-2. Router `src/routes/<resource>.js` with `router.use(requireAuth)` and business filtering.
-3. Mount it in `src/server.js`.
+1. Table in `server/db/schema.sql` with `business_id` (see database rules) + seed rows in `server/initDb.js`.
+2. Router `server/routes/<resource>.js` with `router.use(requireAuth)` and business filtering.
+3. Mount it in `server/server.js`.
 4. Error codes in `client/locales/he.js`.
 5. UI: a component in `client/components/` (or a new tab in `Dashboard.jsx`), texts in `he.js`.
 6. Document in `docs/API.md` and `docs/DATABASE.md`.

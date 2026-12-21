@@ -8,7 +8,7 @@ const BEARER_PREFIX = 'Bearer ';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-me';
 if (!process.env.JWT_SECRET) {
-  console.warn('Warning: JWT_SECRET is not set in .env, using an insecure default');
+  console.warn('Warning: JWT_SECRET is not set in server/.env, using an insecure default');
 }
 
 // A signed token that says "this request comes from business <id>", valid for 7 days

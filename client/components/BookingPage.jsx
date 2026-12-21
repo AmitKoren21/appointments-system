@@ -1,0 +1,123 @@
+// Customer booking page: /book/<slug>. No login - the customer gives a name and phone.
+import { useEffect, useState } from 'react';
+import {
+  Alert, Box, Button, Card, CardContent, Container, MenuItem, Stack, TextField, Typography,
+} from '@mui/material';
+import { api } from '../api.js';
+import { formatDate, formatTime, today } from '../dates.js';
+import { t } from '../i18n.js';
+import useSending from '../useSending.js';
+import PageHeader from './PageHeader.jsx';
+
+// The business slug is the last part of the address, e.g. /book/demo -> "demo"
+const slug = location.pathname.split('/').filter(Boolean).pop();
+const SLOT_SECONDS = 900; // the time field moves in 15-minute steps
+const CHECK_SIZE = 56;
+const EMPTY_FORM = { service_id: '', date: today(), time: '', full_name: '', phone: '', notes: '' };
+
+// Shown after a successful booking: a green check mark and the details
+function SuccessCard({ text, onBookAnother }) {
+  return (
+    <Card>
+      <CardContent sx={{ p: 4, textAlign: 'center' }}>
+        <Box
+          sx={{ width: CHECK_SIZE, height: CHECK_SIZE, mx: 'auto', mb: 2, borderRadius: '50%',
+            bgcolor: 'success.main', color: 'common.white', fontSize: 28, lineHeight: `${CHECK_SIZE}px` }}
+        >
+          ✓
+        </Box>
+        <Typography variant="h1" sx={{ mb: 1, color: 'success.main' }}>{t('booking.successTitle')}</Typography>
+        <Typography sx={{ mb: 3 }}>{text}</Typography>
+        <Button variant="outlined" onClick={onBookAnother}>{t('booking.bookAnother')}</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function BookingPage() {
+  const [business, setBusiness] = useState(null);   // { name, services }
+  const [loadError, setLoadError] = useState('');   // e.g. unknown booking link
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [successText, setSuccessText] = useState(''); // not empty = show the success card
+  const [isSending, send] = useSending();
+  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  // Load the business name and its services
+  useEffect(() => {
+    api(`/api/public/${encodeURIComponent(slug)}`)
+      .then((data) => {
+        setBusiness(data);
+        document.title = `${t('booking.title')} - ${data.name}`;
+      })
+      .catch((err) => setLoadError(err.message));
+  }, []);
+
+  // Send the booking and show the confirmation
+  const submit = (e) => {
+    e.preventDefault();
+    send(async () => {
+      const appointment = await api(`/api/public/${encodeURIComponent(slug)}/appointments`, {
+        method: 'POST',
+        body: JSON.stringify({ ...form, start_time: `${form.date} ${form.time}` }),
+      });
+      const service = business.services.find((s) => s.id === form.service_id);
+      setSuccessText(t('booking.successText', {
+        service: service ? service.name : '',
+        date: formatDate(appointment.start_time),
+        time: formatTime(appointment.start_time),
+      }));
+    });
+  };
+
+  // Book another: keep the name, phone and date, clear the rest
+  const bookAnother = () => {
+    setForm({ ...form, service_id: '', time: '', notes: '' });
+    setSuccessText('');
+  };
+
+  const ltr = { htmlInput: { dir: 'ltr' } };
+
+  return (
+    <>
+      <PageHeader title={business?.name ?? ''} subtitle={t('booking.title')} isHero />
+      <Container maxWidth="xs" sx={{ mt: -6, mb: 4 }}>
+        {loadError && <Alert severity="error" variant="filled">{loadError}</Alert>}
+        {successText && <SuccessCard text={successText} onBookAnother={bookAnother} />}
+        {business && !successText && (
+          <Card>
+            <CardContent sx={{ p: 3 }}>
+              <Stack component="form" spacing={2} onSubmit={submit}>
+                <TextField select label={t('booking.service')} name="service_id" value={form.service_id} onChange={update} required>
+                  {business.services.map((s) => (
+                    <MenuItem key={s.id} value={s.id}>
+                      {s.name} ({t('booking.priceAndDuration', { price: Number(s.price), minutes: s.duration_minutes })})
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <Stack direction="row" spacing={1.5}>
+                  <TextField
+                    type="date" label={t('booking.date')} name="date" value={form.date} onChange={update} required fullWidth
+                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today() } }}
+                  />
+                  <TextField
+                    type="time" label={t('booking.time')} name="time" value={form.time} onChange={update} required fullWidth
+                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: SLOT_SECONDS } }}
+                  />
+                </Stack>
+                <TextField label={t('booking.fullName')} name="full_name" value={form.full_name} onChange={update} required autoComplete="name" />
+                <TextField
+                  label={t('booking.phone')} name="phone" type="tel" value={form.phone} onChange={update} required
+                  autoComplete="tel" placeholder={t('booking.phonePlaceholder')} slotProps={ltr}
+                />
+                <TextField label={t('booking.notes')} name="notes" value={form.notes} onChange={update} placeholder={t('booking.notesPlaceholder')} />
+                <Button type="submit" variant="contained" size="large" disabled={isSending}>{t('booking.submit')}</Button>
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
+      </Container>
+    </>
+  );
+}
+
+export default BookingPage;

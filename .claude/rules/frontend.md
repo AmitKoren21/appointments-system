@@ -7,60 +7,61 @@ paths:
 
 ## Text and language
 
-- **No Hebrew strings in HTML or JS.** Every visible text comes from `client/locales/he.js`:
-  - HTML: `data-i18n="section.key"` (text) or `data-i18n-placeholder="section.key"`.
-  - JS: `t('section.key')`, with parameters `t('common.minutes', { n: 30 })`.
-- Pages are `lang="he" dir="rtl"`. Inputs for email, password, phone, links and slugs get `dir="ltr"`.
+- **No Hebrew strings in JSX or JS.** Every visible text comes from `client/locales/he.js`
+  through `t('section.key')`, with parameters `t('common.minutes', { n: 30 })`.
+- Pages are `lang="he" dir="rtl"`, and the MUI theme has `direction: 'rtl'`. Inputs for email,
+  password, phone, links and slugs get `slotProps={{ htmlInput: { dir: 'ltr' } }}`.
 - Server errors arrive as codes; the `api()` helper turns them into Hebrew with `t('errors.CODE')`.
 - Copy style: short, friendly, plural/neutral address for customers ("בחרו שירות"), no exclamation
   marks, no "בהצלחה" in toasts unless the action could plausibly fail silently.
 
 ## Safety
 
-- Text from a user or the database goes through `escapeHtml()` before `innerHTML`.
-  Prefer `textContent` for plain text.
-- Never put the JWT anywhere except `localStorage` under `token` and the `Authorization` header.
+- Render text from a user or the database as JSX text (`{c.full_name}`); React escapes it.
+  Never use `dangerouslySetInnerHTML`.
+- Never put the JWT anywhere except `localStorage` under `token` (`api.js`) and the
+  `Authorization` header.
 
 ## Structure
 
-- No framework. Vite serves `client/` in dev and builds it into `dist/`. One JS file per page:
-  `app.js` (business screen), `book.js` (customer booking page). Shared code: `i18n.js`. If a helper is needed on both pages, move it
-  into a shared file (e.g. `client/common.js`) instead of copying it a third time.
-- Talk to the server only through the `api()` helper (adds the JWT, handles 401).
-- Pages served under a sub-path (`book.html` at `/book/<slug>`) use absolute asset paths (`/style.css`).
-- Every JS file is an ES module: share with `export`, use with `import ... from './file.js'`.
-  Each page loads one entry script: `<script type="module" src="/app.js">`.
-- Modules don't create global variables, so no inline handlers (`onclick="..."`) in HTML or in
-  `innerHTML` templates. Put `data-action` / `data-id` on the button and handle clicks with one
-  listener on the table (event delegation).
-- A new page needs its HTML file in `client/` and an entry in `rolldownOptions.input` in
-  `vite.config.mjs`; a page under a sub-path also needs an Express route in `src/server.js` and
-  the dev rewrite in `vite.config.mjs`.
-- Group code in `app.js` by screen with `// ---------- Section ----------` headers.
+- React + MUI, plain JavaScript with JSX. Components live in `client/components/`, one exported
+  component per file (small helper components used only there may sit above it in the same file).
+- Each page has an entry file (`main.jsx`, `book.jsx`) that renders `<AppProviders>` around its top
+  component. A new page needs its HTML file, an entry file, and an entry in
+  `rolldownOptions.input` in `vite.config.mjs`; a page under a sub-path also needs an Express route
+  in `src/server.js` and the dev rewrite in `vite.config.mjs`.
+- Shared code: `api.js` (server calls), `dates.js`, `i18n.js`, `feedback.jsx`, `useSending.js`.
+  Don't copy a helper into a second component: move it into a shared file.
+- Talk to the server only through `api()` (adds the JWT, handles 401).
+- Function components and hooks only (`useState`, `useEffect`), no class components.
+- Pages served under a sub-path (`book.html` at `/book/<slug>`) use absolute paths (`/book.jsx`).
 
 ## UI patterns
 
-- **Forms:** use HTML validation (`required`, `type`, `min`, `pattern`) first; show server errors in
-  the page's `.message` box. Disable the submit button while the request runs, re-enable in `finally`,
-  so a double click can't send twice.
-- **Feedback:** success → green `.message` that hides after a few seconds; error → red `.message`
-  that stays until the next action.
-- **Destructive actions** (delete, cancel) ask `confirm(t('...'))` first and use `button.danger`.
-- **Empty lists** show a row with `.empty` and a friendly text, never a blank table.
-- **Loading:** if a request can take a moment, show the empty state only after the data arrives.
+- **Forms:** HTML validation first (`required`, `type`, `min`, `pattern` through
+  `slotProps.htmlInput`). Keep the fields in one `useState` object and run the request with
+  `useSending()`, which disables the submit button while it runs and shows server errors.
+- **Feedback:** `showMessage(text)` for success (green Snackbar, hides after 4 seconds);
+  `showMessage(text, 'error')` for errors (red, stays until closed or the next action).
+- **Destructive actions** (delete, cancel): `if (!(await confirm(text, buttonLabel))) return;`
+  from `useFeedback()` (an MUI Dialog), never the browser's `confirm()`. Use `color="error"`.
+- **Empty lists:** `ListTable` with `isEmpty` and a friendly `emptyText`, never a blank table.
+- **Loading:** keep a list as `null` until it loads, so the empty text appears only after the data arrives.
 - **Times** are shown as `HH:MM` (24h) and dates as `DD/MM/YYYY` (see dates-and-times rules).
 
 ## Mobile
 
 - The booking page is used mainly on phones: it must work at 360px width with no horizontal scroll.
-- Tap targets at least 40px high; inputs at least 16px font (prevents iOS zoom).
-- Tables on the business screen may scroll horizontally on small screens (wrap in a container with
-  `overflow-x: auto`).
+- Tap targets at least 40px high (the theme makes buttons 44px); inputs at least 16px font.
+- Tables may scroll sideways on small screens (`ListTable` uses a `TableContainer`).
+- Use responsive values (`direction={{ xs: 'column', sm: 'row' }}`) instead of media queries.
 
 ## Styling
 
-- Use the CSS variables (design tokens) at the top of `client/style.css`, documented in
-  `docs/DESIGN.md`. Never hard-code a color in a rule (add a variable); use the `--space-*` and `--radius-*` scales for spacing and corners. The palette is Teal, chosen to suit all business types.
-- Reuse existing classes (`.card`, `.message`, `.hidden`, `.empty`, `button.secondary`,
-  `button.danger`, `button.small`, `form.stacked`, `.two-cols`, `.badge`, `header.hero`) before adding new ones.
-- Use logical properties (`margin-inline-start`) or test in RTL when adding spacing on one side.
+- Colors, font, spacing and radius come from the theme (`client/theme.js`, documented in
+  `docs/DESIGN.md`): use palette names (`'primary.main'`, `'text.secondary'`) and spacing numbers
+  (`mt: 2` = 16px) in `sx`. Never hard-code a color in a component; add it to the theme.
+  The palette is Teal, chosen to suit all business types.
+- Change the look of an MUI component for the whole app in `theme.components`, not in every `sx`.
+- In MUI 9 layout props go in `sx` (`<Stack sx={{ alignItems: 'center' }}>`), not as props.
+- Reuse MUI components and `PageHeader` / `ListTable` before writing new ones.

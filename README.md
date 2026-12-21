@@ -9,7 +9,7 @@
 
 ## טכנולוגיות
 
-Node.js ו-Express בצד השרת, PostgreSQL כמסד נתונים, HTML, CSS ו-JavaScript בצד הלקוח (בלי framework, עם Vite לפיתוח ולבנייה),
+Node.js ו-Express בצד השרת, PostgreSQL כמסד נתונים, React עם ספריית הרכיבים MUI בצד הלקוח (JavaScript עם JSX, ו-Vite לפיתוח ולבנייה),
 bcrypt להצפנת סיסמאות ו-JWT להתחברות.
 
 ## הרצה

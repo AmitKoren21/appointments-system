@@ -1,0 +1,98 @@
+// Management screen of the logged-in business: header with tabs, booking link and the three tabs
+import { useEffect, useState } from 'react';
+import { Box, Button, Container, Link, Paper, Tab, Tabs } from '@mui/material';
+import { api } from '../api.js';
+import { useFeedback } from '../feedback.jsx';
+import { t } from '../i18n.js';
+import PageHeader from './PageHeader.jsx';
+import AppointmentsTab from './AppointmentsTab.jsx';
+import CustomersTab from './CustomersTab.jsx';
+import ServicesTab from './ServicesTab.jsx';
+
+const TAB_NAMES = ['appointments', 'customers', 'services'];
+
+// Tabs drawn on the dark header: white text, white underline
+const tabsStyle = {
+  '& .MuiTab-root': { color: 'brand.onDarkMuted', minHeight: 44, minWidth: 0, px: 2 },
+  '& .MuiTab-root.Mui-selected': { color: 'common.white' },
+  '& .MuiTabs-indicator': { bgcolor: 'common.white', height: 3 },
+};
+
+// The link customers use to book, with a copy button
+function BookingLinkBar({ slug }) {
+  const { showMessage } = useFeedback();
+  const url = `${location.origin}/book/${slug}`;
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(url);
+    showMessage(t('auth.copied'));
+  };
+
+  return (
+    <Paper
+      variant="outlined"
+      sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, p: 1.5, px: 2, mb: 3,
+        bgcolor: 'secondary.light', borderStyle: 'dashed', borderRadius: 4, fontSize: '0.875rem' }}
+    >
+      <span>{t('auth.bookingLink')}</span>
+      <Link href={url} target="_blank" dir="ltr" sx={{ fontWeight: 600, wordBreak: 'break-all' }}>{url}</Link>
+      <Button size="small" variant="outlined" onClick={copy} sx={{ marginInlineStart: 'auto', minHeight: 32, bgcolor: 'background.paper' }}>
+        {t('auth.copy')}
+      </Button>
+    </Paper>
+  );
+}
+
+// onLogout: called by the logout button
+function Dashboard({ onLogout }) {
+  const { showMessage } = useFeedback();
+  const [business, setBusiness] = useState(null);
+  const [services, setServices] = useState(null);   // null until loaded
+  const [customers, setCustomers] = useState(null); // all customers, for the booking form
+  const [tab, setTab] = useState(TAB_NAMES[0]);
+  // Goes up by one after every change, so the lists that depend on it load again
+  const [version, setVersion] = useState(0);
+  const refresh = () => setVersion((v) => v + 1);
+
+  // Business name and booking link: once, when the screen opens
+  useEffect(() => {
+    api('/api/auth/me')
+      .then(setBusiness)
+      .catch((err) => showMessage(t('common.serverUnavailable', { message: err.message }), 'error'));
+  }, []);
+
+  // Services and customers: again after every change
+  useEffect(() => {
+    api('/api/services').then(setServices).catch(() => {});
+    api('/api/customers').then(setCustomers).catch(() => {});
+  }, [version]);
+
+  return (
+    <>
+      <PageHeader title={t('app.title')} subtitle={business?.name}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, width: { xs: '100%', sm: 'auto' } }}>
+          <Tabs value={tab} onChange={(e, value) => setTab(value)} sx={tabsStyle}>
+            {TAB_NAMES.map((name) => <Tab key={name} value={name} label={t(`tabs.${name}`)} />)}
+          </Tabs>
+          <Button onClick={onLogout} sx={{ color: 'common.white', minHeight: 36 }}>{t('auth.logout')}</Button>
+        </Box>
+      </PageHeader>
+
+      <Container maxWidth="lg" sx={{ my: 3 }}>
+        {business && <BookingLinkBar slug={business.slug} />}
+        {/* All tabs stay mounted (only hidden), so a half-filled form survives switching tabs */}
+        <Box hidden={tab !== 'appointments'}>
+          <AppointmentsTab customers={customers} services={services} version={version} onChange={refresh} />
+        </Box>
+        <Box hidden={tab !== 'customers'}>
+          <CustomersTab version={version} onChange={refresh} />
+        </Box>
+        <Box hidden={tab !== 'services'}>
+          <ServicesTab services={services} onChange={refresh} />
+        </Box>
+      </Container>
+    </>
+  );
+}
+
+export default Dashboard;

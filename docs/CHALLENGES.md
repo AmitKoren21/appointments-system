@@ -229,3 +229,22 @@
 - שינוי JS אחד: ב-`loadAppointments()` הסטטוס עטוף ב-`<span class="badge ...">`. הערך `a.status` מגיע מה-DB ויכול להיות רק `scheduled` או `cancelled` (CHECK בטבלה), ולכן בטוח לשים אותו כ-class.
 **איפה בקוד:** `client/style.css`, `client/index.html`, `client/book.html`, `client/app.js` (`loadAppointments`), `package.json`, `docs/DESIGN.md`.
 **לספר / למצגת:** כל הצבעים והמידות מוגדרים פעם אחת כמשתני CSS, וכל רכיב משתמש בהם, ולכן שינוי של משתנה אחד משנה את כל האתר באופן אחיד.
+
+## 24. מעבר ל-React ו-MUI בצד הלקוח
+**תאריך:** 2026-12-21 · **סוג:** החלטת תכנון / קונפליקט
+**הבעיה:** אחרי העיצוב מחדש (רשומה 23) הסטודנט ביקש לעבור לספריית רכיבים מוכנה, MUI, עם React. ההודעות על שגיאות והשאלה "האם אתה בטוח?" (`confirm()` של הדפדפן) נראו גנריות ולא חלק מהאתר. הבקשה סותרת החלטה קודמת בכללי הפרויקט: "בלי framework בצד הלקוח" (רשומה 21), ולכן הכללים עודכנו יחד עם הקוד.
+**חלופות שנשקלו:**
+- להישאר עם JavaScript רגיל ו-CSS (רשומה 23): הכי פשוט להסביר, אבל כל רכיב (חלון אישור, הודעה קופצת, טבלה) צריך לבנות לבד.
+- ספריית CSS בלבד (Bootstrap): נראית טוב, אבל עדיין צריך לבנות לבד את ההתנהגות של חלון האישור וההודעות.
+- React עם MUI: רכיבים מוכנים ונגישים (Dialog, Snackbar, Tabs, Table, Chip), ערכת עיצוב (theme) אחת לכל האתר, ו-React הוא ידע מבוקש. החיסרון: יותר תלויות ויותר מושגים להסביר בהגנה (קומפוננטה, state, hooks, JSX). נבחר, לבקשת הסטודנט.
+**הפתרון:**
+- כל דף הוא עכשיו קומפוננטה של React: `main.jsx` מצייר את `BusinessApp` ו-`book.jsx` מצייר את `BookingPage`. הקבצים `app.js`, `book.js` ו-`style.css` נמחקו, והקוד חולק לקומפוננטות ב-`client/components/` (מסך לכל לשונית).
+- הטוקנים מרשומה 23 (צבעי טורקיז, גופן Heebo, ריווח ופינות) עברו ל-theme של MUI ב-`client/theme.js`.
+- `confirm()` של הדפדפן הוחלף ב-Dialog של MUI, וה-`.message` הוחלף ב-Snackbar. שניהם נמצאים ב-`feedback.jsx` ונגישים מכל קומפוננטה דרך `useFeedback()`. `confirm` מחזיר Promise, ולכן הקוד נשאר קצר: `if (!(await confirm(...))) return;`.
+- hook בשם `useSending()` מחליף את `setSubmitting()`: מנטרל את הכפתור בזמן שליחה (מונע לחיצה כפולה, רשומה 19) ומציג שגיאות.
+- עברית מימין לשמאל: MUI כותב CSS לשמאל-לימין, ולכן `AppProviders.jsx` משתמש ב-Emotion cache עם `stylis-plugin-rtl`, שהופך left ו-right ב-CSS.
+- React מציג טקסט בצורה בטוחה בעצמו, ולכן `escapeHtml()` ו-`innerHTML` כבר לא נחוצים, וגם לא event delegation עם `data-action` (רשומה 21): כל כפתור מקבל `onClick` משלו.
+- תלויות חדשות: `react`, `react-dom`, `@mui/material`, `@emotion/react`, `@emotion/styled` (המנוע של MUI ל-CSS), `@emotion/cache`, `stylis` ו-`stylis-plugin-rtl` (RTL), ו-`@vitejs/plugin-react` (הופך JSX ל-JavaScript ושומר state בזמן רענון חם). כולן עברו את כלל הגיל של יום אחד (רשומה 22).
+- באג שהתגלה במעבר: הדף נשאר לבן. ה-proxy של Vite הוגדר ל-`'/api'`, וזה תופס כל נתיב שמתחיל ב-`/api`, כולל הקובץ `/api.js` של הלקוח, שנשלח ל-Express וקיבל 404. התיקון: `'/api/'` עם לוכסן.
+**איפה בקוד:** `client/main.jsx`, `client/book.jsx`, `client/AppProviders.jsx`, `client/theme.js`, `client/feedback.jsx`, `client/useSending.js`, `client/api.js`, `client/dates.js`, `client/components/*.jsx`, `vite.config.mjs`, `package.json`, `CLAUDE.md`, `.claude/rules/general.md`, `.claude/rules/frontend.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`.
+**לספר / למצגת:** כל מסך הוא קומפוננטה שמחזיקה את המצב שלה (state) ומציירת את עצמה מחדש כשהוא משתנה, וכל העיצוב מוגדר פעם אחת ב-theme של MUI.

@@ -1,44 +1,40 @@
 # Design system
 
-All styling lives in `client/style.css`. The top of the file holds the **design tokens** (CSS
-variables); every rule below uses them, so the whole look changes from one place.
+The client uses **MUI (Material UI)** with one theme, `client/theme.js`. The theme holds the
+**design tokens** (colors, font, spacing, shapes) and the default look of each MUI component, so
+the whole app changes from one file. (Earlier the same tokens were CSS variables in `style.css`,
+see `docs/CHALLENGES.md` #23 and #24.)
 
-## Tokens
+## Tokens (`theme.js`)
 
-| Group | Variables | Notes |
+| Group | Where | Values |
 | --- | --- | --- |
-| Brand colors | `--color-primary`, `--color-primary-dark`, `--color-accent`, `--color-accent-hover`, `--color-accent-light`, `--color-accent-soft` | Teal palette. Primary = header and titles, accent = buttons, links, focus |
-| Neutrals | `--color-background`, `--color-surface`, `--color-surface-muted`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-border-strong` | Page, cards, table header, text, lines |
-| Feedback | `--color-danger*`, `--color-success*` | Messages, status badges, delete/cancel buttons |
-| On the header | `--color-on-dark*` | Text and lines on the dark gradient |
-| Type | `--font-family` (Heebo), `--font-size-sm/md/lg/xl` | Fields stay at `md` (16px) so iOS doesn't zoom |
-| Spacing | `--space-1` … `--space-6` (4, 8, 12, 16, 24, 32 px) | Every margin, padding and gap uses one of these |
-| Shape | `--radius-sm/md/lg/full`, `--shadow-card`, `--focus-ring` | |
-| Sizes | `--tap-target` (44px), `--page-width`, `--narrow-width` | |
+| Colors | `COLORS` -> `palette` | Teal palette. `primary` = accent `#1F8A84` (buttons, links, focus), `secondary` = deep teal `#134E52` (header, titles), `error` / `success`, `background`, `text`, `divider` |
+| Brand extras | `palette.brand` | `gradientEnd` (header gradient), `surfaceMuted` (table header) |
+| Font | `typography.fontFamily` | Heebo (`@fontsource-variable/heebo`, bundled into `dist/`, works offline) |
+| Headings | `typography.h1`, `h2` | 1.5rem page title, 1.2rem card titles |
+| Spacing | `spacing: 8` | `sx={{ mt: 2 }}` = 16px. Use multiples, not pixel values |
+| Shape | `shape.borderRadius: 10` | Buttons and fields; cards are rounder (16px) |
+| Direction | `direction: 'rtl'` | Together with the RTL Emotion cache in `AppProviders.jsx` |
 
-Font: Heebo, from the `@fontsource-variable/heebo` package. Vite copies the font files into
-`dist/`, so the app needs no internet connection at the demo.
+## Component defaults (`theme.components`)
 
-## Components
+| Component | Default |
+| --- | --- |
+| `MuiButton` | No shadow, 44px high (easy to tap), no capital letters; small buttons 32px for table rows |
+| `MuiCard` | Outlined, 16px corners, soft shadow |
+| `MuiTextField` | Small size; input text 16px (stops iOS zoom) |
+| `MuiTableCell` | One line per row (the table scrolls on a phone); grey header |
 
-| Class | Where | What it looks like |
+## App components
+
+| Component | Where | Look |
 | --- | --- | --- |
-| `header`, `.brand`, `.brand-mark` | Both pages | Dark teal gradient bar; the mark is a small calendar drawn in CSS |
-| `header.hero` | Login and booking page | Tall centered header; the first card rises over its bottom edge |
-| `nav .tab` | Business screen | Segmented control: one rounded strip, the active tab is white |
-| `.card` | Everywhere | White, rounded 16px, soft shadow |
-| `button` | | Main action, accent color |
-| `button.secondary` | | Light teal, for less important actions |
-| `button.danger` | | Red, for delete / cancel |
-| `button.small` | Table rows | Compact; `small.danger` is light red until hovered |
-| `.table-wrap` + `table` | Lists | Framed, light header, row hover, one line per row (scrolls on a phone) |
-| `.badge.scheduled` / `.badge.cancelled` | Appointment status | Green / grey pill |
-| `.message.success` / `.error` | Feedback | Colored box with a side stripe |
-| `.booking-link` | Business screen | Dashed light-teal bar with the copy button |
-| `.success-card` | Booking page | Centered, with a round check mark (`--icon-check`) |
-
-## Rules
-
-- No color outside the tokens: a new color gets a new variable. Spacing and corners use the `--space-*` and `--radius-*` scales.
-- RTL: one-side spacing uses logical properties (`margin-inline-start`, `border-inline-start`).
-- Phones (`max-width: 600px`): smaller header padding, tabs fill the width, cards get less padding.
+| `PageHeader` | Both pages | Dark teal gradient with a CSS-drawn calendar logo. `isHero`: tall and centered, the card below rises over its edge |
+| Tabs in `Dashboard` | Business screen | MUI `Tabs` on the header: white text, white underline |
+| Booking link bar | Business screen | Dashed light-teal bar with a copy button |
+| `ListTable` | All lists | Framed table, grey header, friendly empty row |
+| Status `Chip` | Appointments | Green "מתוכנן", outlined grey "בוטל"; a cancelled row is struck through except the chip |
+| Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |
+| Confirm `Dialog` (`feedback.jsx`) | Delete / cancel | Title "לאשר את הפעולה?", the question, "חזרה" and a red action button |
+| `SuccessCard` | Booking page | Green check circle, title and details |

@@ -16,14 +16,4 @@ function t(key, params = {}) {
   return text.replace(/\{(\w+)\}/g, (match, name) => (name in params ? params[name] : match));
 }
 
-// Fills every element marked with data-i18n (text) or data-i18n-placeholder (placeholder)
-function applyTranslations() {
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    el.textContent = t(el.dataset.i18n);
-  });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-    el.placeholder = t(el.dataset.i18nPlaceholder);
-  });
-}
-
-export { t, applyTranslations };
+export { t };

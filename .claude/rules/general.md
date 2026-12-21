@@ -2,10 +2,10 @@
 
 ## Project decisions (don't change without asking the user)
 
-- Plain JavaScript (CommonJS on the server, browser scripts on the client). No TypeScript.
-- No frontend framework. Vite is the dev server and build tool for `client/` (decided with the user,
-  replacing the earlier "no build step" rule); don't add Vite plugins or other client tooling
-  without asking.
+- Plain JavaScript (CommonJS on the server, ES modules with JSX on the client). No TypeScript.
+- Client: React + MUI (decided with the user, replacing the earlier "no framework" rule, see
+  `docs/CHALLENGES.md` #24). Vite with `@vitejs/plugin-react` is the dev server and build tool;
+  don't add other Vite plugins, UI libraries or client tooling without asking.
 - No automated tests (not required by Mahat). Verify changes by running the app; the manual
   test plan is in `docs/TEST-PLAN.md`.
 - Every new feature or fixed bug adds rows to `docs/TEST-PLAN.md`: the main path and at least one

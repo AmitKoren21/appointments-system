@@ -1,5 +1,6 @@
 // Vite settings: dev server with hot reload for client/, and the production build into dist/
 import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 
 const DEFAULT_API_PORT = 3000; // same fallback as src/server.js
@@ -26,10 +27,12 @@ export default defineConfig(({ mode }) => {
   return {
     root: 'client',
     publicDir: false, // no files to copy as-is: everything in client/ goes through the build
-    plugins: [bookPageRoute()],
+    // react(): turns JSX into JavaScript and keeps component state on hot reload
+    plugins: [react(), bookPageRoute()],
     server: {
       // The browser talks only to Vite; Vite forwards API calls to Express
-      proxy: { '/api': `http://localhost:${apiPort}` },
+      // '/api/' with the slash, so the client file /api.js isn't sent to Express too
+      proxy: { '/api/': `http://localhost:${apiPort}` },
     },
     build: {
       outDir: resolve(import.meta.dirname, 'dist'),

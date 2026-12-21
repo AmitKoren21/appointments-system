@@ -1,0 +1,40 @@
+# Design system
+
+The client uses **MUI (Material UI)** with one theme, `client/theme.js`. The theme holds the
+**design tokens** (colors, font, spacing, shapes) and the default look of each MUI component, so
+the whole app changes from one file. (Earlier the same tokens were CSS variables in `style.css`,
+see `docs/CHALLENGES.md` #23 and #24.)
+
+## Tokens (`theme.js`)
+
+| Group | Where | Values |
+| --- | --- | --- |
+| Colors | `COLORS` -> `palette` | Teal palette. `primary` = accent `#1F8A84` (buttons, links, focus), `secondary` = deep teal `#134E52` (header, titles), `error` / `success`, `background`, `text`, `divider` |
+| Brand extras | `palette.brand` | `gradientEnd` (header gradient), `surfaceMuted` (table header) |
+| Font | `typography.fontFamily` | Heebo (`@fontsource-variable/heebo`, bundled into `dist/`, works offline) |
+| Headings | `typography.h1`, `h2` | 1.5rem page title, 1.2rem card titles |
+| Spacing | `spacing: 8` | `sx={{ mt: 2 }}` = 16px. Use multiples, not pixel values |
+| Shape | `shape.borderRadius: 10` | Buttons and fields; cards are rounder (16px) |
+| Direction | `direction: 'rtl'` | Together with the RTL Emotion cache in `AppProviders.jsx` |
+
+## Component defaults (`theme.components`)
+
+| Component | Default |
+| --- | --- |
+| `MuiButton` | No shadow, 44px high (easy to tap), no capital letters; small buttons 32px for table rows |
+| `MuiCard` | Outlined, 16px corners, soft shadow |
+| `MuiTextField` | Small size; input text 16px (stops iOS zoom) |
+| `MuiTableCell` | One line per row (the table scrolls on a phone); grey header |
+
+## App components
+
+| Component | Where | Look |
+| --- | --- | --- |
+| `PageHeader` | Both pages | Dark teal gradient with a CSS-drawn calendar logo. `isHero`: tall and centered, the card below rises over its edge |
+| Tabs in `Dashboard` | Business screen | MUI `Tabs` on the header: white text, white underline |
+| Booking link bar | Business screen | Dashed light-teal bar with a copy button |
+| `ListTable` | All lists | Framed table, grey header, friendly empty row |
+| Status `Chip` | Appointments | Green "מתוכנן", outlined grey "בוטל"; a cancelled row is struck through except the chip |
+| Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |
+| Confirm `Dialog` (`feedback.jsx`) | Delete / cancel | Title "לאשר את הפעולה?", the question, "חזרה" and a red action button |
+| `SuccessCard` | Booking page | Green check circle, title and details |

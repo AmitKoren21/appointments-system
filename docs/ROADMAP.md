@@ -5,7 +5,7 @@
 | Topic | Decision |
 | --- | --- |
 | Language | Plain JavaScript, no TypeScript |
-| Client | HTML, CSS, JS (ES modules) without a framework; Vite for the dev server and the build |
+| Client | React + MUI, plain JavaScript with JSX; Vite (+ `@vitejs/plugin-react`) for the dev server and the build |
 | Who logs in | Business owner only (email + password). Employees have calendars but no login |
 | Customers | No account. Book with full name + phone; phone identifies them per business |
 | Picking a time | Customers choose from the available slots the system calculates |
@@ -16,6 +16,7 @@
 | Time zone | Israel only, no conversion |
 | Demo | Runs locally on the laptop |
 | Colors | Teal palette, suits all business types |
+| Design | MUI theme in `client/theme.js` (tokens + component defaults), Heebo font, RTL. See `docs/DESIGN.md` |
 
 ## Done
 
@@ -25,6 +26,7 @@
 - Public booking page `/book/<slug>` (name + phone, no account)
 - Hebrew UI through i18n; server returns error codes
 - Vite: dev server with hot reload and `/api` proxy, production build served by Express
+- Client moved to React + MUI: theme, Snackbar messages, confirm Dialog, status chips (`docs/DESIGN.md`)
 
 ## Next (in this order)
 

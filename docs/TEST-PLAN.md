@@ -78,10 +78,30 @@ Run these in a terminal while `pnpm dev` is running.
 | Dev starts | `pnpm dev` | `[api] Server running at http://localhost:3002` and `[web] VITE ... Local: http://localhost:5173/` |
 | API through the proxy | On 5173, log in with `demo@example.com` / `123456` | Business screen of "מספרת דוגמה" |
 | Booking page in dev | Open `http://localhost:5173/book/demo` | Booking page of "מספרת דוגמה" with its services |
-| CSS hot update | With the customer form half filled, change a color in `client/style.css` and save | The color changes; the typed text stays (no reload) |
-| JS reload | Save `client/book.js` | The booking page reloads by itself |
+| Hot update (Fast Refresh) | With the customer form half filled, change a color in `client/theme.js` or a text in a component and save | The change shows; the typed text stays (no reload) |
+| JS reload | Save `client/dates.js` | The page reloads by itself |
 | Server restart | Save a file in `src/` | `[api]` restarts; the next action on the page works without a refresh |
 | Express down | Run only `pnpm exec vite` (no Express), log in on 5173 | Red message "שגיאה" under the login form, and `[vite] http proxy error` in the terminal |
-| Edit / delete / cancel buttons | Customers tab: עריכה, מחיקה; appointments: ביטול | Each works as before (they now use `data-action`, not `onclick`) |
+| Edit / delete / cancel buttons | Customers tab: עריכה, מחיקה; appointments: ביטול | Each works (React `onClick` on each button) |
 | Production run | Stop dev, `pnpm start`, open `http://localhost:3002` and `/book/demo` | Both pages work; `dist/` was rebuilt |
 | Unknown booking link | `http://localhost:3002/book/nope` | "העסק לא נמצא" |
+
+## Design and feedback (React + MUI)
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Font | Open the login screen | Text is in Heebo (rounded Hebrew font), not Arial |
+| Font offline | `pnpm start`, turn off Wi-Fi, refresh | Same font: it comes from `dist/`, not from the internet |
+| RTL | Open any screen | Labels, table columns and the select arrow are on the right side, text reads right to left |
+| Login screen | Open `http://localhost:5173` | Tall dark header with the logo, the login card rises over its bottom edge, full-width "כניסה" button |
+| Login error | Log in with a wrong password | Red message at the bottom: "אימייל או סיסמה שגויים"; it stays until closed with ✕ |
+| Error hides on next try | After the error above, log in correctly | The red message disappears and the business screen opens |
+| Tabs | Click each tab | The active tab has a white underline; a half-filled form keeps its text when you come back |
+| Success message | Edit a customer → שמור | Green message "פרטי הלקוח עודכנו" at the bottom, gone after 4 seconds |
+| Confirm dialog, back | Appointments: ביטול on a scheduled appointment → חזרה | The dialog "לאשר את הפעולה?" closes; the appointment stays scheduled |
+| Confirm dialog, confirm | ביטול → "ביטול התור" | Green "התור בוטל"; the row is struck through with a grey "בוטל" chip |
+| Delete customer | Customers: מחיקה → "מחיקת הלקוח" | Green "הלקוח נמחק"; the customer and their appointments are gone |
+| Status chips | A day with a cancelled appointment | "מתוכנן" green chip, "בוטל" outlined grey chip |
+| Booking success | Book on `/book/demo` | Card with a green check mark, "התור נקבע" and the details |
+| Unknown booking link | `/book/nope` | Red box "העסק לא נמצא", no form |
+| Phone width | Booking page and business screen at 360px | No sideways scroll of the page; form fields are one per row; tables scroll inside their frame |

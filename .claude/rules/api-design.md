@@ -46,5 +46,5 @@ paths:
 2. Router `src/routes/<resource>.js` with `router.use(requireAuth)` and business filtering.
 3. Mount it in `src/server.js`.
 4. Error codes in `client/locales/he.js`.
-5. UI: section in `client/index.html`, logic in `client/app.js`, texts in `he.js`.
+5. UI: a component in `client/components/` (or a new tab in `Dashboard.jsx`), texts in `he.js`.
 6. Document in `docs/API.md` and `docs/DATABASE.md`.

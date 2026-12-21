@@ -22,8 +22,9 @@ currently 3002). After `pnpm start` the whole app runs at `http://localhost:<POR
 
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
-- Client: plain HTML, CSS and JavaScript (ES modules) in `client/`, no framework
-- Vite: dev server with hot reload (proxies `/api` to Express) and the production build into `dist/`
+- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript)
+- Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
+  production build into `dist/`
 - In production one Express server serves the API and the built client from `dist/`
 - Package manager: **pnpm** (not npm)
 
@@ -36,12 +37,16 @@ src/booking.js         createAppointment: transaction + overlap check (core logi
 src/validation.js      phone / email / slug helpers
 src/routes/*.js        one router per resource (auth, public, customers, services, appointments)
 db/schema.sql          tables; src/initDb.js runs it and seeds demo data
-client/index.html      business screen (login/signup + management), logic in client/app.js
-client/book.html       public customer booking page, logic in client/book.js
+client/index.html      business screen, entry client/main.jsx -> components/BusinessApp.jsx
+client/book.html       public customer booking page, entry client/book.jsx -> components/BookingPage.jsx
+client/components/     React components (one per screen or reusable part)
+client/theme.js        MUI theme: colors, font, spacing (the design tokens)
+client/feedback.jsx    Snackbar messages + confirm Dialog, used through useFeedback()
+client/api.js          api() fetch helper and login token, shared by both pages
 client/locales/he.js   ALL user-facing text (Hebrew), read through t() in client/i18n.js
 vite.config.mjs        Vite: client/ root, /api proxy, /book/<slug> in dev, two-page build
 dist/                  build output (not committed)
-docs/                  architecture, API, database and development docs
+docs/                  architecture, API, database, design and development docs
 ```
 
 ## Core concepts
@@ -59,8 +64,9 @@ docs/                  architecture, API, database and development docs
 
 - Write code, comments, logs and commit messages in English. User-facing text is Hebrew and lives
   only in `client/locales/he.js`.
-- Plain JavaScript only: no TypeScript, frontend frameworks or automated tests (decided with the user).
-  Vite is the only client tooling (decided with the user, see `docs/CHALLENGES.md` #21).
+- Plain JavaScript only (JSX allowed in `.jsx` files): no TypeScript or automated tests (decided with
+  the user). The client uses React + MUI (decided with the user, see `docs/CHALLENGES.md` #24);
+  Vite with `@vitejs/plugin-react` is the client tooling (#21).
 - Add a dependency only when it clearly saves work, and say why.
 - Before building a feature, check `docs/ROADMAP.md` for the agreed scope and decisions.
 - After a change that affects behavior, update the matching file in `docs/`.
@@ -71,5 +77,5 @@ docs/                  architecture, API, database and development docs
 
 Detailed standards are in `.claude/rules/` (general always; server, client, database, API and
 dates/times rules load with matching files). Background docs: `docs/ARCHITECTURE.md`, `docs/API.md`,
-`docs/DATABASE.md`, `docs/DEVELOPMENT.md`, `docs/ROADMAP.md`, `docs/TEST-PLAN.md`,
+`docs/DATABASE.md`, `docs/DESIGN.md`, `docs/DEVELOPMENT.md`, `docs/ROADMAP.md`, `docs/TEST-PLAN.md`,
 `docs/CHALLENGES.md`.

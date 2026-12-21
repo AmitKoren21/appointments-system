@@ -7,8 +7,8 @@ that Vite built into `dist/`. In development Vite serves the client and forwards
 
 ```
 Browser (client/)  --HTTP/JSON-->  Express server (src/)  --SQL-->  PostgreSQL
-  index.html + app.js                routes -> logic -> pg            tables in db/schema.sql
-  book.html  + book.js
+  index.html + main.jsx (React)      routes -> logic -> pg            tables in db/schema.sql
+  book.html  + book.jsx (React)
 ```
 
 There are two kinds of users:
@@ -75,15 +75,14 @@ the business's appointments and k the rows checked near the requested time.
 ## Internationalization (i18n)
 
 - All visible text is in `client/locales/he.js` as nested keys.
-- `client/i18n.js` exposes `t(key, params)` and `applyTranslations()`, which fills every element
-  with `data-i18n` / `data-i18n-placeholder`.
+- `client/i18n.js` exposes `t(key, params)`. Components call it inside JSX: `{t('booking.submit')}`.
 - The server never returns display text, only error codes, which the client translates.
 - Adding a language means adding a file like `en.js` with the same keys.
 
 ## Client build (Vite)
 
-The client in `client/` is plain JavaScript split into ES modules
-(`app.js` / `book.js` -> `i18n.js` -> `locales/he.js`). Vite (`vite.config.mjs`) handles it:
+The client in `client/` is React with MUI, written in plain JavaScript with JSX (`.jsx` files).
+Vite (`vite.config.mjs`) turns JSX into JavaScript with `@vitejs/plugin-react` and handles the rest:
 
 | | `pnpm dev` | `pnpm start` |
 | --- | --- | --- |
@@ -93,11 +92,37 @@ The client in `client/` is plain JavaScript split into ES modules
 | `/api/...` | Vite's proxy forwards it to Express | Express |
 | `/book/<slug>` | small plugin in `vite.config.mjs` answers with `book.html` | route in `src/server.js` |
 
-- **Hot reload:** a change in `style.css` is applied in place (the page keeps its state).
-  A change in a JS or HTML file reloads the page. A change in `src/` restarts Express
+- **Hot reload:** a change in a component (`.jsx`) is applied in place and the component keeps its
+  state (React Fast Refresh). A change in a plain `.js` module or HTML file reloads the page. A change in `src/` restarts Express
   (`node --watch`); the page doesn't need to reload because it only talks to the API.
 - **Build:** `vite build` bundles each page's modules into one file with a hashed name
   (`dist/assets/main-<hash>.js`), so the browser never uses an old cached copy after a change.
   It has two entry points, `index.html` and `book.html`.
 - Because the browser always talks to one origin (5173 in dev, 3002 in production), there is no
   CORS setup.
+
+## Client structure (React + MUI)
+
+Each page has a tiny entry file that draws one top component inside `<div id="root">`:
+
+```
+main.jsx  -> AppProviders -> BusinessApp -> AuthScreen  (no token)
+                                         -> Dashboard   (logged in) -> AppointmentsTab, CustomersTab, ServicesTab
+book.jsx  -> AppProviders -> BookingPage
+```
+
+| File | Role |
+| --- | --- |
+| `AppProviders.jsx` | Wraps every page: right-to-left styles (Emotion cache + `stylis-plugin-rtl`), the MUI theme, `CssBaseline`, and feedback |
+| `theme.js` | Design tokens: colors, font, spacing, radius, component defaults (see `docs/DESIGN.md`) |
+| `feedback.jsx` | `FeedbackProvider` + `useFeedback()`: `showMessage(text, type)` shows a Snackbar, `confirm(text, label)` opens a Dialog and returns a Promise of true/false |
+| `useSending.js` | Hook for every form: disables the button while the request runs and turns errors into a red message |
+| `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
+| `dates.js` | `today()`, `formatTime()`, `formatDate()` |
+| `components/*.jsx` | One component per screen or reusable part (`PageHeader`, `ListTable`) |
+
+- **State:** each form keeps its fields in one `useState` object; `update(e)` copies the field by its `name`.
+- **Data loading:** `useEffect` calls the API when a component opens or when its inputs change
+  (search text, chosen day). After any change `Dashboard` raises a `version` number, and every list
+  that depends on it loads again.
+- **Safety:** React escapes all text it renders, so there is no `innerHTML` and no `escapeHtml()`.

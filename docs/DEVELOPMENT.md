@@ -30,7 +30,7 @@ pnpm dev
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Express (`[api]`) and Vite (`[web]`) in one terminal. Open `http://localhost:5173`. CSS updates in place, JS/HTML changes reload the page, `src/` changes restart Express. Ctrl+C stops both |
+| `pnpm dev` | Express (`[api]`) and Vite (`[web]`) in one terminal. Open `http://localhost:5173`. component changes apply in place (Fast Refresh), other JS/HTML changes reload the page, `src/` changes restart Express. Ctrl+C stops both |
 | `pnpm build` | builds the client into `dist/` |
 | `pnpm start` | builds, then runs Express alone on `PORT`, serving `dist/` (the way to run the demo) |
 | `pnpm db:init` | drops and recreates all tables + demo data |
@@ -57,6 +57,7 @@ pnpm dev
 | Booking page in dev shows the business screen | open `/book/<slug>` on 5173 after restarting `pnpm dev` (the rewrite is in `vite.config.mjs`) |
 | Old client version on port 3002 | run `pnpm build` again (or just `pnpm start`) |
 | `[vite] http proxy error ... ECONNREFUSED` | Express isn't running or crashed: look at the `[api]` lines |
+| Blank page, `404 /api.js` in the console | the proxy key in `vite.config.mjs` must be `'/api/'` (with the slash), otherwise the client file `api.js` is sent to Express |
 | Logged out right away | the token is invalid (e.g. `JWT_SECRET` changed); log in again |
 
 ## Git

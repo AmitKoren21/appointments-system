@@ -38,6 +38,13 @@ paths:
 - Add every new error code to `errors` in `public/locales/he.js` with a Hebrew message, and to
   `docs/API.md`.
 - Postgres unique violation is `err.code === '23505'`: map it to a specific 409 code.
+- Logic modules (like `booking.js`) don't touch `req`/`res`. They return `{ <result> }` on success
+  or `{ error: 'CODE', status: 4xx }` when the action is refused, and throw only on real failures.
+  The route turns that into the HTTP response.
+- Validate the *format* of dates and times from the request (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM`)
+  with a helper in `src/validation.js` before they reach SQL. A bad value must answer 400 with a
+  specific code, never fall through to a database cast error (500).
+- Name the bcrypt cost: `const BCRYPT_ROUNDS = 10;`.
 
 ## Bookings and scheduling
 

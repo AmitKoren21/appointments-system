@@ -103,6 +103,7 @@ const he = {
     priceShekel: 'מחיר (₪)',
     price: 'מחיר',
     listTitle: 'רשימת שירותים',
+    empty: 'עוד אין שירותים',
     added: 'השירות נוסף',
   },
   // Error codes sent by the server, translated here

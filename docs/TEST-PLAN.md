@@ -23,6 +23,8 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Overlap | Book another appointment starting inside the first one | "השעה הזו תפוסה" |
 | Back to back | Book right when the previous one ends | Allowed |
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |
+| Double click | Double-click קבע תור quickly | One appointment is created, no "השעה הזו תפוסה" message; the button is grey while sending |
+| Error stays | Book an overlapping time and wait 10 seconds | "השעה הזו תפוסה" is still shown (a success message hides after 4 seconds) |
 | Invalid day filter | In DevTools console: `api('/api/appointments?date=2026-13-45')` (or `fetch` with the token) | 400 `DATE_INVALID`, "התאריך לא תקין" (not 500) |
 | Invalid start time | POST `/api/appointments` with `start_time: "abc"` | 400 `START_TIME_INVALID`, "התאריך או השעה של התור לא תקינים" |
 
@@ -35,6 +37,7 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Taken slot | Book a time that overlaps | "השעה הזו תפוסה"; no new customer is created |
 | Past time | Book yesterday | "אי אפשר לקבוע תור בזמן שכבר עבר" |
 | Bad phone | Phone `123` | "מספר הטלפון לא תקין" |
+| Double click | Double-click the book button quickly | One appointment and the confirmation card, no "השעה הזו תפוסה" |
 | Invalid start time | `curl -X POST localhost:3002/api/public/demo/appointments -H 'Content-Type: application/json' -d '{"full_name":"Test","phone":"0501234567","service_id":1,"start_time":"abc"}'` | 400 `{"error":"START_TIME_INVALID"}` (not 500); also try `2027-02-30 10:00` and `2027-01-05 25:00` |
 | Earlier today | Book today at a time that already passed | "אי אפשר לקבוע תור בזמן שכבר עבר" |
 | Unknown business | Open `/book/nosuch` | "העסק לא נמצא" |
@@ -49,6 +52,7 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Search | Type part of a name or phone | List filters |
 | Delete customer | Delete one with appointments | Customer and their appointments are gone |
 | Add service | Name, duration, price | Appears in the list and in the booking forms |
+| No services | Sign up a new business, open שירותים | The list shows "עוד אין שירותים", not an empty table |
 
 ## Server input checks
 

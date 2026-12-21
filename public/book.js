@@ -66,6 +66,8 @@ async function loadBusiness() {
 document.getElementById('booking-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   hideMessage();
+  const submitButton = e.target.querySelector('button[type="submit"]');
+  submitButton.disabled = true; // a double click can't book twice
   const serviceId = document.getElementById('book-service').value;
   const date = document.getElementById('book-date').value;
   const time = document.getElementById('book-time').value;
@@ -93,6 +95,8 @@ document.getElementById('booking-form').addEventListener('submit', async (e) => 
     document.getElementById('success-card').classList.remove('hidden');
   } catch (err) {
     showMessage(err.message);
+  } finally {
+    submitButton.disabled = false;
   }
 });
 

@@ -31,7 +31,15 @@ function showMessage(text, type = 'success', boxId = 'message') {
   box.textContent = text;
   box.className = `message ${type}`;
   clearTimeout(showMessage.timer);
-  showMessage.timer = setTimeout(() => box.classList.add('hidden'), MESSAGE_HIDE_MS);
+  // Errors stay until the next message, so the user has time to read them
+  if (type === 'success') {
+    showMessage.timer = setTimeout(() => box.classList.add('hidden'), MESSAGE_HIDE_MS);
+  }
+}
+
+// Disables a form's submit button while its request runs, so a double click can't send twice
+function setSubmitting(form, isSubmitting) {
+  form.querySelector('button[type="submit"]').disabled = isSubmitting;
 }
 
 // Prevent HTML injection when displaying text the user typed
@@ -129,6 +137,7 @@ document.getElementById('customer-form').addEventListener('submit', async (e) =>
     phone: document.getElementById('cust-phone').value,
     email: document.getElementById('cust-email').value,
   });
+  setSubmitting(e.target, true);
   try {
     if (id) {
       await api(`/api/customers/${id}`, { method: 'PUT', body });
@@ -139,7 +148,11 @@ document.getElementById('customer-form').addEventListener('submit', async (e) =>
     }
     resetCustomerForm();
     await refreshAll();
-  } catch (err) { showMessage(err.message, 'error'); }
+  } catch (err) {
+    showMessage(err.message, 'error');
+  } finally {
+    setSubmitting(e.target, false);
+  }
 });
 
 document.getElementById('cust-cancel').addEventListener('click', resetCustomerForm);
@@ -149,12 +162,14 @@ document.getElementById('customer-search').addEventListener('input', (e) => load
 // Loads the services table and the service list in the booking form
 async function loadServices() {
   const services = await api('/api/services');
-  document.getElementById('services-table').innerHTML = services.map((s) => `
-    <tr>
-      <td>${escapeHtml(s.name)}</td>
-      <td>${t('common.minutes', { n: s.duration_minutes })}</td>
-      <td>₪${Number(s.price)}</td>
-    </tr>`).join('');
+  document.getElementById('services-table').innerHTML = services.length
+    ? services.map((s) => `
+        <tr>
+          <td>${escapeHtml(s.name)}</td>
+          <td>${t('common.minutes', { n: s.duration_minutes })}</td>
+          <td>₪${Number(s.price)}</td>
+        </tr>`).join('')
+    : `<tr><td colspan="3" class="empty">${t('services.empty')}</td></tr>`;
   document.getElementById('appt-service').innerHTML =
     `<option value="">${t('appointments.chooseService')}</option>` +
     services.map((s) => `<option value="${s.id}">${escapeHtml(s.name)} (${t('common.minutes', { n: s.duration_minutes })})</option>`).join('');
@@ -163,6 +178,7 @@ async function loadServices() {
 // Add a new service
 document.getElementById('service-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  setSubmitting(e.target, true);
   try {
     await api('/api/services', {
       method: 'POST',
@@ -175,7 +191,11 @@ document.getElementById('service-form').addEventListener('submit', async (e) => 
     e.target.reset();
     showMessage(t('services.added'));
     await loadServices();
-  } catch (err) { showMessage(err.message, 'error'); }
+  } catch (err) {
+    showMessage(err.message, 'error');
+  } finally {
+    setSubmitting(e.target, false);
+  }
 });
 
 // ---------- Appointments ----------
@@ -214,6 +234,7 @@ document.getElementById('appointment-form').addEventListener('submit', async (e)
   e.preventDefault();
   const date = document.getElementById('appt-date').value;
   const time = document.getElementById('appt-time').value;
+  setSubmitting(e.target, true);
   try {
     await api('/api/appointments', {
       method: 'POST',
@@ -229,7 +250,11 @@ document.getElementById('appointment-form').addEventListener('submit', async (e)
     document.getElementById('appt-date').value = date;
     document.getElementById('day-filter').value = date; // show the day of the new appointment
     await loadAppointments();
-  } catch (err) { showMessage(err.message, 'error'); }
+  } catch (err) {
+    showMessage(err.message, 'error');
+  } finally {
+    setSubmitting(e.target, false);
+  }
 });
 
 document.getElementById('day-filter').addEventListener('change', loadAppointments);
@@ -260,19 +285,24 @@ document.getElementById('to-login').addEventListener('click', (e) => { e.prevent
 document.getElementById('logout').addEventListener('click', logout);
 
 // Both forms get back { token, business }: save the token and open the business screen
-async function handleAuth(url, body) {
+async function handleAuth(form, url, body) {
+  setSubmitting(form, true);
   try {
     const result = await api(url, { method: 'POST', body: JSON.stringify(body) });
     localStorage.setItem(TOKEN_KEY, result.token);
     document.getElementById('login-form').reset();
     document.getElementById('signup-form').reset();
     await startApp();
-  } catch (err) { showMessage(err.message, 'error', 'auth-message'); }
+  } catch (err) {
+    showMessage(err.message, 'error', 'auth-message');
+  } finally {
+    setSubmitting(form, false);
+  }
 }
 
 document.getElementById('login-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  handleAuth('/api/auth/login', {
+  handleAuth(e.target, '/api/auth/login', {
     email: document.getElementById('login-email').value,
     password: document.getElementById('login-password').value,
   });
@@ -280,7 +310,7 @@ document.getElementById('login-form').addEventListener('submit', (e) => {
 
 document.getElementById('signup-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  handleAuth('/api/auth/signup', {
+  handleAuth(e.target, '/api/auth/signup', {
     name: document.getElementById('signup-name').value,
     email: document.getElementById('signup-email').value,
     password: document.getElementById('signup-password').value,

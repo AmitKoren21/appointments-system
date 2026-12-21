@@ -2,7 +2,9 @@
 const express = require('express');
 const pool = require('../db');
 const { requireAuth } = require('../auth');
-const { normalizePhone, isValidPhone } = require('../validation');
+const {
+  MAX_NAME_LENGTH, MAX_EMAIL_LENGTH, isValidId, normalizePhone, isValidPhone,
+} = require('../validation');
 const router = express.Router();
 
 router.use(requireAuth); // every route here needs a logged-in business
@@ -13,7 +15,9 @@ function readCustomer(body) {
   const phone = normalizePhone(body.phone);
   const email = String(body.email || '').trim() || null;
   if (!full_name || !phone) return { error: 'CUSTOMER_FIELDS_REQUIRED' };
+  if (full_name.length > MAX_NAME_LENGTH) return { error: 'NAME_TOO_LONG' };
   if (!isValidPhone(phone)) return { error: 'PHONE_INVALID' };
+  if (email && email.length > MAX_EMAIL_LENGTH) return { error: 'EMAIL_TOO_LONG' };
   return { full_name, phone, email };
 }
 
@@ -53,6 +57,7 @@ router.post('/', async (req, res, next) => {
 // PUT /api/customers/:id - update a customer
 router.put('/:id', async (req, res, next) => {
   try {
+    if (!isValidId(req.params.id)) return res.status(404).json({ error: 'CUSTOMER_NOT_FOUND' });
     const c = readCustomer(req.body);
     if (c.error) return res.status(400).json({ error: c.error });
     const result = await pool.query(
@@ -73,6 +78,7 @@ router.put('/:id', async (req, res, next) => {
 // DELETE /api/customers/:id - delete a customer (their appointments are deleted too)
 router.delete('/:id', async (req, res, next) => {
   try {
+    if (!isValidId(req.params.id)) return res.status(404).json({ error: 'CUSTOMER_NOT_FOUND' });
     const result = await pool.query(
       'DELETE FROM customers WHERE id = $1 AND business_id = $2',
       [req.params.id, req.businessId]

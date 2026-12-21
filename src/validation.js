@@ -1,5 +1,12 @@
 // Small input helpers shared by several routes
 
+// Text limits, matching the VARCHAR sizes in db/schema.sql, so a long value is a clear 400 and not
+// a database error (500)
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 100;
+const MAX_NOTES_LENGTH = 500; // notes are TEXT (no limit in the database); 500 is plenty for a remark
+const MAX_ID = 2147483647; // largest INTEGER in PostgreSQL
+
 // Keep digits only, so "050-123 4567" and "0501234567" are the same customer
 function normalizePhone(phone) {
   return String(phone || '').replace(/\D/g, '');
@@ -31,12 +38,23 @@ function isValidDateTime(value) {
   return Boolean(match) && isValidDate(match[1]);
 }
 
+// Row id from the URL or body: a positive whole number that fits in INTEGER.
+// Without this check "abc" or "1.5" reaches SQL and fails as a server error.
+function isValidId(value) {
+  const isNumberOrText = typeof value === 'number' || typeof value === 'string'; // not [1] or true
+  return isNumberOrText && /^[1-9]\d*$/.test(String(value)) && Number(value) <= MAX_ID;
+}
+
 // Booking link name: lowercase English letters, digits and dashes, 3-30 characters
 function isValidSlug(slug) {
   return /^[a-z0-9-]{3,30}$/.test(String(slug || ''));
 }
 
 module.exports = {
+  MAX_NAME_LENGTH,
+  MAX_EMAIL_LENGTH,
+  MAX_NOTES_LENGTH,
+  isValidId,
   normalizePhone,
   isValidPhone,
   isValidEmail,

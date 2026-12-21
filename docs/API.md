@@ -11,7 +11,7 @@ the logged-in business.
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| POST | `/auth/signup` | `name, email, password, slug` | 201 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, `EMAIL_INVALID`, `SLUG_INVALID`, `PASSWORD_TOO_SHORT`, 409 `EMAIL_EXISTS`, 409 `SLUG_EXISTS` |
+| POST | `/auth/signup` | `name, email, password, slug` | 201 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `EMAIL_INVALID`, `SLUG_INVALID`, `PASSWORD_TOO_SHORT`, 409 `EMAIL_EXISTS`, 409 `SLUG_EXISTS` |
 | POST | `/auth/login` | `email, password` | 200 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, 401 `INVALID_CREDENTIALS` |
 | GET (auth) | `/auth/me` | | 200 `{ id, name, slug, email }` | 401 `UNAUTHORIZED` |
 
@@ -22,7 +22,7 @@ Rules: password at least 6 characters; `slug` is 3-30 lowercase English letters,
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }] }` | 404 `BUSINESS_NOT_FOUND` |
-| POST | `/public/:slug/appointments` | `full_name, phone, service_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `PHONE_INVALID`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
+| POST | `/public/:slug/appointments` | `full_name, phone, service_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
 
 The customer is matched by phone within the business; a new phone creates a new customer.
 
@@ -31,7 +31,7 @@ The customer is matched by phone within the business; a new phone creates a new 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/customers?search=` | | 200 list (search by name or phone) | |
-| POST | `/customers` | `full_name, phone, email?` | 201 customer | `CUSTOMER_FIELDS_REQUIRED`, `PHONE_INVALID`, 409 `PHONE_EXISTS` |
+| POST | `/customers` | `full_name, phone, email?` | 201 customer | `CUSTOMER_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `EMAIL_TOO_LONG`, 409 `PHONE_EXISTS` |
 | PUT | `/customers/:id` | `full_name, phone, email?` | 200 customer | same as POST, 404 `CUSTOMER_NOT_FOUND` |
 | DELETE | `/customers/:id` | | 204 (also deletes their appointments) | 404 `CUSTOMER_NOT_FOUND` |
 
@@ -40,19 +40,28 @@ The customer is matched by phone within the business; a new phone creates a new 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/services` | | 200 list | |
-| POST | `/services` | `name, duration_minutes, price` | 201 service | `SERVICE_FIELDS_INVALID` |
+| POST | `/services` | `name, duration_minutes, price` | 201 service | `SERVICE_FIELDS_INVALID`, `NAME_TOO_LONG` |
 
 ## Appointments (auth)
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer and service details | `DATE_REQUIRED`, `DATE_INVALID` |
-| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
+| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
 
 `start_time` format: `"YYYY-MM-DD HH:MM"` (checked; anything else is 400 `START_TIME_INVALID`).
 A start time before the current Israel time is 400 `TIME_IN_PAST`, on both booking paths. Times come back as `"YYYY-MM-DD HH:MM:SS"`
 (no time zone).
+
+## Input limits
+
+- Names (business, customer, service) up to 100 characters, emails up to 100 (`NAME_TOO_LONG`,
+  `EMAIL_TOO_LONG`), notes up to 500 (`NOTES_TOO_LONG`). The limits are in `src/validation.js`.
+- Ids must be positive whole numbers. A bad id in the URL (`/customers/abc`) is 404 `..._NOT_FOUND`;
+  a bad `customer_id` / `service_id` in the body is 400 `CUSTOMER_ID_INVALID` / `SERVICE_ID_INVALID`.
+- A service's `duration_minutes` is a whole number from 1 to 1440 (a day), and `price` is 0 to
+  999999.99; anything else is 400 `SERVICE_FIELDS_INVALID`.
 
 ## Status codes
 

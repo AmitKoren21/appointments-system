@@ -34,12 +34,16 @@ currently 3002). After `pnpm start` the whole app runs at `http://localhost:<POR
 src/server.js          entry point: middleware, routes, serves dist/
 src/auth.js            createToken, requireAuth middleware
 src/booking.js         createAppointment: transaction + overlap check (core logic)
-src/validation.js      phone / email / slug helpers
+src/validation.js      phone / email / slug / date helpers
+src/db.js              PostgreSQL pool (TIMESTAMP returned as text)
 src/routes/*.js        one router per resource (auth, public, customers, services, appointments)
 db/schema.sql          tables; src/initDb.js runs it and seeds demo data
 client/index.html      business screen, entry client/main.jsx -> components/BusinessApp.jsx
 client/book.html       public customer booking page, entry client/book.jsx -> components/BookingPage.jsx
 client/components/     React components (one per screen or reusable part)
+client/AppProviders.jsx  RTL Emotion cache + theme + feedback, wraps every page
+client/dates.js        today(), formatTime(), formatDate() (no time zones)
+client/useSending.js   hook: disables a button while its request runs, shows errors
 client/theme.js        MUI theme: colors, font, spacing (the design tokens)
 client/feedback.jsx    Snackbar messages + confirm Dialog, used through useFeedback()
 client/api.js          api() fetch helper and login token, shared by both pages

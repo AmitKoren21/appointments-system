@@ -5,7 +5,7 @@
 | Topic | Decision |
 | --- | --- |
 | Language | Plain JavaScript, no TypeScript |
-| Client | HTML, CSS, JS without a framework or build step |
+| Client | HTML, CSS, JS (ES modules) without a framework; Vite for the dev server and the build |
 | Who logs in | Business owner only (email + password). Employees have calendars but no login |
 | Customers | No account. Book with full name + phone; phone identifies them per business |
 | Picking a time | Customers choose from the available slots the system calculates |
@@ -24,7 +24,7 @@
 - Business sign up / log in (bcrypt + JWT), data separated per business
 - Public booking page `/book/<slug>` (name + phone, no account)
 - Hebrew UI through i18n; server returns error codes
-- Dev mode with auto-reload
+- Vite: dev server with hot reload and `/api` proxy, production build served by Express
 
 ## Next (in this order)
 

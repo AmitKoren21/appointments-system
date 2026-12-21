@@ -8,35 +8,39 @@ must be able to explain every line at the oral defense. Prefer simple, readable 
 
 ```bash
 pnpm install      # install dependencies
-pnpm dev          # dev server: restarts on src/ changes, reloads the browser on any change
-pnpm start        # run normally
+pnpm dev          # Express API + Vite dev server with hot reload (open http://localhost:5173)
+pnpm build        # build the client into dist/ with Vite
+pnpm start        # build, then run Express alone, serving dist/ (http://localhost:<PORT>)
 pnpm db:init      # DROP and recreate all tables + demo data (deletes everything)
 ```
 
 Demo login after `pnpm db:init`: `demo@example.com` / `123456`, booking page `/book/demo`.
-The app runs at `http://localhost:<PORT>` (PORT is in `.env`, currently 3002).
+In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `PORT` (in `.env`,
+currently 3002). After `pnpm start` the whole app runs at `http://localhost:<PORT>`.
 
 ## Stack
 
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
-- Client: plain HTML, CSS and JavaScript in `public/`, no framework and no build step
-- The same Express server serves the API and the static client
+- Client: plain HTML, CSS and JavaScript (ES modules) in `client/`, no framework
+- Vite: dev server with hot reload (proxies `/api` to Express) and the production build into `dist/`
+- In production one Express server serves the API and the built client from `dist/`
 - Package manager: **pnpm** (not npm)
 
 ## Layout
 
 ```
-src/server.js          entry point: middleware, routes, static files
+src/server.js          entry point: middleware, routes, serves dist/
 src/auth.js            createToken, requireAuth middleware
 src/booking.js         createAppointment: transaction + overlap check (core logic)
 src/validation.js      phone / email / slug helpers
 src/routes/*.js        one router per resource (auth, public, customers, services, appointments)
-src/devReload*.js      dev-only browser auto-reload
 db/schema.sql          tables; src/initDb.js runs it and seeds demo data
-public/index.html      business screen (login/signup + management), logic in public/app.js
-public/book.html       public customer booking page, logic in public/book.js
-public/locales/he.js   ALL user-facing text (Hebrew), read through t() in public/i18n.js
+client/index.html      business screen (login/signup + management), logic in client/app.js
+client/book.html       public customer booking page, logic in client/book.js
+client/locales/he.js   ALL user-facing text (Hebrew), read through t() in client/i18n.js
+vite.config.mjs        Vite: client/ root, /api proxy, /book/<slug> in dev, two-page build
+dist/                  build output (not committed)
 docs/                  architecture, API, database and development docs
 ```
 
@@ -54,8 +58,9 @@ docs/                  architecture, API, database and development docs
 ## Always
 
 - Write code, comments, logs and commit messages in English. User-facing text is Hebrew and lives
-  only in `public/locales/he.js`.
-- Plain JavaScript only: no TypeScript, frameworks, bundlers or automated tests (decided with the user).
+  only in `client/locales/he.js`.
+- Plain JavaScript only: no TypeScript, frontend frameworks or automated tests (decided with the user).
+  Vite is the only client tooling (decided with the user, see `docs/CHALLENGES.md` #18).
 - Add a dependency only when it clearly saves work, and say why.
 - Before building a feature, check `docs/ROADMAP.md` for the agreed scope and decisions.
 - After a change that affects behavior, update the matching file in `docs/`.

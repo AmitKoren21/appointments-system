@@ -1,7 +1,7 @@
 # API
 
 All endpoints are under `/api`, accept and return JSON, and report errors as
-`{ "error": "CODE" }` (translated in `public/locales/he.js`).
+`{ "error": "CODE" }` (translated in `client/locales/he.js`).
 A request body may be at most 20kb (`express.json({ limit: '20kb' })` in `src/server.js`).
 
 (auth) = requires `Authorization: Bearer <token>` (from signup or login). All (auth) data is limited to

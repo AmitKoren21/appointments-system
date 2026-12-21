@@ -12,21 +12,18 @@ const appointmentsRouter = require('./routes/appointments');
 const app = express();
 const DEFAULT_PORT = 3000; // used only if PORT is missing from .env
 const PORT = process.env.PORT || DEFAULT_PORT;
-const isDev = process.argv.includes('--dev'); // set by "pnpm dev"
 const MAX_BODY_SIZE = '20kb'; // no form in the app sends more than a few hundred bytes
+const CLIENT_DIR = path.join(__dirname, '..', 'dist'); // the client after "vite build"
 
 app.use(express.json({ limit: MAX_BODY_SIZE })); // parse JSON request bodies
 
-// Dev mode: reload the browser automatically when files change
-if (isDev) {
-  require('./devReload')(app, path.join(__dirname, '..', 'public'));
-}
-
-app.use(express.static(path.join(__dirname, '..', 'public'))); // serve the front-end files
+// Serve the built client (pnpm start builds it first).
+// In dev (pnpm dev) the browser uses the Vite server instead, which sends /api here.
+app.use(express.static(CLIENT_DIR));
 
 // Customer booking page: /book/<business slug>
 app.get('/book/:slug', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'public', 'book.html'));
+  res.sendFile(path.join(CLIENT_DIR, 'book.html'));
 });
 
 // API routes

@@ -1,7 +1,7 @@
 ---
 paths:
   - "src/**/*.js"
-  - "public/**/*.js"
+  - "client/**/*.js"
   - "db/**/*"
 ---
 

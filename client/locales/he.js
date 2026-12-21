@@ -1,6 +1,6 @@
 // Hebrew display text. Every string shown on screen lives here.
 // To add a language, create a file like this one (e.g. en.js) with the same keys.
-const he = {
+export const he = {
   app: {
     title: 'מערכת ניהול תורים',
   },

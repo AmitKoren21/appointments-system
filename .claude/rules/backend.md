@@ -35,16 +35,16 @@ paths:
 - Wrap each handler in `try { ... } catch (err) { next(err); }`; the global handler answers 500.
 - Keep business logic out of routers when it's more than a query or two: put it in a module in
   `src/` (like `booking.js`) so it can be explained on its own.
+- Response bodies and status codes follow `.claude/rules/api-design.md`.
+- Add every new error code to `errors` in `client/locales/he.js` with a Hebrew message, and to
+  `docs/API.md`.
+- Postgres unique violation is `err.code === '23505'`: map it to a specific 409 code.
 - Logic modules (like `booking.js`) don't touch `req`/`res`. They return `{ <result> }` on success
   or `{ error: 'CODE', status: 4xx }` when the action is refused, and throw only on real failures.
   The route turns that into the HTTP response.
 - Validate the *format* of dates and times from the request (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM`)
   with the helpers in `src/validation.js` before they reach SQL. A bad value answers 400 with a
   specific code, never falls through to a database cast error (500).
-- Response bodies and status codes follow `.claude/rules/api-design.md`.
-- Add every new error code to `errors` in `public/locales/he.js` with a Hebrew message, and to
-  `docs/API.md`.
-- Postgres unique violation is `err.code === '23505'`: map it to a specific 409 code.
 
 ## Bookings and scheduling
 

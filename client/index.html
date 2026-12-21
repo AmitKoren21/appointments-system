@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="app.title"></title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <!-- Login / sign up screen (shown when not logged in) -->
@@ -178,10 +178,7 @@
   </main>
   </div>
 
-  <script src="locales/he.js"></script>
-  <script src="i18n.js"></script>
-  <script src="app.js"></script>
-  <!-- Only exists in dev mode (pnpm dev); ignored otherwise -->
-  <script src="/dev-reload.js" onerror="this.remove()"></script>
+  <!-- An ES module: app.js imports i18n.js, which imports locales/he.js. Vite bundles them. -->
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

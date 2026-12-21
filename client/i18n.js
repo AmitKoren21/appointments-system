@@ -1,4 +1,6 @@
 // Minimal i18n: looks up display text by key in the active language file.
+import { he } from './locales/he.js';
+
 const translations = { he };
 const currentLanguage = 'he';
 
@@ -23,3 +25,5 @@ function applyTranslations() {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
 }
+
+export { t, applyTranslations };

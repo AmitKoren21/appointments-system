@@ -1,6 +1,7 @@
 # Manual test plan
 
-Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature.
+Run `pnpm db:init` and `pnpm dev` before testing, and open `http://localhost:5173`.
+Add a row for each new feature.
 
 ## Business account
 
@@ -25,8 +26,8 @@ Run `pnpm db:init` and `pnpm dev` before testing. Add a row for each new feature
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |
 | Past date blocked in form | Open the date picker | Days before today can't be chosen |
 | Past time | Today, a time that already passed → קבע תור | "אי אפשר לקבוע תור בזמן שכבר עבר" |
-| Bad start time (API) | In the console: `api('/api/appointments', { method: 'POST', body: JSON.stringify({ customer_id: 1, service_id: 1, start_time: 'abc' }) })` | Error "מועד התור לא תקין" (400, not a server error) |
-| Bad date (API) | In the console: `api('/api/appointments?date=2027-02-31')` | Error "התאריך לא תקין" (400) |
+| Bad start time (API) | In DevTools console: `fetch('/api/appointments', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ customer_id: 1, service_id: 1, start_time: 'abc' }) }).then((r) => r.json())` (`api()` is inside a module, so it isn't global) | 400 `START_TIME_INVALID` ("מועד התור לא תקין"), not a server error |
+| Bad date (API) | In DevTools console: `fetch('/api/appointments?date=2027-02-31', { headers: { Authorization: 'Bearer ' + localStorage.token } }).then((r) => r.json())` | 400 `DATE_INVALID` ("התאריך לא תקין") |
 | Narrow window | Business screen at 360px width | The appointments table scrolls sideways inside its card; the page itself doesn't |
 | Double click | Double-click קבע תור quickly | One appointment is created, no "השעה הזו תפוסה" message; the button is grey while sending |
 | Error stays | Book an overlapping time and wait 10 seconds | "השעה הזו תפוסה" is still shown (a success message hides after 4 seconds) |
@@ -69,3 +70,18 @@ Run these in a terminal while `pnpm dev` is running.
 | Normal login still works | Log in with `demo@example.com` / `123456` | Business screen opens |
 | Service name not text | With the token: POST `/api/services` with `{"name":123,"duration_minutes":30,"price":50}` | 201, the service is saved with the name "123" (not 500) |
 | Service name only spaces | Add a service with name `"   "` (DevTools or curl) | 400 `SERVICE_FIELDS_INVALID`, "יש למלא שם, משך חיובי ומחיר תקין" |
+
+## Dev server and build (Vite)
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Dev starts | `pnpm dev` | `[api] Server running at http://localhost:3002` and `[web] VITE ... Local: http://localhost:5173/` |
+| API through the proxy | On 5173, log in with `demo@example.com` / `123456` | Business screen of "מספרת דוגמה" |
+| Booking page in dev | Open `http://localhost:5173/book/demo` | Booking page of "מספרת דוגמה" with its services |
+| CSS hot update | With the customer form half filled, change a color in `client/style.css` and save | The color changes; the typed text stays (no reload) |
+| JS reload | Save `client/book.js` | The booking page reloads by itself |
+| Server restart | Save a file in `src/` | `[api]` restarts; the next action on the page works without a refresh |
+| Express down | Run only `pnpm exec vite` (no Express), log in on 5173 | Red message "שגיאה" under the login form, and `[vite] http proxy error` in the terminal |
+| Edit / delete / cancel buttons | Customers tab: עריכה, מחיקה; appointments: ביטול | Each works as before (they now use `data-action`, not `onclick`) |
+| Production run | Stop dev, `pnpm start`, open `http://localhost:3002` and `/book/demo` | Both pages work; `dist/` was rebuilt |
+| Unknown booking link | `http://localhost:3002/book/nope` | "העסק לא נמצא" |

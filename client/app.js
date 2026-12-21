@@ -1,4 +1,5 @@
 // Front end: talks to the server with fetch and displays the data
+import { t, applyTranslations } from './i18n.js';
 
 // ---------- Helpers ----------
 
@@ -15,7 +16,8 @@ async function api(url, options = {}) {
 
   const res = await fetch(url, { ...options, headers });
   if (res.status === 204) return null;
-  const data = await res.json();
+  // Not JSON (e.g. the dev proxy answers 502 when Express is down): fall back to a general error
+  const data = await res.json().catch(() => ({}));
 
   // Token missing or expired: go back to the login screen
   if (res.status === 401 && getToken()) {
@@ -84,8 +86,8 @@ async function loadCustomers(search = '') {
           <td>${escapeHtml(c.phone)}</td>
           <td>${escapeHtml(c.email || '')}</td>
           <td>
-            <button class="small secondary" onclick="editCustomer(${c.id})">${t('common.edit')}</button>
-            <button class="small danger" onclick="deleteCustomer(${c.id})">${t('common.delete')}</button>
+            <button class="small secondary" data-action="edit" data-id="${c.id}">${t('common.edit')}</button>
+            <button class="small danger" data-action="delete" data-id="${c.id}">${t('common.delete')}</button>
           </td>
         </tr>`).join('')
     : `<tr><td colspan="4" class="empty">${t('customers.empty')}</td></tr>`;
@@ -155,6 +157,16 @@ document.getElementById('customer-form').addEventListener('submit', async (e) =>
   }
 });
 
+// Edit / delete buttons in the customers table.
+// One listener on the table instead of one per button: the rows are redrawn on every load.
+document.getElementById('customers-table').addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-action]');
+  if (!button) return;
+  const id = Number(button.dataset.id);
+  if (button.dataset.action === 'edit') editCustomer(id);
+  if (button.dataset.action === 'delete') deleteCustomer(id);
+});
+
 document.getElementById('cust-cancel').addEventListener('click', resetCustomerForm);
 document.getElementById('customer-search').addEventListener('input', (e) => loadCustomers(e.target.value));
 
@@ -213,7 +225,7 @@ async function loadAppointments() {
           <td>₪${Number(a.price)}</td>
           <td>${a.status === 'scheduled' ? t('appointments.statusScheduled') : t('appointments.statusCancelled')}</td>
           <td>${a.status === 'scheduled'
-            ? `<button class="small danger" onclick="cancelAppointment(${a.id})">${t('common.cancel')}</button>`
+            ? `<button class="small danger" data-action="cancel" data-id="${a.id}">${t('common.cancel')}</button>`
             : ''}</td>
         </tr>`).join('')
     : `<tr><td colspan="7" class="empty">${t('appointments.empty')}</td></tr>`;
@@ -255,6 +267,12 @@ document.getElementById('appointment-form').addEventListener('submit', async (e)
   } finally {
     setSubmitting(e.target, false);
   }
+});
+
+// Cancel buttons in the appointments table (same idea as the customers table)
+document.getElementById('appointments-table').addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-action="cancel"]');
+  if (button) cancelAppointment(Number(button.dataset.id));
 });
 
 document.getElementById('day-filter').addEventListener('change', loadAppointments);

@@ -47,10 +47,7 @@
     </div>
   </main>
 
-  <script src="/locales/he.js"></script>
-  <script src="/i18n.js"></script>
-  <script src="/book.js"></script>
-  <!-- Only exists in dev mode (pnpm dev); ignored otherwise -->
-  <script src="/dev-reload.js" onerror="this.remove()"></script>
+  <!-- An ES module: book.js imports i18n.js, which imports locales/he.js. Vite bundles them. -->
+  <script type="module" src="/book.js"></script>
 </body>
 </html>

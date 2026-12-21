@@ -45,6 +45,6 @@ paths:
 1. Table in `db/schema.sql` with `business_id` (see database rules) + seed rows in `src/initDb.js`.
 2. Router `src/routes/<resource>.js` with `router.use(requireAuth)` and business filtering.
 3. Mount it in `src/server.js`.
-4. Error codes in `public/locales/he.js`.
-5. UI: section in `public/index.html`, logic in `public/app.js`, texts in `he.js`.
+4. Error codes in `client/locales/he.js`.
+5. UI: section in `client/index.html`, logic in `client/app.js`, texts in `he.js`.
 6. Document in `docs/API.md` and `docs/DATABASE.md`.

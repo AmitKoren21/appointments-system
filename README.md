@@ -9,7 +9,7 @@
 
 ## טכנולוגיות
 
-Node.js ו-Express בצד השרת, PostgreSQL כמסד נתונים, HTML, CSS ו-JavaScript בצד הלקוח (בלי framework),
+Node.js ו-Express בצד השרת, PostgreSQL כמסד נתונים, HTML, CSS ו-JavaScript בצד הלקוח (בלי framework, עם Vite לפיתוח ולבנייה),
 bcrypt להצפנת סיסמאות ו-JWT להתחברות.
 
 ## הרצה
@@ -18,7 +18,8 @@ bcrypt להצפנת סיסמאות ו-JWT להתחברות.
 pnpm install
 cp .env.example .env    # לעדכן את פרטי מסד הנתונים ואת JWT_SECRET
 pnpm db:init            # יוצר את הטבלאות ועסק לדוגמה
-pnpm dev                # מצב פיתוח, עם רענון אוטומטי
+pnpm dev                # מצב פיתוח עם Vite: לפתוח http://localhost:5173
+pnpm start              # בנייה והרצה רגילה: http://localhost:3002
 ```
 
 כניסה לעסק לדוגמה: `demo@example.com` / `123456`. דף ההזמנה שלו: `/book/demo`.

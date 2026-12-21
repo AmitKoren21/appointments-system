@@ -2,10 +2,11 @@
 
 ## Overview
 
-A three-layer web app. One Node.js process serves both the API and the static client files.
+A three-layer web app. In production one Node.js process serves both the API and the client
+that Vite built into `dist/`. In development Vite serves the client and forwards `/api` to Express.
 
 ```
-Browser (public/)  --HTTP/JSON-->  Express server (src/)  --SQL-->  PostgreSQL
+Browser (client/)  --HTTP/JSON-->  Express server (src/)  --SQL-->  PostgreSQL
   index.html + app.js                routes -> logic -> pg            tables in db/schema.sql
   book.html  + book.js
 ```
@@ -73,16 +74,30 @@ the business's appointments and k the rows checked near the requested time.
 
 ## Internationalization (i18n)
 
-- All visible text is in `public/locales/he.js` as nested keys.
-- `public/i18n.js` exposes `t(key, params)` and `applyTranslations()`, which fills every element
+- All visible text is in `client/locales/he.js` as nested keys.
+- `client/i18n.js` exposes `t(key, params)` and `applyTranslations()`, which fills every element
   with `data-i18n` / `data-i18n-placeholder`.
 - The server never returns display text, only error codes, which the client translates.
 - Adding a language means adding a file like `en.js` with the same keys.
 
-## Development mode
+## Client build (Vite)
 
-`pnpm dev` runs `node --watch src/server.js --dev`:
-- `node --watch` restarts the server when a file it loaded in `src/` changes.
-- With `--dev`, `src/devReload.js` watches `public/` and pushes a `reload` message to the browser
-  over Server-Sent Events (`/dev/reload`). The browser script `src/devReloadClient.js` reloads
-  the page, and after a server restart waits for `/dev/ping` before reloading.
+The client in `client/` is plain JavaScript split into ES modules
+(`app.js` / `book.js` -> `i18n.js` -> `locales/he.js`). Vite (`vite.config.mjs`) handles it:
+
+| | `pnpm dev` | `pnpm start` |
+| --- | --- | --- |
+| Processes | Express on `PORT` (3002) + Vite on 5173, started together by `concurrently` | Express only |
+| Open in the browser | `http://localhost:5173` | `http://localhost:3002` |
+| Client files | Vite serves `client/` directly | Express serves `dist/` (built by `vite build`) |
+| `/api/...` | Vite's proxy forwards it to Express | Express |
+| `/book/<slug>` | small plugin in `vite.config.mjs` answers with `book.html` | route in `src/server.js` |
+
+- **Hot reload:** a change in `style.css` is applied in place (the page keeps its state).
+  A change in a JS or HTML file reloads the page. A change in `src/` restarts Express
+  (`node --watch`); the page doesn't need to reload because it only talks to the API.
+- **Build:** `vite build` bundles each page's modules into one file with a hashed name
+  (`dist/assets/main-<hash>.js`), so the browser never uses an old cached copy after a change.
+  It has two entry points, `index.html` and `book.html`.
+- Because the browser always talks to one origin (5173 in dev, 3002 in production), there is no
+  CORS setup.

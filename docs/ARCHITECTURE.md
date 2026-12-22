@@ -7,7 +7,7 @@ that Vite built into `client/dist/`. In development Vite serves the client and f
 
 ```
 Browser (client/)  --HTTP/JSON-->  Express server (server/)  --SQL-->  PostgreSQL
-  index.html + main.jsx (React)      routes -> logic -> pg            tables in server/db/schema.sql
+  index.html + main.jsx (React)      routes -> logic -> pg            tables in server/db/migrations/
   book.html  + book.jsx (React)
 ```
 

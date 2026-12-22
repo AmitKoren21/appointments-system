@@ -1,7 +1,27 @@
 # Database
 
-PostgreSQL. The schema is in `server/db/schema.sql`; `pnpm db:init` (`server/initDb.js`) drops all tables,
-recreates them and adds a demo business. There are no migrations yet.
+PostgreSQL. The tables are defined by the migrations in `server/db/migrations/`. This file describes the
+result after all of them ran.
+
+## Migrations
+
+A migration is a numbered SQL file with one change to the tables (`002_opening_hours.sql`). The table
+`schema_migrations` in each database remembers which files already ran there.
+
+- `pnpm db:migrate` (`server/migrate.js`) runs only the files that haven't run yet, in order, and keeps
+  the data. Everything runs in one transaction: if one file fails, nothing changes.
+- `pnpm db:init` (`server/initDb.js`) **deletes everything**, runs all the migrations and adds a demo
+  business.
+- A database created before the migrations needs nothing special: 001 and 002 use `IF NOT EXISTS`, so
+  they skip the tables it already has.
+
+To change the tables:
+
+1. Add a file with the next number, e.g. `003_employees.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
+2. Run `pnpm db:migrate`.
+3. Add a new table to `TABLES` in `server/initDb.js`, and update this file.
+
+Never change a file that already ran: databases that ran it won't run it again. Add a new one instead.
 
 ## Tables
 
@@ -71,6 +91,14 @@ No login; identified by phone within a business.
 | notes | TEXT | optional |
 
 Index: `(business_id, start_time)` for the daily list and the overlap check.
+
+### schema_migrations
+Written by `server/migrate.js`. The only table that isn't part of the app's data.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| name | VARCHAR(100) PK | file name, e.g. `002_opening_hours.sql` |
+| applied_at | TIMESTAMP | when it ran |
 
 ## Demo data (`server/initDb.js`)
 

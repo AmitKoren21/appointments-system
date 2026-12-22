@@ -35,6 +35,7 @@ export const he = {
     signup: 'הרשמה',
     noAccount: 'עדיין אין לך חשבון?',
     toSignup: 'להרשמה',
+    notRegisteredHint: 'עוד לא נרשמתם? אפשר לפתוח חשבון חדש עם האימייל הזה.',
     hasAccount: 'כבר רשומים?',
     toLogin: 'לכניסה',
     logout: 'יציאה',

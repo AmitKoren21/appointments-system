@@ -1,7 +1,8 @@
 // Login and sign up cards for a business (customers never log in)
 import { useState } from 'react';
-import { Button, Card, CardContent, Container, Link, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Card, CardContent, Container, Link, Stack, TextField, Typography } from '@mui/material';
 import { api, saveToken } from '../api.js';
+import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
 import PageHeader from './PageHeader.jsx';
@@ -14,8 +15,18 @@ const SLUG_PATTERN = '[a-z0-9\\-]{3,30}';
 function AuthScreen({ onLogin }) {
   const [mode, setMode] = useState('login'); // 'login' or 'signup'
   const [form, setForm] = useState(EMPTY_FORM);
+  const [hasLoginFailed, setHasLoginFailed] = useState(false); // shows the "sign up instead?" hint
   const [isSending, send] = useSending();
+  const { hideMessage } = useFeedback();
   const isSignup = mode === 'signup';
+
+  // Switch between login and sign up: hide the old error and the hint. The form keeps its values,
+  // so an email typed on the login card is already filled in on sign up.
+  const switchMode = () => {
+    hideMessage();
+    setHasLoginFailed(false);
+    setMode(isSignup ? 'login' : 'signup');
+  };
 
   // One handler for every field: the input's name is the key in the form object
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -29,9 +40,16 @@ function AuthScreen({ onLogin }) {
     send(async () => {
       const url = isSignup ? '/api/auth/signup' : '/api/auth/login';
       const body = isSignup ? form : { email: form.email, password: form.password };
-      const result = await api(url, { method: 'POST', body: JSON.stringify(body) });
-      saveToken(result.token);
-      onLogin();
+      try {
+        const result = await api(url, { method: 'POST', body: JSON.stringify(body) });
+        saveToken(result.token);
+        onLogin();
+      } catch (err) {
+        // The server gives the same error for "no such email" and "wrong password" (it doesn't
+        // reveal which emails exist), so after any failed login we only suggest signing up
+        setHasLoginFailed(!isSignup);
+        throw err; // useSending shows the error message
+      }
     });
   };
 
@@ -67,9 +85,17 @@ function AuthScreen({ onLogin }) {
                 {isSignup ? t('auth.signup') : t('auth.login')}
               </Button>
             </Stack>
+            {hasLoginFailed && (
+              <Alert
+                severity="info" sx={{ mt: 2 }}
+                action={<Button color="inherit" size="small" onClick={switchMode}>{t('auth.toSignup')}</Button>}
+              >
+                {t('auth.notRegisteredHint')}
+              </Alert>
+            )}
             <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', textAlign: 'center' }}>
               {isSignup ? t('auth.hasAccount') : t('auth.noAccount')}{' '}
-              <Link component="button" type="button" onClick={() => setMode(isSignup ? 'login' : 'signup')}>
+              <Link component="button" type="button" onClick={switchMode}>
                 {isSignup ? t('auth.toLogin') : t('auth.toSignup')}
               </Link>
             </Typography>

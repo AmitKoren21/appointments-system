@@ -12,6 +12,9 @@ Add a row for each new feature.
 | Short password | Password `123` | Browser or server rejects it |
 | Log in | `demo@example.com` / `123456` | Business screen of "מספרת דוגמה" |
 | Wrong password | `demo@example.com` / `wrong` | "אימייל או סיסמה שגויים" |
+| Not registered yet | Log in with `new@example.com` / `123456` → click להרשמה in the blue hint | Red "אימייל או סיסמה שגויים", blue hint "עוד לא נרשמתם? אפשר לפתוח חשבון חדש עם האימייל הזה."; the sign-up card opens with `new@example.com` already filled in, and the red message disappears |
+| Hint does not leak | Log in with `demo@example.com` / `wrong` | The same blue hint appears as for an unknown email (the server does not reveal which emails exist) |
+| Hint only after failure | Open the login card, or switch to sign up and back | No blue hint until a login fails |
 | Log out | Click יציאה, refresh | Login screen stays |
 | Invalid token | Set `localStorage.token` to garbage, refresh | Back to login screen |
 | Data separation | Sign up a 2nd business | It sees no customers/services/appointments of the demo business |

@@ -2,6 +2,7 @@
 const express = require('express');
 const pool = require('../db');
 const { createAppointment } = require('../booking');
+const { getOpeningHours } = require('../openingHours');
 const {
   MAX_NAME_LENGTH, MAX_NOTES_LENGTH, isValidId, normalizePhone, isValidPhone, isValidDateTime,
 } = require('../validation');
@@ -13,7 +14,7 @@ async function findBusiness(slug) {
   return result.rows[0];
 }
 
-// GET /api/public/:slug - business name and its services, for the booking page
+// GET /api/public/:slug - business name, services and opening hours, for the booking page
 router.get('/:slug', async (req, res, next) => {
   try {
     const business = await findBusiness(req.params.slug);
@@ -23,7 +24,8 @@ router.get('/:slug', async (req, res, next) => {
       'SELECT id, name, duration_minutes, price FROM services WHERE business_id = $1 ORDER BY name',
       [business.id]
     );
-    res.json({ name: business.name, services: services.rows });
+    const openingHours = await getOpeningHours(pool, business.id);
+    res.json({ name: business.name, services: services.rows, opening_hours: openingHours });
   } catch (err) { next(err); }
 });
 

@@ -1,6 +1,7 @@
-// Management screen of the logged-in business: header with tabs, booking link and the three tabs
+// Management screen of the logged-in business: header with tabs, booking link and the tabs,
+// or the setup steps (right after sign up, or when opened from the reminder)
 import { useEffect, useState } from 'react';
-import { Box, Button, Container, Link, Paper, Tab, Tabs } from '@mui/material';
+import { Box, Button, Container, Tab, Tabs } from '@mui/material';
 import { api } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
@@ -8,8 +9,12 @@ import PageHeader from './PageHeader.jsx';
 import AppointmentsTab from './AppointmentsTab.jsx';
 import CustomersTab from './CustomersTab.jsx';
 import ServicesTab from './ServicesTab.jsx';
+import BookingLinkBar from './BookingLinkBar.jsx';
+import OpeningHoursTab from './OpeningHoursTab.jsx';
+import SetupReminder from './SetupReminder.jsx';
+import SetupWizard from './SetupWizard.jsx';
 
-const TAB_NAMES = ['appointments', 'customers', 'services'];
+const TAB_NAMES = ['appointments', 'customers', 'services', 'hours'];
 
 // Tabs drawn on the dark header: white text, white underline
 const tabsStyle = {
@@ -18,37 +23,14 @@ const tabsStyle = {
   '& .MuiTabs-indicator': { bgcolor: 'common.white', height: 3 },
 };
 
-// The link customers use to book, with a copy button
-function BookingLinkBar({ slug }) {
-  const { showMessage } = useFeedback();
-  const url = `${location.origin}/book/${slug}`;
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(url);
-    showMessage(t('auth.copied'));
-  };
-
-  return (
-    <Paper
-      variant="outlined"
-      sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, p: 1.5, px: 2, mb: 3,
-        bgcolor: 'secondary.light', borderStyle: 'dashed', borderRadius: 4, fontSize: '0.875rem' }}
-    >
-      <span>{t('auth.bookingLink')}</span>
-      <Link href={url} target="_blank" dir="ltr" sx={{ fontWeight: 600, wordBreak: 'break-all' }}>{url}</Link>
-      <Button size="small" variant="outlined" onClick={copy} sx={{ marginInlineStart: 'auto', minHeight: 32, bgcolor: 'background.paper' }}>
-        {t('auth.copy')}
-      </Button>
-    </Paper>
-  );
-}
-
-// onLogout: called by the logout button
-function Dashboard({ onLogout }) {
+// isNewBusiness: just signed up, so start with the setup steps. onLogout: called by the logout button.
+function Dashboard({ isNewBusiness, onLogout }) {
   const { showMessage } = useFeedback();
   const [business, setBusiness] = useState(null);
   const [services, setServices] = useState(null);   // null until loaded
   const [customers, setCustomers] = useState(null); // all customers, for the booking form
+  const [openingHours, setOpeningHours] = useState(null); // open days, empty = not set yet
+  const [isSetupOpen, setIsSetupOpen] = useState(isNewBusiness);
   const [tab, setTab] = useState(TAB_NAMES[0]);
   // Goes up by one after every change, so the lists that depend on it load again
   const [version, setVersion] = useState(0);
@@ -61,36 +43,50 @@ function Dashboard({ onLogout }) {
       .catch((err) => showMessage(t('common.serverUnavailable', { message: err.message }), 'error'));
   }, []);
 
-  // Services and customers: again after every change
+  // Services, customers and opening hours: again after every change
   useEffect(() => {
     api('/api/services').then(setServices).catch(() => {});
     api('/api/customers').then(setCustomers).catch(() => {});
+    api('/api/opening-hours').then(setOpeningHours).catch((err) => showMessage(err.message, 'error'));
   }, [version]);
 
   return (
     <>
       <PageHeader title={t('app.title')} subtitle={business?.name}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, width: { xs: '100%', sm: 'auto' } }}>
-          <Tabs value={tab} onChange={(e, value) => setTab(value)} sx={tabsStyle}>
-            {TAB_NAMES.map((name) => <Tab key={name} value={name} label={t(`tabs.${name}`)} />)}
-          </Tabs>
+          {!isSetupOpen && (
+            <Tabs value={tab} onChange={(e, value) => setTab(value)} variant="scrollable" sx={tabsStyle}>
+              {TAB_NAMES.map((name) => <Tab key={name} value={name} label={t(`tabs.${name}`)} />)}
+            </Tabs>
+          )}
           <Button onClick={onLogout} sx={{ color: 'common.white', minHeight: 36 }}>{t('auth.logout')}</Button>
         </Box>
       </PageHeader>
 
-      <Container maxWidth="lg" sx={{ my: 3 }}>
-        {business && <BookingLinkBar slug={business.slug} />}
-        {/* All tabs stay mounted (only hidden), so a half-filled form survives switching tabs */}
-        <Box hidden={tab !== 'appointments'}>
-          <AppointmentsTab customers={customers} services={services} version={version} onChange={refresh} />
-        </Box>
-        <Box hidden={tab !== 'customers'}>
-          <CustomersTab version={version} onChange={refresh} />
-        </Box>
-        <Box hidden={tab !== 'services'}>
-          <ServicesTab services={services} onChange={refresh} />
-        </Box>
-      </Container>
+      {isSetupOpen ? (
+        <SetupWizard
+          business={business} openingHours={openingHours} services={services}
+          onChange={refresh} onClose={() => setIsSetupOpen(false)}
+        />
+      ) : (
+        <Container maxWidth="lg" sx={{ my: 3 }}>
+          <SetupReminder openingHours={openingHours} services={services} onOpen={() => setIsSetupOpen(true)} />
+          {business && <BookingLinkBar slug={business.slug} />}
+          {/* All tabs stay mounted (only hidden), so a half-filled form survives switching tabs */}
+          <Box hidden={tab !== 'appointments'}>
+            <AppointmentsTab customers={customers} services={services} version={version} onChange={refresh} />
+          </Box>
+          <Box hidden={tab !== 'customers'}>
+            <CustomersTab version={version} onChange={refresh} />
+          </Box>
+          <Box hidden={tab !== 'services'}>
+            <ServicesTab services={services} onChange={refresh} />
+          </Box>
+          <Box hidden={tab !== 'hours'}>
+            {openingHours && <OpeningHoursTab openingHours={openingHours} onSaved={refresh} />}
+          </Box>
+        </Container>
+      )}
     </>
   );
 }

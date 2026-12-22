@@ -21,8 +21,8 @@ Rules: password at least 6 characters; `slug` is 3-30 lowercase English letters,
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }] }` | 404 `BUSINESS_NOT_FOUND` |
-| POST | `/public/:slug/appointments` | `full_name, phone, service_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
+| GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }], opening_hours: [{ weekday, open_time, close_time }] }` | 404 `BUSINESS_NOT_FOUND` |
+| POST | `/public/:slug/appointments` | `full_name, phone, service_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 409 `OUTSIDE_OPENING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
 
 The customer is matched by phone within the business; a new phone creates a new customer.
 
@@ -42,12 +42,22 @@ The customer is matched by phone within the business; a new phone creates a new 
 | GET | `/services` | | 200 list | |
 | POST | `/services` | `name, duration_minutes, price` | 201 service | `SERVICE_FIELDS_INVALID`, `NAME_TOO_LONG` |
 
+## Opening hours (auth)
+
+| Method | Path | Body | Success | Errors |
+| --- | --- | --- | --- | --- |
+| GET | `/opening-hours` | | 200 `[{ weekday, open_time, close_time }]`, only the open days | |
+| PUT | `/opening-hours` | `days: [{ weekday, open_time, close_time }]` | 200 the saved list | `OPENING_HOURS_REQUIRED` (no days), `OPENING_HOURS_INVALID` (bad or repeated day, bad time, closing not after opening) |
+
+`weekday` is 0-6 (0 = Sunday), times are `"HH:MM"`. PUT replaces the whole week: a day that isn't
+sent is closed. An empty list from GET means the hours were never set, and bookings aren't limited.
+
 ## Appointments (auth)
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer and service details | `DATE_REQUIRED`, `DATE_INVALID` |
-| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `APPOINTMENT_OVERLAP` |
+| POST | `/appointments` | `customer_id, service_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `OUTSIDE_OPENING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
 
 `start_time` format: `"YYYY-MM-DD HH:MM"` (checked; anything else is 400 `START_TIME_INVALID`).

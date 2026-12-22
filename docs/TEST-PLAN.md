@@ -7,7 +7,7 @@ Add a row for each new feature.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Sign up | Fill name, email, password (6+), link name → Sign up | Business screen opens with the booking link |
+| Sign up | Fill name, email, password (6+), link name → Sign up | The setup steps open ("ברוכים הבאים, בואו נכין את העסק לקבלת תורים") |
 | Duplicate link name | Sign up with link name `demo` | "שם הקישור הזה כבר תפוס" |
 | Short password | Password `123` | Browser or server rejects it |
 | Log in | `demo@example.com` / `123456` | Business screen of "מספרת דוגמה" |
@@ -18,6 +18,23 @@ Add a row for each new feature.
 | Log out | Click יציאה, refresh | Login screen stays |
 | Invalid token | Set `localStorage.token` to garbage, refresh | Back to login screen |
 | Data separation | Sign up a 2nd business | It sees no customers/services/appointments of the demo business |
+
+## New business setup and opening hours
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Full setup | Sign up → שמירה והמשך → add a service → המשך → העתקה → למסך הניהול | Each saved step gets a check mark, "הקישור הועתק", then the business screen with no blue reminder |
+| Skip everything | Sign up → דילוג בינתיים twice → למסך הניהול | The last step notes "עוד לא הוספתם שירותים, ולכן לקוחות עדיין לא יכולים לקבוע תור."; the business screen shows "נשאר להשלים: שעות פתיחה, שירותים" |
+| Reminder stays | After skipping, refresh the page | The reminder is still there |
+| Finish later | Click להשלמה, save the hours, skip the services | The reminder shows only "נשאר להשלים: שירותים"; להשלמה now opens the services step |
+| Existing business | Log in as the demo business | No setup steps and no reminder |
+| Closing before opening | Hours: opening 09:00, closing 08:00 → save | "שעת הסגירה צריכה להיות אחרי שעת הפתיחה" |
+| No open day | Uncheck all days → save | "יש לבחור לפחות יום פתוח אחד" |
+| Hours on the booking page | `/book/demo`, choose a Tuesday, then a Saturday | "פתוח ביום הזה בין 09:00 ל-19:00", then "העסק סגור ביום הזה, בחרו תאריך אחר" |
+| Ends after closing | `/book/demo`: 45-minute service on a Friday at 13:30 | "התור לא נכנס בשעות הפתיחה של העסק" |
+| Ends exactly at closing | The same service at 13:15 | Booked |
+| Business screen too | Book on a Saturday from the business screen | "התור לא נכנס בשעות הפתיחה של העסק" |
+| Hours not set | A business that skipped the hours: book at any future time | Allowed |
 
 ## Booking from the business screen
 

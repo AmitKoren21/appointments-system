@@ -60,6 +60,7 @@ paths:
   `server/booking.js`: overlap check and insert in one transaction with an advisory lock.
 - Overlap: `new_start < existing_end AND new_end > existing_start`, cancelled appointments ignored.
   Back-to-back appointments are allowed.
+- A booking must fit inside the business's opening hours, if they are set (`isInsideOpeningHours()`).
 - A booking may not start in the past (checked in `createAppointment()`).
 - Once employees exist (ROADMAP steps 1-3): overlap and availability are **per employee**, the
   lock is per employee (`pg_advisory_xact_lock(employeeId)`), and a booking must fall inside the

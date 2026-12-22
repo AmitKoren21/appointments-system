@@ -8,7 +8,7 @@ const { BCRYPT_ROUNDS } = require('./auth');
 const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = '123456';
 
-// Drops and recreates all tables, then adds the demo business with services and customers
+// Drops and recreates all tables, then adds the demo business with services, opening hours and customers
 async function init() {
   const sql = fs.readFileSync(path.join(__dirname, 'db', 'schema.sql'), 'utf8');
   await pool.query(sql);
@@ -28,6 +28,18 @@ async function init() {
        ($1, 'תספורת גברים', 30, 70),
        ($1, 'צבע', 90, 250),
        ($1, 'פן', 30, 80)`,
+    [businessId]
+  );
+
+  // Open Sunday-Thursday 09:00-19:00 and Friday 09:00-14:00, closed on Saturday
+  await pool.query(
+    `INSERT INTO opening_hours (business_id, weekday, open_time, close_time) VALUES
+       ($1, 0, '09:00', '19:00'),
+       ($1, 1, '09:00', '19:00'),
+       ($1, 2, '09:00', '19:00'),
+       ($1, 3, '09:00', '19:00'),
+       ($1, 4, '09:00', '19:00'),
+       ($1, 5, '09:00', '14:00')`,
     [businessId]
   );
 

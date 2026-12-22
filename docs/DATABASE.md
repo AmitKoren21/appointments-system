@@ -6,7 +6,8 @@ recreates them and adds a demo business. There are no migrations yet.
 ## Tables
 
 ```
-businesses 1 ──< services
+businesses 1 ──< opening_hours
+           1 ──< services
            1 ──< customers 1 ──< appointments >── 1 services
            1 ──< appointments
 ```
@@ -22,6 +23,19 @@ The only users who log in.
 | email | VARCHAR(100) UNIQUE | login, stored lowercase |
 | password_hash | VARCHAR(100) | bcrypt hash, never the password |
 | created_at | TIMESTAMP | |
+
+### opening_hours
+Weekly hours, one row per open day. A day without a row is closed; a business with no rows at all
+hasn't set its hours yet, so its bookings aren't limited.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | SERIAL PK | |
+| business_id | FK → businesses | ON DELETE CASCADE |
+| weekday | SMALLINT | 0-6, 0 = Sunday |
+| open_time | TIME | |
+| close_time | TIME | CHECK close > open |
+| | UNIQUE (business_id, weekday) | one range per day |
 
 ### customers
 No login; identified by phone within a business.
@@ -62,6 +76,7 @@ Index: `(business_id, start_time)` for the daily list and the overlap check.
 
 - Business "מספרת דוגמה", slug `demo`, login `demo@example.com` / `123456`
 - 4 services and 2 customers
+- Open Sunday-Thursday 09:00-19:00 and Friday 09:00-14:00
 
 ## Notes
 

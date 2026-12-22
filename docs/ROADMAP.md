@@ -9,6 +9,8 @@
 | Who logs in | Business owner only (email + password). Employees have calendars but no login |
 | Customers | No account. Book with full name + phone; phone identifies them per business |
 | Picking a time | Customers choose from the available slots the system calculates |
+| Opening hours | Weekly hours per business, one range per day. Limit every booking, also from the business screen |
+| New business setup | Three steps after sign up (hours, services, link), each can be skipped; a reminder stays until done. No employees step until employees exist |
 | Working hours | Weekly hours per employee + specific days off; slots every 15 minutes |
 | Cancellations | Only the business cancels. Customers call the business |
 | Notifications | No SMS or email |
@@ -29,11 +31,14 @@
 - Vite: dev server with hot reload and `/api` proxy, production build served by Express
 - Client moved to React + MUI: theme, Snackbar messages, confirm Dialog, status chips (`docs/DESIGN.md`)
 - Input checks: ids, text lengths, service duration and price (no more 500 on bad input)
+- New business setup after sign up, and weekly opening hours per business
 
 ## Next (in this order)
 
 1. **Employees:** list per business, active/inactive, which services each employee gives.
-2. **Working hours:** weekly hours per employee and days off.
+   Add an employees step to the setup (`SetupWizard.jsx`).
+2. **Working hours:** weekly hours per employee and days off. The business opening hours are the
+   starting value for a new employee.
 3. **Free-slot algorithm:** for a service + date, list available start times per employee
    (the main algorithm for the defense). Overlap check becomes per employee.
 4. **Booking page uses slots:** customer picks service → date → a slot (and optionally an employee).

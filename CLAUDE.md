@@ -11,6 +11,7 @@ pnpm install      # install dependencies
 pnpm dev          # Express API + Vite dev server with hot reload (open http://localhost:5173)
 pnpm build        # build the client into client/dist/ with Vite
 pnpm start        # build, then run Express alone, serving client/dist/ (http://localhost:<PORT>)
+pnpm db:migrate   # update the tables without deleting data (run after a git pull that adds a migration)
 pnpm db:init      # DROP and recreate all tables + demo data (deletes everything)
 ```
 
@@ -45,7 +46,9 @@ server/validation.js     id / phone / email / slug / date helpers and text limit
 server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
 server/routes/*.js       one router per resource (auth, public, customers, services, appointments,
                          openingHours)
-server/db/schema.sql     tables; server/initDb.js runs it and seeds demo data
+server/db/migrations/    numbered SQL files, one per schema change; the tables are defined only here
+server/migrate.js        runs the migrations that haven't run yet (pnpm db:migrate)
+server/initDb.js         drops everything, runs all migrations and seeds demo data (pnpm db:init)
 
 client/.env(.example)    API_PORT for the dev proxy (= PORT in server/.env)
 client/vite.config.mjs   Vite: client/ root, /api proxy, /book/<slug> in dev, two-page build

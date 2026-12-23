@@ -109,6 +109,18 @@ With the token from a login (`TOKEN`), `-H "Authorization: Bearer $TOKEN" -H 'Co
 | Service duration not whole | POST `/api/services` with `"duration_minutes":1.5` | 400 `SERVICE_FIELDS_INVALID` ("יש למלא שם, משך חיובי ומחיר תקין"), not 500 |
 | Service price too big | POST `/api/services` with `"price":10000000` | 400 `SERVICE_FIELDS_INVALID` |
 
+## Database migrations
+
+These run in the terminal, so the messages are in English.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Database updated successfully`; all the data is still there |
+| Run again | `pnpm db:migrate` once more | `Database is already up to date` |
+| Empty database | New database in `DATABASE_URL` → `pnpm db:migrate` | All the tables are created, with no demo data |
+| Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |
+| Start over | `pnpm db:init` | All migrations run, then `Database created successfully`; the demo login works |
+
 ## Dev server and build (Vite)
 
 | Test | Steps | Expected |

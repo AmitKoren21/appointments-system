@@ -2,6 +2,7 @@
 paths:
   - "server/db/**/*"
   - "server/initDb.js"
+  - "server/migrate.js"
   - "server/db.js"
 ---
 
@@ -9,11 +10,19 @@ paths:
 
 ## Schema
 
-- The schema lives only in `server/db/schema.sql`. Demo data lives in `server/initDb.js` (it needs bcrypt to
+- The schema lives only in the migrations, `server/db/migrations/NNN_short_name.sql`, run in order by
+  `pnpm db:migrate` (`server/migrate.js`). Demo data lives in `server/initDb.js` (it needs bcrypt to
   hash the demo password).
-- `pnpm db:init` drops and recreates everything. There are no migrations, so warn the user that a
-  schema change means running `db:init` and losing local data.
-- Add new tables to the `DROP TABLE IF EXISTS` list at the top, children before parents.
+- Every schema change is a **new** file with the next number. Never edit, rename or delete a migration
+  that is already merged: databases that ran it won't run it again.
+- A migration must keep existing data. A new `NOT NULL` column on a table with rows needs a `DEFAULT`,
+  or an `UPDATE` that fills it before `SET NOT NULL`.
+- No `BEGIN` / `COMMIT` inside a migration: `migrate()` wraps all of them in one transaction.
+- `IF NOT EXISTS` is only in 001 and 002, for databases older than the migrations. Don't add it to new
+  files: it would hide a mistake.
+- `pnpm db:init` deletes everything and runs all migrations again. Add new tables to `TABLES` in
+  `server/initDb.js`, children before parents.
+- When a change adds a migration, tell the user to run `pnpm db:migrate` after `git pull`.
 - Table names: plural `snake_case`. Columns: `snake_case`. Primary key: `id SERIAL PRIMARY KEY`.
 - Foreign keys are named `<table_singular>_id` (`employee_id`).
 

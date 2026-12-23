@@ -30,7 +30,8 @@ next query, so the first request after a break is a little slower. Neon needs in
 **Postgres.app (backup, offline).** Start the server in Postgres.app, create a database called
 `appointments` (DBeaver: Databases -> Create New Database), put the local URL from
 `server/.env.example` into `DATABASE_URL`, and run `pnpm db:init`. Switching between the two is
-only a change of `DATABASE_URL` and a restart of `pnpm dev`. Before the defense, prepare both, in
+only a change of `DATABASE_URL` and a restart of `pnpm dev`. Each database has its own tables, so
+run `pnpm db:migrate` on both after a schema change. Before the defense, prepare both, in
 case there is no internet in the room.
 
 ## Environment variables
@@ -52,7 +53,8 @@ matching `.env.example` with a placeholder value.
 | `pnpm dev` | Express (`[api]`) and Vite (`[web]`) in one terminal. Open `http://localhost:5173`. component changes apply in place (Fast Refresh), other JS/HTML changes reload the page, `server/` changes restart Express. Ctrl+C stops both |
 | `pnpm build` | builds the client into `client/dist/` |
 | `pnpm start` | builds, then runs Express alone on `PORT`, serving `client/dist/` (the way to run the demo) |
-| `pnpm db:init` | drops and recreates all tables + demo data |
+| `pnpm db:migrate` | runs the new files in `server/db/migrations/`, keeps the data. Run it after a `git pull` that adds a migration; running it again does no harm |
+| `pnpm db:init` | **deletes all data**: drops and recreates all tables + demo data |
 
 ## Trying it out
 
@@ -73,7 +75,8 @@ matching `.env.example` with a placeholder value.
 | Error with SQLSTATE `53000` | the Neon free plan's monthly compute ran out; it resets next month. Switch to Postgres.app meanwhile |
 | `password authentication failed` | username/password in `DATABASE_URL` don't match PostgreSQL |
 | `relation "businesses" does not exist` | run `pnpm db:init` |
-| `relation "opening_hours" does not exist` | the database is older than the opening hours feature. Run only the `CREATE TABLE opening_hours` command from `server/db/schema.sql` (Neon: SQL Editor) to keep your data, or `pnpm db:init` to start over |
+| `relation "opening_hours" does not exist` (or another table or column) | the code is newer than the database: run `pnpm db:migrate`. It keeps your data |
+| `Migration failed, nothing was changed: ...` | the SQL error in the newest migration file, or no connection to the database. Fix it and run `pnpm db:migrate` again |
 | `EADDRINUSE` | the port is taken; change `PORT` in `server/.env` and `API_PORT` in `client/.env` (Vite picks the next free port for itself and prints it) |
 | `[vite] http proxy error ... ECONNREFUSED` right after a port change | `API_PORT` in `client/.env` doesn't match `PORT` in `server/.env` |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | a package in `pnpm-lock.yaml` is less than a day old. Don't turn the rule off: pin the newest version that is at least a day old (`pnpm add -D vite@<version>`) and commit the new lockfile |

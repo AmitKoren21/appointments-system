@@ -4,16 +4,23 @@ import {
   Alert, Box, Button, Card, CardContent, Container, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { formatDate, formatTime, today } from '../dates.js';
+import { formatDate, formatTime, getWeekday, SLOT_SECONDS, today } from '../dates.js';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
 import PageHeader from './PageHeader.jsx';
 
 // The business slug is the last part of the address, e.g. /book/demo -> "demo"
 const slug = location.pathname.split('/').filter(Boolean).pop();
-const SLOT_SECONDS = 900; // the time field moves in 15-minute steps
 const CHECK_SIZE = 56;
 const EMPTY_FORM = { service_id: '', date: today(), time: '', full_name: '', phone: '', notes: '' };
+
+// Text under the date and time: the opening hours of the chosen date.
+// Empty if no date is chosen or the business hasn't set its hours.
+function getHoursText(openingHours, date) {
+  if (!date || openingHours.length === 0) return '';
+  const day = openingHours.find((d) => d.weekday === getWeekday(date));
+  return day ? t('booking.openHours', { open: day.open_time, close: day.close_time }) : t('booking.closedDay');
+}
 
 // Shown after a successful booking: a green check mark and the details
 function SuccessCard({ text, onBookAnother }) {
@@ -35,7 +42,7 @@ function SuccessCard({ text, onBookAnother }) {
 }
 
 function BookingPage() {
-  const [business, setBusiness] = useState(null);   // { name, services }
+  const [business, setBusiness] = useState(null);   // { name, services, opening_hours }
   const [loadError, setLoadError] = useState('');   // e.g. unknown booking link
   const [form, setForm] = useState(EMPTY_FORM);
   const [successText, setSuccessText] = useState(''); // not empty = show the success card
@@ -77,6 +84,8 @@ function BookingPage() {
 
   const ltr = { htmlInput: { dir: 'ltr' } };
 
+  const hoursText = business ? getHoursText(business.opening_hours, form.date) : '';
+
   return (
     <>
       <PageHeader title={business?.name ?? ''} subtitle={t('booking.title')} isHero />
@@ -104,6 +113,7 @@ function BookingPage() {
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: SLOT_SECONDS } }}
                   />
                 </Stack>
+                {hoursText && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{hoursText}</Typography>}
                 <TextField label={t('booking.fullName')} name="full_name" value={form.full_name} onChange={update} required autoComplete="name" />
                 <TextField
                   label={t('booking.phone')} name="phone" type="tel" value={form.phone} onChange={update} required

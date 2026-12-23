@@ -11,7 +11,7 @@ const EMPTY_FORM = { name: '', email: '', password: '', slug: '' };
 const MIN_PASSWORD_LENGTH = 6;
 const SLUG_PATTERN = '[a-z0-9\\-]{3,30}';
 
-// onLogin: called after the token is saved
+// onLogin(isSignup): called after the token is saved
 function AuthScreen({ onLogin }) {
   const [mode, setMode] = useState('login'); // 'login' or 'signup'
   const [form, setForm] = useState(EMPTY_FORM);
@@ -43,7 +43,7 @@ function AuthScreen({ onLogin }) {
       try {
         const result = await api(url, { method: 'POST', body: JSON.stringify(body) });
         saveToken(result.token);
-        onLogin();
+        onLogin(isSignup);
       } catch (err) {
         // The server gives the same error for "no such email" and "wrong password" (it doesn't
         // reveal which emails exist), so after any failed login we only suggest signing up

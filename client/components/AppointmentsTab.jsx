@@ -4,13 +4,12 @@ import {
   Button, Card, CardContent, Chip, MenuItem, Stack, TableCell, TableRow, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { formatTime, today } from '../dates.js';
+import { formatTime, SLOT_SECONDS, today } from '../dates.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
 import ListTable from './ListTable.jsx';
 
-const SLOT_SECONDS = 900; // the time field moves in 15-minute steps
 const emptyForm = () => ({ customer_id: '', service_id: '', date: today(), time: '', notes: '' });
 
 // Booking form. onBooked(date): called with the date of the new appointment.

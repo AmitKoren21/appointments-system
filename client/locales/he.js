@@ -8,6 +8,7 @@ export const he = {
     appointments: 'תורים',
     customers: 'לקוחות',
     services: 'שירותים',
+    hours: 'שעות פתיחה',
   },
   common: {
     save: 'שמור',
@@ -57,6 +58,8 @@ export const he = {
     successTitle: 'התור נקבע',
     successText: '{service} ביום {date} בשעה {time}',
     bookAnother: 'הזמנת תור נוסף',
+    openHours: 'פתוח ביום הזה בין {open} ל-{close}',
+    closedDay: 'העסק סגור ביום הזה, בחרו תאריך אחר',
     priceAndDuration: "{price} ₪ · {minutes} דק'",
   },
   appointments: {
@@ -109,6 +112,33 @@ export const he = {
     empty: 'עוד אין שירותים',
     added: 'השירות נוסף',
   },
+  hours: {
+    title: 'שעות פתיחה',
+    subtitle: 'לקוחות יוכלו לקבוע תורים רק בשעות האלה.',
+    notSaved: 'עוד לא שמרתם שעות פתיחה, ולכן אפשר לקבוע תור בכל שעה.',
+    open: 'פתיחה',
+    close: 'סגירה',
+    closed: 'סגור',
+    saved: 'שעות הפתיחה נשמרו',
+    // Keys are weekday numbers, 0 = Sunday
+    days: { 0: 'ראשון', 1: 'שני', 2: 'שלישי', 3: 'רביעי', 4: 'חמישי', 5: 'שישי', 6: 'שבת' },
+  },
+  setup: {
+    title: 'ברוכים הבאים, בואו נכין את העסק לקבלת תורים',
+    subtitle: 'שלושה שלבים קצרים. אפשר לדלג על כל שלב ולהשלים אותו אחר כך.',
+    stepHours: 'שעות פתיחה',
+    stepServices: 'שירותים',
+    stepLink: 'קישור להזמנות',
+    saveAndContinue: 'שמירה והמשך',
+    continue: 'המשך',
+    skip: 'דילוג בינתיים',
+    finish: 'למסך הניהול',
+    linkTitle: 'הקישור שלכם מוכן',
+    linkText: 'שלחו אותו ללקוחות, והם יוכלו לקבוע תור לבד. הקישור מופיע תמיד גם במסך הניהול.',
+    noServices: 'עוד לא הוספתם שירותים, ולכן לקוחות עדיין לא יכולים לקבוע תור.',
+    reminder: 'נשאר להשלים: {steps}',
+    openSetup: 'להשלמה',
+  },
   // Error codes sent by the server, translated here
   errors: {
     CUSTOMER_FIELDS_REQUIRED: 'יש למלא שם וטלפון',
@@ -142,5 +172,8 @@ export const he = {
     NOTES_TOO_LONG: 'ההערות ארוכות מדי (עד 500 תווים)',
     CUSTOMER_ID_INVALID: 'יש לבחור לקוח מהרשימה',
     SERVICE_ID_INVALID: 'יש לבחור שירות מהרשימה',
+    OPENING_HOURS_REQUIRED: 'יש לבחור לפחות יום פתוח אחד',
+    OPENING_HOURS_INVALID: 'שעת הסגירה צריכה להיות אחרי שעת הפתיחה',
+    OUTSIDE_OPENING_HOURS: 'התור לא נכנס בשעות הפתיחה של העסק',
   },
 };

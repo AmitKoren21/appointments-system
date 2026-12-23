@@ -38,6 +38,11 @@ function isValidDateTime(value) {
   return Boolean(match) && isValidDate(match[1]);
 }
 
+// Time of day as "HH:MM" (24h), e.g. an opening hour
+function isValidTime(value) {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
 // Row id from the URL or body: a positive whole number that fits in INTEGER.
 // Without this check "abc" or "1.5" reaches SQL and fails as a server error.
 function isValidId(value) {
@@ -60,5 +65,6 @@ module.exports = {
   isValidEmail,
   isValidDate,
   isValidDateTime,
+  isValidTime,
   isValidSlug,
 };

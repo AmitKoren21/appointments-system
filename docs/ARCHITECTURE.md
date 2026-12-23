@@ -58,15 +58,17 @@ All bookings, from the business screen and from the public page, go through
    customers who pick the same slot at the same moment can't both succeed. The lock is released
    automatically at `COMMIT` / `ROLLBACK`.
 3. Read the service duration (only from this business's services).
-4. Look for an active appointment that overlaps:
+4. Check the opening hours (`isInsideOpeningHours()` in `server/openingHours.js`): the whole
+   appointment must fit between opening and closing of that weekday. No hours set = no limit.
+5. Look for an active appointment that overlaps:
    `new_start < existing_end AND new_end > existing_start`. Cancelled appointments are ignored.
    An appointment that starts exactly when another ends is allowed.
-5. For the public page only: find the customer by `(business_id, phone)` or create them
+6. For the public page only: find the customer by `(business_id, phone)` or create them
    (`INSERT ... ON CONFLICT DO UPDATE`). This happens after the overlap check, so a failed booking
    doesn't leave a new customer behind.
-6. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
+7. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
 
-Steps 3-6 are small helpers in the same file (`getServiceDuration()`, `hasOverlap()`,
+Steps 3 and 5-7 are small helpers in the same file (`getServiceDuration()`, `hasOverlap()`,
 `upsertCustomer()`, `insertAppointment()`), so `createAppointment()` reads as the list above.
 It never touches `req`/`res`: it returns `{ appointment }` or `{ error, status }`, and the route
 turns that into the HTTP answer.
@@ -74,6 +76,13 @@ turns that into the HTTP answer.
 Complexity: with an index on `(business_id, start_time)`, the overlap query checks only that
 business's appointments around the requested time: about O(log n + k), where n is the number of
 the business's appointments and k the rows checked near the requested time.
+
+## Setup of a new business
+
+After sign up, `Dashboard` opens `SetupWizard` instead of the tabs: opening hours, services, booking
+link. Every step can be skipped. The steps show the same components as the tabs, so there is one
+form for each thing. No "setup finished" flag is stored: `SetupReminder` checks whether opening
+hours and services exist, so it is always correct and disappears by itself.
 
 ## Internationalization (i18n)
 
@@ -110,7 +119,8 @@ Each page has a tiny entry file that draws one top component inside `<div id="ro
 
 ```
 main.jsx  -> AppProviders -> BusinessApp -> AuthScreen  (no token)
-                                         -> Dashboard   (logged in) -> AppointmentsTab, CustomersTab, ServicesTab
+                                         -> Dashboard   (logged in) -> AppointmentsTab, CustomersTab, ServicesTab, OpeningHoursTab
+                                                         or SetupWizard (after sign up)
 book.jsx  -> AppProviders -> BookingPage
 ```
 

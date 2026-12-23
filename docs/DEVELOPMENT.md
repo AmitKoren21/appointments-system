@@ -73,6 +73,7 @@ matching `.env.example` with a placeholder value.
 | Error with SQLSTATE `53000` | the Neon free plan's monthly compute ran out; it resets next month. Switch to Postgres.app meanwhile |
 | `password authentication failed` | username/password in `DATABASE_URL` don't match PostgreSQL |
 | `relation "businesses" does not exist` | run `pnpm db:init` |
+| `relation "opening_hours" does not exist` | the database is older than the opening hours feature. Run only the `CREATE TABLE opening_hours` command from `server/db/schema.sql` (Neon: SQL Editor) to keep your data, or `pnpm db:init` to start over |
 | `EADDRINUSE` | the port is taken; change `PORT` in `server/.env` and `API_PORT` in `client/.env` (Vite picks the next free port for itself and prints it) |
 | `[vite] http proxy error ... ECONNREFUSED` right after a port change | `API_PORT` in `client/.env` doesn't match `PORT` in `server/.env` |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | a package in `pnpm-lock.yaml` is less than a day old. Don't turn the rule off: pin the newest version that is at least a day old (`pnpm add -D vite@<version>`) and commit the new lockfile |

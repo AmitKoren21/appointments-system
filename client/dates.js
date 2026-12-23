@@ -1,5 +1,7 @@
 // Date and time helpers (Israel only, no time zones)
 
+const SLOT_SECONDS = 900; // time fields move in 15-minute steps
+
 // Today's date as YYYY-MM-DD (local time)
 function today() {
   const d = new Date();
@@ -17,4 +19,10 @@ function formatDate(value) {
   return `${d}/${m}/${y}`;
 }
 
-export { today, formatTime, formatDate };
+// "2027-01-05" -> 2 (0 = Sunday), the weekday number used in the opening hours
+function getWeekday(value) {
+  const [y, m, d] = String(value).split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+export { SLOT_SECONDS, today, formatTime, formatDate, getWeekday };

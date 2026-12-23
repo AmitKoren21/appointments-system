@@ -8,6 +8,7 @@ const publicRouter = require('./routes/public');
 const customersRouter = require('./routes/customers');
 const servicesRouter = require('./routes/services');
 const appointmentsRouter = require('./routes/appointments');
+const openingHoursRouter = require('./routes/openingHours');
 
 const app = express();
 const DEFAULT_PORT = 3000; // used only if PORT is missing from server/.env
@@ -32,6 +33,7 @@ app.use('/api/public', publicRouter);   // booking page, no login
 app.use('/api/customers', customersRouter);
 app.use('/api/services', servicesRouter);
 app.use('/api/appointments', appointmentsRouter);
+app.use('/api/opening-hours', openingHoursRouter);
 
 // General error handler.
 // express.json() marks its own errors with err.type: they are bad input, not server failures.

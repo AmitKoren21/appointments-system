@@ -1,5 +1,6 @@
 // Booking logic shared by the business screen and the public booking page
 const pool = require('./db');
+const { isInsideOpeningHours } = require('./openingHours');
 
 // The current local time as "YYYY-MM-DD HH:MM". The server runs in Israel, so local time is Israel time.
 function nowDateTime() {
@@ -90,6 +91,9 @@ async function createAppointment({ businessId, customerId, newCustomer, serviceI
 
     const duration = await getServiceDuration(client, businessId, serviceId);
     if (duration === null) return refuse(client, 404, 'SERVICE_NOT_FOUND');
+    if (!(await isInsideOpeningHours(client, businessId, startTime, duration))) {
+      return refuse(client, 409, 'OUTSIDE_OPENING_HOURS');
+    }
     if (await hasOverlap(client, businessId, startTime, duration)) {
       return refuse(client, 409, 'APPOINTMENT_OVERLAP');
     }

@@ -87,6 +87,11 @@ with עובדים → שעות וחופשים.
 | Test | Steps | Expected |
 | --- | --- | --- |
 | Book | Choose customer, service, employee, date, time → קבע תור | Appears in the day list |
+| New customer | לקוח → "+ לקוח חדש", fill name and phone and the rest → קבע תור | Green "התור נקבע בהצלחה"; the appointment is in the day list and the customer is in the לקוחות tab |
+| New customer, taken time | "+ לקוח חדש" at a time the employee is busy | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the typed details stay, no customer is created |
+| New customer, phone in the list | "+ לקוח חדש" with the phone of an existing customer | "כבר קיים לקוח עם מספר הטלפון הזה"; the existing customer's name doesn't change |
+| New customer, bad phone | "+ לקוח חדש" with phone `123` | "מספר הטלפון לא תקין" |
+| Date and time open on click | Click the text of the date field, then of the time field (also on `/book/demo`, the day filter and days off) | The calendar opens, then the time list in 15-minute steps |
 | Overlap | Book another appointment with the same employee, starting inside the first one | "השעה הזו תפוסה" |
 | Back to back | Book right when the previous one ends | Allowed |
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |

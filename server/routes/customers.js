@@ -2,24 +2,10 @@
 const express = require('express');
 const pool = require('../db');
 const { requireAuth } = require('../auth');
-const {
-  MAX_NAME_LENGTH, MAX_EMAIL_LENGTH, isValidId, normalizePhone, isValidPhone,
-} = require('../validation');
+const { isValidId, readCustomer } = require('../validation');
 const router = express.Router();
 
 router.use(requireAuth); // every route here needs a logged-in business
-
-// Reads and checks the customer fields from the request body
-function readCustomer(body) {
-  const full_name = String(body.full_name || '').trim();
-  const phone = normalizePhone(body.phone);
-  const email = String(body.email || '').trim() || null;
-  if (!full_name || !phone) return { error: 'CUSTOMER_FIELDS_REQUIRED' };
-  if (full_name.length > MAX_NAME_LENGTH) return { error: 'NAME_TOO_LONG' };
-  if (!isValidPhone(phone)) return { error: 'PHONE_INVALID' };
-  if (email && email.length > MAX_EMAIL_LENGTH) return { error: 'EMAIL_TOO_LONG' };
-  return { full_name, phone, email };
-}
 
 // GET /api/customers?search=...  - list customers (search by name or phone)
 router.get('/', async (req, res, next) => {

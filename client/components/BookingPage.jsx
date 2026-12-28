@@ -10,6 +10,7 @@ import { getDefaultEmployeeId, getServiceEmployees } from '../employees.js';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
 import PageHeader from './PageHeader.jsx';
+import PickerField from './PickerField.jsx';
 
 // The business slug is the last part of the address, e.g. /book/demo -> "demo"
 const slug = location.pathname.split('/').filter(Boolean).pop();
@@ -116,13 +117,13 @@ function BookingPage() {
                   ))}
                 </TextField>
                 <Stack direction="row" spacing={1.5}>
-                  <TextField
+                  <PickerField
                     type="date" label={t('booking.date')} name="date" value={form.date} onChange={update} required fullWidth
-                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today() } }}
+                    min={today()}
                   />
-                  <TextField
+                  <PickerField
                     type="time" label={t('booking.time')} name="time" value={form.time} onChange={update} required fullWidth
-                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: SLOT_SECONDS } }}
+                    step={SLOT_SECONDS}
                   />
                 </Stack>
                 {hoursText && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{hoursText}</Typography>}

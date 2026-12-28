@@ -70,6 +70,7 @@ export const he = {
   appointments: {
     newTitle: 'קביעת תור חדש',
     customer: 'לקוח',
+    newCustomer: '+ לקוח חדש',
     service: 'שירות',
     employee: 'עובד',
     allEmployees: 'כל העובדים',

@@ -16,6 +16,8 @@
 | Working hours | Weekly hours per employee + specific days off. An employee without hours of their own works in all the opening hours. A booking must fit both |
 | Breaks | Per employee, weekly (on chosen weekdays) or once on a date. Never offered as free times and refused when booking. Appointments already booked stay, and the business sees how many. Not in the original proposal, added on 2026-12-28 |
 | Editing a service | A new length or price applies only to bookings from then on. An appointment keeps the length and price it was booked with, also when it moves to another time; choosing another service brings that service's current ones |
+| Hiding a service | A service is never deleted, only inactive: not offered for new bookings; booked appointments and reports keep it. Not in the original proposal, added on 2026-12-28 |
+| Changing the password | Needs the current password; wrong tries count as failed logins. No "forgot my password", because it needs an email service. Not in the original proposal, added on 2026-12-28 |
 | Changing an appointment | The business changes service, employee, time or notes, with the checks of a new booking. Not the customer, and not after it ended |
 | Calendar | Day view: a column per employee. Week view: one employee. Only scheduled appointments; a click opens the details, and from there change or cancel |
 | Reports | For any dates up to a year. Income is from appointments that ended, by the price saved in each one; later ones are shown as expected income. There are no payments in the system |
@@ -54,6 +56,7 @@
 - Business calendar: a day with all the employees, or a week of one employee, with working hours, breaks and days off
 - Reports: income by month, popular services, cancellation rate and occupancy per employee
 - Limit on failed logins and on sign ups (`server/loginLimits.js`), counted in the database
+- Hiding a service (active / inactive), and changing the password from the account menu
 
 ## Next (in this order)
 

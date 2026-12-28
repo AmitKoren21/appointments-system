@@ -1,4 +1,4 @@
-// Business sign up, log in, and "who am I"
+// Business sign up, log in, "who am I", and change password
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
@@ -96,6 +96,34 @@ router.get('/me', requireAuth, async (req, res, next) => {
     );
     if (result.rowCount === 0) return res.status(401).json({ error: 'UNAUTHORIZED' });
     res.json(result.rows[0]);
+  } catch (err) { next(err); }
+});
+
+// PATCH /api/auth/password - change the password of the logged-in business. The current password is needed too,
+// so somebody who finds the business screen open can't take over the account.
+router.patch('/password', requireAuth, async (req, res, next) => {
+  try {
+    const currentPassword = String(req.body.current_password || '');
+    const newPassword = String(req.body.new_password || '');
+    if (!currentPassword || !newPassword) return res.status(400).json({ error: 'AUTH_FIELDS_REQUIRED' });
+    if (newPassword.length < MIN_PASSWORD_LENGTH) return res.status(400).json({ error: 'PASSWORD_TOO_SHORT' });
+
+    const result = await pool.query('SELECT email, password_hash FROM businesses WHERE id = $1', [req.businessId]);
+    const business = result.rows[0];
+    if (!business) return res.status(401).json({ error: 'UNAUTHORIZED' });
+
+    // The same counters as the login, because it is the same password that is being guessed
+    const limit = await countLogin(req.ip, business.email);
+    if (limit.error) return sendTooManyAttempts(res, limit);
+
+    // 400 and not 401: the login is still valid, and the client logs out on every 401
+    const isCorrect = await bcrypt.compare(currentPassword, business.password_hash);
+    if (!isCorrect) return res.status(400).json({ error: 'CURRENT_PASSWORD_WRONG' });
+    await clearFailedLogins(req.ip, business.email);
+
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await pool.query('UPDATE businesses SET password_hash = $1 WHERE id = $2', [passwordHash, req.businessId]);
+    res.status(204).end();
   } catch (err) { next(err); }
 });
 

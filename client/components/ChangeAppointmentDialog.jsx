@@ -9,6 +9,7 @@ import { formatTime } from '../dates.js';
 import { getDefaultEmployeeId, getServiceEmployees } from '../employees.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
+import { getServiceLabel } from '../services.js';
 import useSending from '../useSending.js';
 import useSlots from '../useSlots.js';
 import PickerField from './PickerField.jsx';
@@ -54,6 +55,9 @@ function ChangeAppointmentDialog({ appointment, services, employees, version, on
     ? [...freeTimes.slots, ownTime].sort() : freeTimes.slots;
   const time = slots?.includes(form.time) ? form.time : '';
 
+  // The active services, and the appointment's own one even if it was hidden since
+  const serviceOptions = services.filter((s) => s.active || s.id === appointment.service_id);
+
   // Another service keeps the employee, if they give it too
   const employeeOptions = getEmployeeOptions(employees, appointment, form.service_id);
   const chooseService = (e) => {
@@ -92,7 +96,7 @@ function ChangeAppointmentDialog({ appointment, services, employees, version, on
             select label={t('appointments.service')} value={form.service_id} onChange={chooseService} required fullWidth
             helperText={getPriceText(services, appointment, form.service_id)}
           >
-            {services.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+            {serviceOptions.map((s) => <MenuItem key={s.id} value={s.id}>{getServiceLabel(s)}</MenuItem>)}
           </TextField>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField select label={t('appointments.employee')} name="employee_id" value={form.employee_id} onChange={update} required fullWidth>

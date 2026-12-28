@@ -43,7 +43,7 @@ package.json, pnpm-lock.yaml, pnpm-workspace.yaml   shared: one install, scripts
 server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never committed)
 server/server.js         entry point: middleware, routes, serves client/dist/
 server/auth.js           createToken, requireAuth middleware
-server/loginLimits.js    countLogin, clearFailedLogins, countSignup: limit on login and sign up attempts
+server/loginLimits.js    countLogin, clearFailedLogins, countSignup: limit on login, change password and sign up attempts
 server/booking.js        createAppointment, changeAppointment: transaction + overlap check (core logic)
 server/slots.js          findAvailableSlots: free start times per employee (the main algorithm)
 server/calendar.js       getCalendar: appointments and blocked times of a day or a week (calendar tab)
@@ -75,6 +75,8 @@ client/api.js            api() fetch helper and login token, shared by both page
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
 client/money.js          formatMoney() for the reports
 client/percent.js        getPercent(), formatPercent() for the reports
+client/services.js       getServiceLabel(): the name of a service, marked when it is hidden
+client/password.js       the minimum password length (sign up, change password)
 client/employees.js      which employees can be booked for a service (both booking forms)
 client/useSlots.js        hook: loads the free times for a service on a date (booking forms, change dialog)
 client/bookingHours.js   text with the hours a customer can book on a date (booking page)
@@ -95,6 +97,7 @@ client/dist/             build output (not committed)
   calendar inside a transaction.
 - **An appointment keeps what was agreed**: its end time and price are saved in it, so editing a service never
   changes appointments already booked.
+- **Services and employees are never deleted**, only inactive (`active = false`): no new bookings, and the history stays.
 - **Errors are codes, not text.** The server returns `{ error: 'SOME_CODE' }`; the client translates
   it with `t('errors.SOME_CODE')`.
 

@@ -44,7 +44,8 @@ The system works in Israel time only. There is no time zone conversion anywhere.
   `toISOString()` (that's UTC and can give yesterday's date).
 - Format for display by cutting the string (`value.slice(11, 16)` for the time) instead of
   `new Date(value)`.
-- `<input type="date">` and `<input type="time">` already use `YYYY-MM-DD` and `HH:MM`.
+- `PickerField` takes and returns `YYYY-MM-DD` and `HH:MM` text. The MUI pickers inside it work with `dayjs`
+  objects; keep `dayjs` there (and in `minDate`), not in the rest of the code.
 
 ## Rules
 

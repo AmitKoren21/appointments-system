@@ -23,7 +23,7 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | --- | --- |
 | `MuiButton` | No shadow, 44px high (easy to tap), no capital letters; small buttons 32px for table rows |
 | `MuiCard` | Outlined, 16px corners, soft shadow |
-| `MuiTextField` | Small size; input text 16px (stops iOS zoom) |
+| `MuiTextField`, `MuiPickersTextField` | Small size; input text 16px (stops iOS zoom) |
 | `MuiTableCell` | One line per row (the table scrolls on a phone); grey header |
 
 ## App components
@@ -38,7 +38,7 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | `EmployeesTab` | Business screen and setup | Form with a checkbox per service; list with a green "פעיל" / outlined grey "לא פעיל" `Chip` |
 | `EmployeeHoursDialog` | Employees tab | `Dialog` with the weekly hours and the days off; full screen on a phone |
 | `WeekHoursForm` | Opening hours, employee hours | A row per day: checkbox and two time lists |
-| `PickerField` | Every date and time field | A click anywhere in the field opens the browser's calendar or time list, not only the icon |
+| `PickerField` | Every date and time field | MUI X `DatePicker` / `TimePicker`, opened by a click anywhere in the field. Computer: a calendar, or hour and minute lists, under the field. Phone: a dialog with a calendar or a clock |
 | `ListTable` | All lists | Framed table, grey header, friendly empty row |
 | Status `Chip` | Appointments | Green "מתוכנן", outlined grey "בוטל"; a cancelled row is struck through except the chip |
 | Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |

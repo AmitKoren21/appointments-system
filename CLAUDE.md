@@ -24,7 +24,8 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
 
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
-- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript)
+- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates and hours
+  are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`)
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
 - In production one Express server serves the API and the built client from `client/dist/`
@@ -92,6 +93,7 @@ client/dist/             build output (not committed)
 - Plain JavaScript only (JSX allowed in `.jsx` files): no TypeScript or automated tests (decided with
   the user). The client uses React + MUI (decided with the user, see `docs/CHALLENGES.md` #24);
   Vite with `@vitejs/plugin-react` is the client tooling (#21).
+- Use an existing MUI component before writing our own (see `.claude/rules/general.md`).
 - Add a dependency only when it clearly saves work, and say why.
 - Before building a feature, check `docs/ROADMAP.md` for the agreed scope and decisions.
 - After a change that affects behavior, update the matching file in `docs/`.

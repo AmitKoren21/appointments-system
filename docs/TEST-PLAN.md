@@ -91,7 +91,9 @@ with עובדים → שעות וחופשים.
 | New customer, taken time | "+ לקוח חדש" at a time the employee is busy | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the typed details stay, no customer is created |
 | New customer, phone in the list | "+ לקוח חדש" with the phone of an existing customer | "כבר קיים לקוח עם מספר הטלפון הזה"; the existing customer's name doesn't change |
 | New customer, bad phone | "+ לקוח חדש" with phone `123` | "מספר הטלפון לא תקין" |
-| Date and time open on click | Click the text of the date field, then of the time field (also on `/book/demo`, the day filter and days off) | The calendar opens, then the time list in 15-minute steps |
+| Date and time open on click | Click the text of the date field, then of the hour field (also the day filter and the days off) | A Hebrew calendar that starts on Sunday, then lists of hours and minutes (00, 15, 30, 45), on any browser |
+| No hour chosen | Fill everything except the hour → קבע תור | "יש לבחור לקוח, שירות, עובד ומועד" |
+| Date and time on a phone | The same at 360px on a phone | A dialog with a calendar or a clock; אישור saves the choice |
 | Overlap | Book another appointment with the same employee, starting inside the first one | "השעה הזו תפוסה" |
 | Back to back | Book right when the previous one ends | Allowed |
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |

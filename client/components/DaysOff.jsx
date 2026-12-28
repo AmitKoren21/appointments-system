@@ -1,10 +1,11 @@
 // Days off of one employee: add a date, and the list of the coming dates with a remove button
 import { useState } from 'react';
+import dayjs from 'dayjs';
 import {
   Button, Divider, Stack, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { formatDate, today } from '../dates.js';
+import { formatDate } from '../dates.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
@@ -61,8 +62,8 @@ function DaysOff({ employee, onChange }) {
       <Typography variant="body2" sx={{ mt: 0.5, mb: 2, color: 'text.secondary' }}>{t('workingHours.daysOffText')}</Typography>
       <Stack component="form" onSubmit={add} direction="row" spacing={1.5} sx={{ mb: 1 }}>
         <PickerField
-          type="date" label={t('workingHours.date')} value={day} onChange={(e) => setDay(e.target.value)} required fullWidth
-          min={today()}
+          type="date" label={t('workingHours.date')} value={day} onChange={setDay} required fullWidth
+          minDate={dayjs()}
         />
         <Button type="submit" variant="outlined" disabled={isSending}>{t('common.add')}</Button>
       </Stack>

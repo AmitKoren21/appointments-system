@@ -1,11 +1,12 @@
 // Customer booking page: /book/<slug>. No login - the customer gives a name and phone.
 import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
 import {
   Alert, Box, Button, Card, CardContent, Container, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
 import { getHoursText } from '../bookingHours.js';
-import { formatDate, formatTime, SLOT_SECONDS, today } from '../dates.js';
+import { formatDate, formatTime, SLOT_MINUTES, today } from '../dates.js';
 import { getDefaultEmployeeId, getServiceEmployees } from '../employees.js';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
@@ -118,12 +119,12 @@ function BookingPage() {
                 </TextField>
                 <Stack direction="row" spacing={1.5}>
                   <PickerField
-                    type="date" label={t('booking.date')} name="date" value={form.date} onChange={update} required fullWidth
-                    min={today()}
+                    type="date" label={t('booking.date')} value={form.date} onChange={(date) => setForm({ ...form, date })} required fullWidth
+                    minDate={dayjs()}
                   />
                   <PickerField
-                    type="time" label={t('booking.time')} name="time" value={form.time} onChange={update} required fullWidth
-                    step={SLOT_SECONDS}
+                    type="time" label={t('booking.time')} value={form.time} onChange={(time) => setForm({ ...form, time })} required fullWidth
+                    minutesStep={SLOT_MINUTES} timeSteps={{ minutes: SLOT_MINUTES }}
                   />
                 </Stack>
                 {hoursText && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{hoursText}</Typography>}

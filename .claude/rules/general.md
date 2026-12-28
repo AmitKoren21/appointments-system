@@ -6,6 +6,10 @@
 - Client: React + MUI (decided with the user, replacing the earlier "no framework" rule, see
   `docs/CHALLENGES.md` #24). Vite with `@vitejs/plugin-react` is the dev server and build tool;
   don't add other Vite plugins, UI libraries or client tooling without asking.
+- **Use an existing component before writing our own** (decided with the user): first look in
+  `@mui/material`, then in MUI X (`@mui/x-date-pickers`), then in the packages already installed. Write our
+  own only when nothing there fits, and say why in `docs/CHALLENGES.md`. A small wrapper that sets the
+  defaults of an MUI component in one place is fine.
 - No automated tests (not required by Mahat). Verify changes by running the app; the manual
   test plan is in `docs/TEST-PLAN.md`.
 - Every new feature or fixed bug adds rows to `docs/TEST-PLAN.md`: the main path and at least one

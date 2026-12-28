@@ -1,8 +1,9 @@
 // Booking form of the business screen: customer (from the list or a new one), service, employee, date and time
 import { useState } from 'react';
+import dayjs from 'dayjs';
 import { Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { api } from '../api.js';
-import { SLOT_SECONDS, today } from '../dates.js';
+import { SLOT_MINUTES, today } from '../dates.js';
 import { getDefaultEmployeeId, getServiceEmployees } from '../employees.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
@@ -45,7 +46,7 @@ function NewAppointmentForm({ customers, services, employees, onBooked }) {
           ...customer,
           service_id: form.service_id,
           employee_id: form.employee_id,
-          start_time: `${form.date} ${form.time}`,
+          start_time: form.time && `${form.date} ${form.time}`, // no hour chosen: the server asks for it
           notes: form.notes,
         }),
       });
@@ -88,12 +89,12 @@ function NewAppointmentForm({ customers, services, employees, onBooked }) {
           )}
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
             <PickerField
-              type="date" label={t('appointments.date')} name="date" value={form.date} onChange={update} required fullWidth
-              min={today()} // no bookings in the past
+              type="date" label={t('appointments.date')} value={form.date} onChange={(date) => setForm({ ...form, date })} required fullWidth
+              minDate={dayjs()} // no bookings in the past
             />
             <PickerField
-              type="time" label={t('appointments.time')} name="time" value={form.time} onChange={update} required fullWidth
-              step={SLOT_SECONDS}
+              type="time" label={t('appointments.time')} value={form.time} onChange={(time) => setForm({ ...form, time })} required fullWidth
+              minutesStep={SLOT_MINUTES} timeSteps={{ minutes: SLOT_MINUTES }}
             />
             <TextField
               label={t('appointments.notes')} name="notes" value={form.notes} onChange={update}

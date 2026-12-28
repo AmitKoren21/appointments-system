@@ -20,12 +20,14 @@ router.get('/', async (req, res, next) => {
     const result = await pool.query(
       `SELECT a.id, a.start_time, a.end_time, a.status, a.notes,
               c.full_name, c.phone,
-              s.name AS service_name, s.price
+              s.name AS service_name, s.price,
+              a.employee_id, e.full_name AS employee_name
        FROM appointments a
        JOIN customers c ON c.id = a.customer_id
        JOIN services  s ON s.id = a.service_id
+       JOIN employees e ON e.id = a.employee_id
        WHERE a.business_id = $1 AND a.start_time::date = $2
-       ORDER BY a.start_time`,
+       ORDER BY a.start_time, e.full_name`,
       [req.businessId, date]
     );
     res.json(result.rows);
@@ -35,13 +37,14 @@ router.get('/', async (req, res, next) => {
 // POST /api/appointments - book an appointment for an existing customer
 router.post('/', async (req, res, next) => {
   try {
-    const { customer_id, service_id, start_time } = req.body;
+    const { customer_id, service_id, employee_id, start_time } = req.body;
     const notes = String(req.body.notes || '').trim();
-    if (!customer_id || !service_id || !start_time) {
+    if (!customer_id || !service_id || !employee_id || !start_time) {
       return res.status(400).json({ error: 'APPOINTMENT_FIELDS_REQUIRED' });
     }
     if (!isValidId(customer_id)) return res.status(400).json({ error: 'CUSTOMER_ID_INVALID' });
     if (!isValidId(service_id)) return res.status(400).json({ error: 'SERVICE_ID_INVALID' });
+    if (!isValidId(employee_id)) return res.status(400).json({ error: 'EMPLOYEE_ID_INVALID' });
     if (notes.length > MAX_NOTES_LENGTH) return res.status(400).json({ error: 'NOTES_TOO_LONG' });
     if (!isValidDateTime(start_time)) return res.status(400).json({ error: 'START_TIME_INVALID' });
 
@@ -54,6 +57,7 @@ router.post('/', async (req, res, next) => {
 
     const result = await createAppointment({
       businessId: req.businessId,
+      employeeId: employee_id,
       customerId: customer_id,
       serviceId: service_id,
       startTime: start_time,

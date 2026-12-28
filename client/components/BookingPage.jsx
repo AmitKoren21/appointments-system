@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { api } from '../api.js';
 import { formatDate, formatTime, getWeekday, SLOT_SECONDS, today } from '../dates.js';
+import { getDefaultEmployeeId, getServiceEmployees } from '../employees.js';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
 import PageHeader from './PageHeader.jsx';
@@ -12,7 +13,7 @@ import PageHeader from './PageHeader.jsx';
 // The business slug is the last part of the address, e.g. /book/demo -> "demo"
 const slug = location.pathname.split('/').filter(Boolean).pop();
 const CHECK_SIZE = 56;
-const EMPTY_FORM = { service_id: '', date: today(), time: '', full_name: '', phone: '', notes: '' };
+const EMPTY_FORM = { service_id: '', employee_id: '', date: today(), time: '', full_name: '', phone: '', notes: '' };
 
 // Text under the date and time: the opening hours of the chosen date.
 // Empty if no date is chosen or the business hasn't set its hours.
@@ -42,14 +43,20 @@ function SuccessCard({ text, onBookAnother }) {
 }
 
 function BookingPage() {
-  const [business, setBusiness] = useState(null);   // { name, services, opening_hours }
+  const [business, setBusiness] = useState(null);   // { name, services, employees, opening_hours }
   const [loadError, setLoadError] = useState('');   // e.g. unknown booking link
   const [form, setForm] = useState(EMPTY_FORM);
   const [successText, setSuccessText] = useState(''); // not empty = show the success card
   const [isSending, send] = useSending();
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  // Load the business name and its services
+  // Choosing a service also chooses the employee, if only one gives it
+  const chooseService = (e) => {
+    const serviceId = e.target.value;
+    setForm({ ...form, service_id: serviceId, employee_id: getDefaultEmployeeId(business.employees, serviceId) });
+  };
+
+  // Load the business name, its services and its employees
   useEffect(() => {
     api(`/api/public/${encodeURIComponent(slug)}`)
       .then((data) => {
@@ -68,8 +75,10 @@ function BookingPage() {
         body: JSON.stringify({ ...form, start_time: `${form.date} ${form.time}` }),
       });
       const service = business.services.find((s) => s.id === form.service_id);
+      const employee = business.employees.find((e) => e.id === form.employee_id);
       setSuccessText(t('booking.successText', {
         service: service ? service.name : '',
+        employee: employee ? employee.full_name : '',
         date: formatDate(appointment.start_time),
         time: formatTime(appointment.start_time),
       }));
@@ -78,7 +87,7 @@ function BookingPage() {
 
   // Book another: keep the name, phone and date, clear the rest
   const bookAnother = () => {
-    setForm({ ...form, service_id: '', time: '', notes: '' });
+    setForm({ ...form, service_id: '', employee_id: '', time: '', notes: '' });
     setSuccessText('');
   };
 
@@ -96,11 +105,20 @@ function BookingPage() {
           <Card>
             <CardContent sx={{ p: 3 }}>
               <Stack component="form" spacing={2} onSubmit={submit}>
-                <TextField select label={t('booking.service')} name="service_id" value={form.service_id} onChange={update} required>
+                {business.services.length === 0 && <Alert severity="info">{t('booking.notReady')}</Alert>}
+                <TextField select label={t('booking.service')} name="service_id" value={form.service_id} onChange={chooseService} required>
                   {business.services.map((s) => (
                     <MenuItem key={s.id} value={s.id}>
                       {s.name} ({t('booking.priceAndDuration', { price: Number(s.price), minutes: s.duration_minutes })})
                     </MenuItem>
+                  ))}
+                </TextField>
+                <TextField
+                  select label={t('booking.employee')} name="employee_id" value={form.employee_id} onChange={update} required
+                  disabled={!form.service_id}
+                >
+                  {getServiceEmployees(business.employees, form.service_id).map((e) => (
+                    <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>
                   ))}
                 </TextField>
                 <Stack direction="row" spacing={1.5}>

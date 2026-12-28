@@ -8,13 +8,14 @@ import { t } from '../i18n.js';
 import PageHeader from './PageHeader.jsx';
 import AppointmentsTab from './AppointmentsTab.jsx';
 import CustomersTab from './CustomersTab.jsx';
+import EmployeesTab from './EmployeesTab.jsx';
 import ServicesTab from './ServicesTab.jsx';
 import BookingLinkBar from './BookingLinkBar.jsx';
 import OpeningHoursTab from './OpeningHoursTab.jsx';
 import SetupReminder from './SetupReminder.jsx';
 import SetupWizard from './SetupWizard.jsx';
 
-const TAB_NAMES = ['appointments', 'customers', 'services', 'hours'];
+const TAB_NAMES = ['appointments', 'customers', 'services', 'employees', 'hours'];
 
 // Tabs drawn on the dark header: white text, white underline
 const tabsStyle = {
@@ -28,6 +29,7 @@ function Dashboard({ isNewBusiness, onLogout }) {
   const { showMessage } = useFeedback();
   const [business, setBusiness] = useState(null);
   const [services, setServices] = useState(null);   // null until loaded
+  const [employees, setEmployees] = useState(null); // active and inactive
   const [customers, setCustomers] = useState(null); // all customers, for the booking form
   const [openingHours, setOpeningHours] = useState(null); // open days, empty = not set yet
   const [isSetupOpen, setIsSetupOpen] = useState(isNewBusiness);
@@ -43,9 +45,10 @@ function Dashboard({ isNewBusiness, onLogout }) {
       .catch((err) => showMessage(t('common.serverUnavailable', { message: err.message }), 'error'));
   }, []);
 
-  // Services, customers and opening hours: again after every change
+  // Services, employees, customers and opening hours: again after every change
   useEffect(() => {
     api('/api/services').then(setServices).catch(() => {});
+    api('/api/employees').then(setEmployees).catch(() => {});
     api('/api/customers').then(setCustomers).catch(() => {});
     api('/api/opening-hours').then(setOpeningHours).catch((err) => showMessage(err.message, 'error'));
   }, [version]);
@@ -65,22 +68,29 @@ function Dashboard({ isNewBusiness, onLogout }) {
 
       {isSetupOpen ? (
         <SetupWizard
-          business={business} openingHours={openingHours} services={services}
+          business={business} openingHours={openingHours} services={services} employees={employees}
           onChange={refresh} onClose={() => setIsSetupOpen(false)}
         />
       ) : (
         <Container maxWidth="lg" sx={{ my: 3 }}>
-          <SetupReminder openingHours={openingHours} services={services} onOpen={() => setIsSetupOpen(true)} />
+          <SetupReminder
+            openingHours={openingHours} services={services} employees={employees} onOpen={() => setIsSetupOpen(true)}
+          />
           {business && <BookingLinkBar slug={business.slug} />}
           {/* All tabs stay mounted (only hidden), so a half-filled form survives switching tabs */}
           <Box hidden={tab !== 'appointments'}>
-            <AppointmentsTab customers={customers} services={services} version={version} onChange={refresh} />
+            <AppointmentsTab
+              customers={customers} services={services} employees={employees} version={version} onChange={refresh}
+            />
           </Box>
           <Box hidden={tab !== 'customers'}>
             <CustomersTab version={version} onChange={refresh} />
           </Box>
           <Box hidden={tab !== 'services'}>
             <ServicesTab services={services} onChange={refresh} />
+          </Box>
+          <Box hidden={tab !== 'employees'}>
+            <EmployeesTab employees={employees} services={services} onChange={refresh} />
           </Box>
           <Box hidden={tab !== 'hours'}>
             {openingHours && <OpeningHoursTab openingHours={openingHours} onSaved={refresh} />}

@@ -7,9 +7,12 @@ const { migrate } = require('./migrate');
 const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = '123456';
 // Children before parents. schema_migrations is dropped too, so all migrations run again.
-const TABLES = ['appointments', 'services', 'customers', 'opening_hours', 'businesses', 'schema_migrations'];
+const TABLES = [
+  'appointments', 'employee_services', 'employees', 'services', 'customers', 'opening_hours', 'businesses',
+  'schema_migrations',
+];
 
-// Drops and recreates all tables, then adds the demo business with services, opening hours and customers
+// Drops and recreates all tables, then adds the demo business with services, employees, opening hours and customers
 async function init() {
   await pool.query(`DROP TABLE IF EXISTS ${TABLES.join(', ')}`);
   await migrate();
@@ -29,6 +32,20 @@ async function init() {
        ($1, 'תספורת גברים', 30, 70),
        ($1, 'צבע', 90, 250),
        ($1, 'פן', 30, 80)`,
+    [businessId]
+  );
+
+  await pool.query(
+    `INSERT INTO employees (business_id, full_name) VALUES
+       ($1, 'מאיה אברהם'),
+       ($1, 'רון ביטון')`,
+    [businessId]
+  );
+  // Maya gives all the services, Ron only haircuts
+  await pool.query(
+    `INSERT INTO employee_services (employee_id, service_id)
+     SELECT e.id, s.id FROM employees e JOIN services s ON s.business_id = e.business_id
+     WHERE e.business_id = $1 AND (e.full_name = 'מאיה אברהם' OR s.name LIKE 'תספורת%')`,
     [businessId]
   );
 

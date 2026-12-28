@@ -23,10 +23,10 @@ Add a row for each new feature.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Full setup | Sign up → שמירה והמשך → add a service → המשך → העתקה → למסך הניהול | Each saved step gets a check mark, "הקישור הועתק", then the business screen with no blue reminder |
-| Skip everything | Sign up → דילוג בינתיים twice → למסך הניהול | The last step notes "עוד לא הוספתם שירותים, ולכן לקוחות עדיין לא יכולים לקבוע תור."; the business screen shows "נשאר להשלים: שעות פתיחה, שירותים" |
+| Full setup | Sign up → שמירה והמשך → add a service → המשך → add an employee → המשך → העתקה → למסך הניהול | Each saved step gets a check mark, "הקישור הועתק", then the business screen with no blue reminder |
+| Skip everything | Sign up → דילוג בינתיים three times → למסך הניהול | The last step notes "עוד לא הוספתם שירותים, ולכן לקוחות עדיין לא יכולים לקבוע תור."; the business screen shows "נשאר להשלים: שעות פתיחה, שירותים, עובדים" |
 | Reminder stays | After skipping, refresh the page | The reminder is still there |
-| Finish later | Click להשלמה, save the hours, skip the services | The reminder shows only "נשאר להשלים: שירותים"; להשלמה now opens the services step |
+| Finish later | Click להשלמה, save the hours, skip the rest | The reminder shows only "נשאר להשלים: שירותים, עובדים"; להשלמה now opens the services step |
 | Existing business | Log in as the demo business | No setup steps and no reminder |
 | Closing before opening | Hours: opening 09:00, closing 08:00 → save | "שעת הסגירה צריכה להיות אחרי שעת הפתיחה" |
 | No open day | Uncheck all days → save | "יש לבחור לפחות יום פתוח אחד" |
@@ -36,17 +36,37 @@ Add a row for each new feature.
 | Business screen too | Book on a Saturday from the business screen | "התור לא נכנס בשעות הפתיחה של העסק" |
 | Hours not set | A business that skipped the hours: book at any future time | Allowed |
 
+## Employees
+
+The demo business has מאיה אברהם (all services) and רון ביטון (haircuts only).
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Add | עובדים tab: name, leave all services checked → הוסף | Green "העובד נוסף"; appears in the list as "פעיל" with all services |
+| Add without a name | DevTools or curl: POST `/api/employees` with `{"full_name":" ","service_ids":[]}` | 400 `EMPLOYEE_NAME_REQUIRED` ("יש למלא את שם העובד") |
+| Edit | עריכה on רון, check צבע → שמור | Green "פרטי העובד עודכנו"; צבע is in his list, and he can be chosen for it when booking |
+| Same time, two employees | Book מאיה at 10:00, then רון at 10:00 | Both are booked |
+| Same time, same employee | Book מאיה at 10:00, then מאיה at 10:15 | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה" |
+| Only employees who give the service | Booking form: choose צבע, then תספורת גברים | צבע chooses מאיה by itself (the only one); for the haircut both are offered and none is chosen |
+| Employee filter | Appointments tab: עובד → רון ביטון | Only his appointments of that day; "כל העובדים" shows all |
+| Deactivate | השבתה on רון → "השבתת העובד" | Green "העובד הושבת", grey "לא פעיל"; he isn't offered for new bookings, his existing appointments stay |
+| Booking an employee who just became inactive | Open `/book/demo` and choose רון, deactivate him in another window, then book | "אי אפשר לקבוע תור אצל העובד הזה כרגע" |
+| Employee doesn't give the service (API) | POST `/api/public/demo/appointments` with רון's id and the id of צבע | 409 `EMPLOYEE_SERVICE_MISMATCH` ("העובד שנבחר לא נותן את השירות הזה") |
+| New service | Add a service | Every active employee has it |
+| Skipped in setup | Sign up, add a service, skip the employees | Last step: "עוד לא הוספתם עובדים, ולכן לקוחות עדיין לא יכולים לקבוע תור."; the booking page shows "העסק עוד לא פתוח להזמנת תורים באתר." |
+| Data separation | A second business: PUT `/api/employees/1` (an employee of the demo business) | 404 `EMPLOYEE_NOT_FOUND` |
+
 ## Booking from the business screen
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Book | Choose customer, service, date, time → קבע תור | Appears in the day list |
-| Overlap | Book another appointment starting inside the first one | "השעה הזו תפוסה" |
+| Book | Choose customer, service, employee, date, time → קבע תור | Appears in the day list |
+| Overlap | Book another appointment with the same employee, starting inside the first one | "השעה הזו תפוסה" |
 | Back to back | Book right when the previous one ends | Allowed |
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |
 | Past date blocked in form | Open the date picker | Days before today can't be chosen |
 | Past time | Today, a time that already passed → קבע תור | "אי אפשר לקבוע תור בזמן שכבר עבר" |
-| Bad start time (API) | In DevTools console: `fetch('/api/appointments', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ customer_id: 1, service_id: 1, start_time: 'abc' }) }).then((r) => r.json())` (`api()` is inside a module, so it isn't global) | 400 `START_TIME_INVALID` ("מועד התור לא תקין"), not a server error |
+| Bad start time (API) | In DevTools console: `fetch('/api/appointments', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ customer_id: 1, service_id: 1, employee_id: 1, start_time: 'abc' }) }).then((r) => r.json())` (`api()` is inside a module, so it isn't global) | 400 `START_TIME_INVALID` ("מועד התור לא תקין"), not a server error |
 | Bad date (API) | In DevTools console: `fetch('/api/appointments?date=2027-02-31', { headers: { Authorization: 'Bearer ' + localStorage.token } }).then((r) => r.json())` | 400 `DATE_INVALID` ("התאריך לא תקין") |
 | Narrow window | Business screen at 360px width | The appointments table scrolls sideways inside its card; the page itself doesn't |
 | Double click | Double-click קבע תור quickly | One appointment is created, no "השעה הזו תפוסה" message; the button is grey while sending |
@@ -56,9 +76,9 @@ Add a row for each new feature.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Book as a new customer | Service, date, time, name, phone → book | Confirmation; customer appears on the business screen |
+| Book as a new customer | Service, employee, date, time, name, phone → book | Confirmation; customer appears on the business screen |
 | Same phone again | Book with the same phone and a different name | Same customer, name updated |
-| Taken slot | Book a time that overlaps | "השעה הזו תפוסה"; no new customer is created |
+| Taken slot | Book a time that overlaps with the same employee | "השעה הזו תפוסה"; no new customer is created |
 | Past time | Book yesterday | "אי אפשר לקבוע תור בזמן שכבר עבר" |
 | Bad start time (API) | POST `/api/public/demo/appointments` with `start_time: "abc"` | 400 `START_TIME_INVALID` |
 | Impossible date or hour (API) | Same POST with `start_time: "2027-02-30 10:00"`, then `"2027-01-05 25:00"` | 400 `START_TIME_INVALID` (not 500) |
@@ -100,8 +120,8 @@ With the token from a login (`TOKEN`), `-H "Authorization: Bearer $TOKEN" -H 'Co
 | Normal edit still works | Customers tab: edit a customer → שמור | Green "פרטי הלקוח עודכנו" |
 | Id that isn't a number | `curl -X DELETE localhost:3002/api/customers/abc` (with token) | 404 `CUSTOMER_NOT_FOUND`, not 500 |
 | Cancel with a bad id | `curl -X PATCH localhost:3002/api/appointments/1.5/cancel` (with token) | 404 `APPOINTMENT_NOT_FOUND` |
-| Bad customer id in a booking | POST `/api/appointments` with `{"customer_id":"abc","service_id":1,"start_time":"2027-06-01 10:00"}` | 400 `CUSTOMER_ID_INVALID` ("יש לבחור לקוח מהרשימה") |
-| Bad service id on the booking page | POST `/api/public/demo/appointments` with `"service_id":"x"` and valid name, phone and time | 400 `SERVICE_ID_INVALID` ("יש לבחור שירות מהרשימה") |
+| Bad customer id in a booking | POST `/api/appointments` with `{"customer_id":"abc","service_id":1,"employee_id":1,"start_time":"2027-06-01 10:00"}` | 400 `CUSTOMER_ID_INVALID` ("יש לבחור לקוח מהרשימה") |
+| Bad service id on the booking page | POST `/api/public/demo/appointments` with `"service_id":"x"` and valid name, phone, employee and time | 400 `SERVICE_ID_INVALID` ("יש לבחור שירות מהרשימה") |
 | Name too long | Add a customer with a name of 101 characters | Red "השם ארוך מדי (עד 100 תווים)" |
 | Business name too long | Sign up with a business name of 101 characters | Red "השם ארוך מדי (עד 100 תווים)" |
 | Email too long | Add a customer with an email over 100 characters | Red "כתובת האימייל ארוכה מדי (עד 100 תווים)" |
@@ -115,7 +135,8 @@ These run in the terminal, so the messages are in English.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Database updated successfully`; all the data is still there |
+| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Running 003_...`, `Database updated successfully`; all the data is still there |
+| Upgrade to employees | A database after 002 with appointments → `pnpm db:migrate` | `Running 003_employees.sql`; the עובדים tab shows one employee named after the business, with all the services, and every old appointment is under them |
 | Run again | `pnpm db:migrate` once more | `Database is already up to date` |
 | Empty database | New database in `DATABASE_URL` → `pnpm db:migrate` | All the tables are created, with no demo data |
 | Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |

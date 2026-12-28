@@ -4,74 +4,13 @@ import {
   Button, Card, CardContent, Chip, MenuItem, Stack, TableCell, TableRow, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { formatTime, SLOT_SECONDS, today } from '../dates.js';
+import { formatTime, today } from '../dates.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
-import useSending from '../useSending.js';
 import ListTable from './ListTable.jsx';
+import NewAppointmentForm from './NewAppointmentForm.jsx';
 
-const emptyForm = () => ({ customer_id: '', service_id: '', date: today(), time: '', notes: '' });
-
-// Booking form. onBooked(date): called with the date of the new appointment.
-function NewAppointmentForm({ customers, services, onBooked }) {
-  const { showMessage } = useFeedback();
-  const [form, setForm] = useState(emptyForm);
-  const [isSending, send] = useSending();
-  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const submit = (e) => {
-    e.preventDefault();
-    send(async () => {
-      await api('/api/appointments', {
-        method: 'POST',
-        body: JSON.stringify({
-          customer_id: form.customer_id,
-          service_id: form.service_id,
-          start_time: `${form.date} ${form.time}`,
-          notes: form.notes,
-        }),
-      });
-      showMessage(t('appointments.created'));
-      setForm({ ...emptyForm(), date: form.date }); // keep the date for the next booking
-      onBooked(form.date);
-    });
-  };
-
-  return (
-    <Card sx={{ mb: 3 }}>
-      <CardContent sx={{ p: 3 }}>
-        <Typography variant="h2" sx={{ mb: 2 }}>{t('appointments.newTitle')}</Typography>
-        <Stack component="form" onSubmit={submit} spacing={2}>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-            <TextField select label={t('appointments.customer')} name="customer_id" value={form.customer_id} onChange={update} required fullWidth>
-              {(customers ?? []).map((c) => <MenuItem key={c.id} value={c.id}>{c.full_name} ({c.phone})</MenuItem>)}
-            </TextField>
-            <TextField select label={t('appointments.service')} name="service_id" value={form.service_id} onChange={update} required fullWidth>
-              {(services ?? []).map((s) => (
-                <MenuItem key={s.id} value={s.id}>{s.name} ({t('common.minutes', { n: s.duration_minutes })})</MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              type="date" label={t('appointments.date')} name="date" value={form.date} onChange={update} required fullWidth
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today() } }} // no bookings in the past
-            />
-            <TextField
-              type="time" label={t('appointments.time')} name="time" value={form.time} onChange={update} required fullWidth
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: SLOT_SECONDS } }}
-            />
-          </Stack>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <TextField
-              label={t('appointments.notes')} name="notes" value={form.notes} onChange={update}
-              placeholder={t('appointments.notesPlaceholder')} fullWidth
-            />
-            <Button type="submit" variant="contained" disabled={isSending} sx={{ flexShrink: 0 }}>{t('appointments.submit')}</Button>
-          </Stack>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
+const ALL_EMPLOYEES = 'all'; // the filter shows every employee's appointments
 
 // One row of the day table. Cancelled rows are grey and crossed out, except the status chip.
 function AppointmentRow({ appointment: a, onCancel }) {
@@ -81,6 +20,7 @@ function AppointmentRow({ appointment: a, onCancel }) {
   return (
     <TableRow hover>
       <TableCell sx={textStyle}><span dir="ltr">{formatTime(a.start_time)}–{formatTime(a.end_time)}</span></TableCell>
+      <TableCell sx={textStyle}>{a.employee_name}</TableCell>
       <TableCell sx={textStyle}>{a.full_name}</TableCell>
       <TableCell sx={textStyle}>{a.phone}</TableCell>
       <TableCell sx={textStyle}>{a.service_name}</TableCell>
@@ -100,11 +40,12 @@ function AppointmentRow({ appointment: a, onCancel }) {
   );
 }
 
-// customers, services: lists for the form. version / onChange: see Dashboard.
-function AppointmentsTab({ customers, services, version, onChange }) {
+// customers, services, employees: lists for the form. version / onChange: see Dashboard.
+function AppointmentsTab({ customers, services, employees, version, onChange }) {
   const { showMessage, confirm } = useFeedback();
   const [day, setDay] = useState(today());
   const [appointments, setAppointments] = useState(null); // null until loaded
+  const [employeeFilter, setEmployeeFilter] = useState(ALL_EMPLOYEES); // or the id of one employee
 
   // Load the day's appointments when the day changes or after a change
   useEffect(() => {
@@ -123,22 +64,35 @@ function AppointmentsTab({ customers, services, version, onChange }) {
     } catch (err) { showMessage(err.message, 'error'); }
   };
 
-  // After booking, show the day of the new appointment
-  const booked = (date) => { setDay(date); onChange(); };
+  // After booking, show the day of the new appointment, whoever it is with
+  const booked = (date) => { setDay(date); setEmployeeFilter(ALL_EMPLOYEES); onChange(); };
 
-  const headers = ['time', 'customer', 'phone', 'service', 'price', 'status'].map((key) => t(`appointments.${key}`));
+  const shownAppointments = appointments?.filter(
+    (a) => employeeFilter === ALL_EMPLOYEES || a.employee_id === employeeFilter
+  );
+
+  const headers = ['time', 'employee', 'customer', 'phone', 'service', 'price', 'status'].map((key) => t(`appointments.${key}`));
 
   return (
     <>
-      <NewAppointmentForm customers={customers} services={services} onBooked={booked} />
+      <NewAppointmentForm customers={customers} services={services} employees={employees} onBooked={booked} />
       <Card>
         <CardContent sx={{ p: 3 }}>
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
             <Typography variant="h2">{t('appointments.dayTitle')}</Typography>
-            <TextField type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ width: { xs: '100%', sm: 'auto' } }}>
+              <TextField
+                select label={t('appointments.employee')} value={employeeFilter} sx={{ minWidth: 140 }}
+                onChange={(e) => setEmployeeFilter(e.target.value)}
+              >
+                <MenuItem value={ALL_EMPLOYEES}>{t('appointments.allEmployees')}</MenuItem>
+                {(employees ?? []).map((e) => <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>)}
+              </TextField>
+              <TextField type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+            </Stack>
           </Stack>
-          <ListTable headers={[...headers, '']} isEmpty={appointments?.length === 0} emptyText={t('appointments.empty')}>
-            {appointments?.map((a) => <AppointmentRow key={a.id} appointment={a} onCancel={cancel} />)}
+          <ListTable headers={[...headers, '']} isEmpty={shownAppointments?.length === 0} emptyText={t('appointments.empty')}>
+            {shownAppointments?.map((a) => <AppointmentRow key={a.id} appointment={a} onCancel={cancel} />)}
           </ListTable>
         </CardContent>
       </Card>

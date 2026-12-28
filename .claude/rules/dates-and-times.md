@@ -50,5 +50,5 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 
 - No bookings in the past (compare with the current Israel time on the server).
 - Bookings must fit inside the business's opening hours (`server/openingHours.js`), if they are set.
-- Once working hours exist (ROADMAP step 2): bookings must fit inside the employee's working hours
+- Once working hours exist (ROADMAP step 1): bookings must fit inside the employee's working hours
   for that weekday and not on a day off.

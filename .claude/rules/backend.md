@@ -62,9 +62,10 @@ paths:
   Back-to-back appointments are allowed.
 - A booking must fit inside the business's opening hours, if they are set (`isInsideOpeningHours()`).
 - A booking may not start in the past (checked in `createAppointment()`).
-- Once employees exist (ROADMAP steps 1-3): overlap and availability are **per employee**, the
-  lock is per employee (`pg_advisory_xact_lock(employeeId)`), and a booking must fall inside the
-  employee's working hours for that weekday.
+- Overlap is **per employee**, and so is the lock (`pg_advisory_xact_lock(employeeId)`). The employee
+  must be active and give the service (`checkEmployee()`).
+- Once working hours exist (ROADMAP step 1): a booking must also fall inside the employee's working
+  hours for that weekday.
 - Time handling follows `.claude/rules/dates-and-times.md`.
 
 ## Transactions

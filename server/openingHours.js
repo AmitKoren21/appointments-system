@@ -31,7 +31,9 @@ async function saveOpeningHours(businessId, days) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    // The same lock as createAppointment(), so the hours can't change in the middle of a booking
+    // Lock the hours of this business, so two saves at the same moment can't mix their days.
+    // createAppointment() doesn't need this lock: it reads the hours in one query, so it sees either
+    // the whole old week or the whole new one.
     await client.query('SELECT pg_advisory_xact_lock($1)', [businessId]);
     await client.query('DELETE FROM opening_hours WHERE business_id = $1', [businessId]);
     for (const day of days) {

@@ -31,7 +31,7 @@ Add a row for each new feature.
 | Closing before opening | Hours: opening 09:00, closing 08:00 → save | "שעת הסגירה צריכה להיות אחרי שעת הפתיחה" |
 | No open day | Uncheck all days → save | "יש לבחור לפחות יום פתוח אחד" |
 | Hours on the booking page | `/book/demo`, choose a Tuesday, then a Saturday | "פתוח ביום הזה בין 09:00 ל-19:00", then "העסק סגור ביום הזה, בחרו תאריך אחר" |
-| Ends exactly at closing | Business screen, קביעת תור חדש: 45-minute service on a Friday | The last free time is `13:15`, and it can be booked |
+| Ends exactly at closing | Business screen, קביעת תור חדש: 45-minute service on a Friday | No free time is later than `13:15`, so every appointment ends by 14:00 |
 | Business screen too | Choose a Saturday on the business screen | "אין שעות פנויות בתאריך הזה" |
 | Outside the opening hours | Choose a time in the form, shorten the opening hours of that day in another window, then קבע תור | "התור לא נכנס בשעות הפתיחה של העסק"; the time disappears from the list |
 | Hours not set | A business that skipped the hours: book at any future time | Allowed |
@@ -113,7 +113,7 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 | Book | Choose customer, service, employee, date, a free time → קבע תור | Green "התור נקבע בהצלחה"; appears in the day list. Choose the same service and employee again: the time is gone |
 | No free times | Choose a Saturday | "אין שעות פנויות בתאריך הזה" |
 | Taken in the meantime | Choose a time, book the same time on `/book/demo` in another window, then קבע תור | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the time disappears, the typed details stay |
-| Cancel frees the time | With a service, employee and date chosen, cancel an appointment of that employee on that date | Its time appears in the free times without a refresh |
+| Cancel frees the time | With a service, employee and date chosen, cancel an appointment of that employee on that date | The free times load again without a refresh and include the time that was freed |
 | New customer | לקוח → "+ לקוח חדש", fill name and phone and the rest → קבע תור | Green "התור נקבע בהצלחה"; the appointment is in the day list and the customer is in the לקוחות tab |
 | New customer, taken time | "+ לקוח חדש", choose a time, book it on `/book/demo` in another window, then קבע תור | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the typed details stay, no customer is created |
 | New customer, phone in the list | "+ לקוח חדש" with the phone of an existing customer | "כבר קיים לקוח עם מספר הטלפון הזה"; the existing customer's name doesn't change |

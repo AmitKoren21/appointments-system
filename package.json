@@ -25,6 +25,7 @@
     "express": "^4.21.0",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.0",
+    "rate-limiter-flexible": "^11.9.0",
     "react": "^19.3.1",
     "react-big-calendar": "^1.20.0",
     "react-dom": "^19.3.1",

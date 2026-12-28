@@ -19,6 +19,7 @@
 | Changing an appointment | The business changes service, employee, time or notes, with the checks of a new booking. Not the customer, and not after it ended |
 | Calendar | Day view: a column per employee. Week view: one employee. Only scheduled appointments; a click opens the details, and from there change or cancel |
 | Reports | For any dates up to a year. Income is from appointments that ended, by the price saved in each one; later ones are shown as expected income. There are no payments in the system |
+| Login limit | 5 failures per email and address, 20 per address, 10 sign ups per address, in 15 minutes. Counted in PostgreSQL, so it also works on Vercel |
 | Cancellations | Only the business cancels. Customers call the business |
 | Notifications | No SMS or email |
 | Automated tests | None (not required). Manual test plan in `docs/TEST-PLAN.md` |
@@ -52,12 +53,14 @@
 - Changing an appointment, editing a service, and a customer's appointment history
 - Business calendar: a day with all the employees, or a week of one employee, with working hours, breaks and days off
 - Reports: income by month, popular services, cancellation rate and occupancy per employee
+- Limit on failed logins and on sign ups (`server/loginLimits.js`), counted in the database
 
 ## Next (in this order)
 
-1. **Hardening:** login rate limit (see backend rules).
-2. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
-   (`nowDateTime()` in `server/dateTime.js`) uses Israel time, because it reads the server clock.
+1. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
+   (`nowDateTime()` in `server/dateTime.js`) uses Israel time, because it reads the server clock. Check also that `rate_limits` holds the
+   visitor's real address after a failed login there (see `trust proxy` in `server/server.js`): if all visitors
+   shared one address, they would block each other.
 
 ## Possible extensions (only if time allows)
 

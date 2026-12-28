@@ -11,11 +11,15 @@ the logged-in business.
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| POST | `/auth/signup` | `name, email, password, slug` | 201 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `EMAIL_INVALID`, `SLUG_INVALID`, `PASSWORD_TOO_SHORT`, 409 `EMAIL_EXISTS`, 409 `SLUG_EXISTS` |
-| POST | `/auth/login` | `email, password` | 200 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, 401 `INVALID_CREDENTIALS` |
+| POST | `/auth/signup` | `name, email, password, slug` | 201 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `EMAIL_INVALID`, `SLUG_INVALID`, `PASSWORD_TOO_SHORT`, 409 `EMAIL_EXISTS`, 409 `SLUG_EXISTS`, 429 `TOO_MANY_ATTEMPTS` |
+| POST | `/auth/login` | `email, password` | 200 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, `EMAIL_TOO_LONG`, 401 `INVALID_CREDENTIALS`, 429 `TOO_MANY_ATTEMPTS` |
 | GET (auth) | `/auth/me` | | 200 `{ id, name, slug, email }` | 401 `UNAUTHORIZED` |
 
 Rules: password at least 6 characters; `slug` is 3-30 lowercase English letters, digits or `-`.
+
+Limits per 15 minutes, counted by the visitor's IP address (`server/loginLimits.js`): 5 failed logins for one
+email, 20 failed logins for all emails, 10 sign ups. A 429 answer has a `Retry-After` header with the seconds
+left; the client shows it in minutes.
 
 ## Public booking (no login)
 

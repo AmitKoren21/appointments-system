@@ -17,7 +17,7 @@ A migration is a numbered SQL file with one change to the tables (`002_opening_h
 
 To change the tables:
 
-1. Add a file with the next number, e.g. `007_short_name.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
+1. Add a file with the next number, e.g. `008_short_name.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
 2. Run `pnpm db:migrate`.
 3. Add a new table to `TABLES` in `server/initDb.js`, and update this file.
 
@@ -164,8 +164,20 @@ Indexes: `(business_id, start_time)` for the daily list, `(employee_id, start_ti
 The length and price are saved in the appointment, so editing a service doesn't change appointments already booked.
 Migration 006 added `price` and filled it for the existing appointments with the price of their service at that moment.
 
+### rate_limits
+Counters of recent login and sign up attempts. Not connected to the other tables. The package
+`rate-limiter-flexible` reads and writes it, and decides the columns (see `server/loginLimits.js`).
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| key | VARCHAR(255) PK | `login:<ip>:<email>`, `login_ip:<ip>` or `signup_ip:<ip>` |
+| points | INTEGER | attempts in the current window |
+| expire | BIGINT | when the window ends, milliseconds since 1970 |
+
+Rows whose window is over are deleted at the next successful login. Migration 007 creates the table empty.
+
 ### schema_migrations
-Written by `server/migrate.js`. The only table that isn't part of the app's data.
+Written by `server/migrate.js`. Like `rate_limits`, it isn't part of the business data.
 
 | Column | Type | Notes |
 | --- | --- | --- |

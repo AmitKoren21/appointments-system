@@ -43,6 +43,7 @@ package.json, pnpm-lock.yaml, pnpm-workspace.yaml   shared: one install, scripts
 server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never committed)
 server/server.js         entry point: middleware, routes, serves client/dist/
 server/auth.js           createToken, requireAuth middleware
+server/loginLimits.js    countLogin, clearFailedLogins, countSignup: limit on login and sign up attempts
 server/booking.js        createAppointment, changeAppointment: transaction + overlap check (core logic)
 server/slots.js          findAvailableSlots: free start times per employee (the main algorithm)
 server/calendar.js       getCalendar: appointments and blocked times of a day or a week (calendar tab)

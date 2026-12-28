@@ -14,6 +14,15 @@ function setUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
 
+// An Error with the Hebrew text of the server's error code. The code is kept in err.code.
+function createError(res, code) {
+  // Sent in seconds with TOO_MANY_ATTEMPTS; the other messages don't use it
+  const minutes = Math.ceil(Number(res.headers.get('Retry-After')) / 60);
+  const err = new Error(code ? t(`errors.${code}`, { minutes }) : t('common.error'));
+  err.code = code;
+  return err;
+}
+
 // Send a request to the server and return the response. On error, throw it with Hebrew text.
 // Adds the login token to every request.
 async function api(url, options = {}) {
@@ -29,7 +38,7 @@ async function api(url, options = {}) {
     clearToken();
     onUnauthorized();
   }
-  if (!res.ok) throw new Error(data.error ? t(`errors.${data.error}`) : t('common.error'));
+  if (!res.ok) throw createError(res, data.error);
   return data;
 }
 

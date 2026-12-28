@@ -38,20 +38,22 @@
 - Employees: list, active/inactive, which services each one gives, a setup step, and choosing the
   employee when booking. Overlap check and lock per employee
 - Working hours per employee and days off, limiting every booking
+- Free-slot algorithm (`server/slots.js`, `GET /api/public/:slug/slots`): the free start times for a service
+  and a date, per employee
+- Booking page shows the free times: the customer picks service → employee → date → a free time
 
 ## Next (in this order)
 
-1. **Free-slot algorithm:** for a service + date, list available start times per employee
-   (the main algorithm for the defense).
-2. **Promised in the project proposal**, small features after the algorithm:
+1. **Promised in the project proposal**, small features after the algorithm:
    - **Change an appointment** (time, service or employee), with the same checks as a new booking.
    - **Edit a service** (name, duration, price).
    - **Customer's appointment history** on the business screen.
-3. **Booking page uses slots:** customer picks service → date → a slot (and optionally an employee).
-4. **Business calendar:** daily and weekly view per employee.
-5. **Reports:** income per month, popular services, cancellation rate, load per employee.
-6. **Hardening:** login rate limit (see backend rules).
-7. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
+2. **Free times for the business:** the proposal also promises the search to the business, so the new
+   appointment form can use it too (to confirm with the user).
+3. **Business calendar:** daily and weekly view per employee.
+4. **Reports:** income per month, popular services, cancellation rate, load per employee.
+5. **Hardening:** login rate limit (see backend rules).
+6. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
    (`nowDateTime()` in `server/dateTime.js`) uses Israel time, because it reads the server clock.
 
 ## Possible extensions (only if time allows)

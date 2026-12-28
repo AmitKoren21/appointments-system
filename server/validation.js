@@ -18,6 +18,19 @@ function isValidPhone(phone) {
   return /^0\d{8,9}$/.test(phone);
 }
 
+// Reads and checks the customer fields from a request, for the customers tab and the booking form.
+// Returns { full_name, phone, email }, or { error } with the reason
+function readCustomer(body) {
+  const full_name = String(body.full_name || '').trim();
+  const phone = normalizePhone(body.phone);
+  const email = String(body.email || '').trim() || null;
+  if (!full_name || !phone) return { error: 'CUSTOMER_FIELDS_REQUIRED' };
+  if (full_name.length > MAX_NAME_LENGTH) return { error: 'NAME_TOO_LONG' };
+  if (!isValidPhone(phone)) return { error: 'PHONE_INVALID' };
+  if (email && email.length > MAX_EMAIL_LENGTH) return { error: 'EMAIL_TOO_LONG' };
+  return { full_name, phone, email };
+}
+
 // Simple email shape: text@text.text with no spaces (the full email standard is far more complex)
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || ''));
@@ -78,6 +91,7 @@ module.exports = {
   isValidId,
   normalizePhone,
   isValidPhone,
+  readCustomer,
   isValidEmail,
   isValidDate,
   isValidDateTime,

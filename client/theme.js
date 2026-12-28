@@ -49,6 +49,15 @@ const theme = createTheme({
         sizeSmall: { minHeight: 32, paddingInline: 12 }, // buttons inside table rows
       },
     },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          minHeight: 44, // the same as a button
+          color: COLORS.accent,
+          '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: COLORS.accent, color: COLORS.surface },
+        },
+      },
+    },
     MuiCard: {
       defaultProps: { variant: 'outlined' },
       styleOverrides: {
@@ -59,6 +68,7 @@ const theme = createTheme({
       },
     },
     MuiTextField: { defaultProps: { size: 'small' } },
+    MuiPickersTextField: { defaultProps: { size: 'small' } }, // the date and time pickers' own field
     MuiInputBase: { styleOverrides: { input: { fontSize: '1rem' } } }, // 16px stops iOS zoom
     MuiTableCell: {
       styleOverrides: {

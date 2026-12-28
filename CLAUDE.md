@@ -24,7 +24,8 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
 
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
-- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript)
+- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates and hours
+  are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`)
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
 - In production one Express server serves the API and the built client from `client/dist/`
@@ -42,6 +43,7 @@ server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never
 server/server.js         entry point: middleware, routes, serves client/dist/
 server/auth.js           createToken, requireAuth middleware
 server/booking.js        createAppointment: transaction + overlap check (core logic)
+server/slots.js          findAvailableSlots: free start times per employee (the main algorithm)
 server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
 server/workingHours.js   working hours and days off per employee: read, save, check that a booking fits
@@ -67,6 +69,7 @@ client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFee
 client/api.js            api() fetch helper and login token, shared by both pages
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
 client/employees.js      which employees can be booked for a service (both booking forms)
+client/useSlots.js        hook: loads the free times for a service on a date (booking page)
 client/bookingHours.js   text with the hours a customer can book on a date (booking page)
 client/useSending.js     hook: disables a button while its request runs, shows errors
 client/locales/he.js     ALL user-facing text (Hebrew), read through t() in client/i18n.js
@@ -92,6 +95,7 @@ client/dist/             build output (not committed)
 - Plain JavaScript only (JSX allowed in `.jsx` files): no TypeScript or automated tests (decided with
   the user). The client uses React + MUI (decided with the user, see `docs/CHALLENGES.md` #24);
   Vite with `@vitejs/plugin-react` is the client tooling (#21).
+- Use an existing MUI component before writing our own (see `.claude/rules/general.md`).
 - Add a dependency only when it clearly saves work, and say why.
 - Before building a feature, check `docs/ROADMAP.md` for the agreed scope and decisions.
 - After a change that affects behavior, update the matching file in `docs/`.

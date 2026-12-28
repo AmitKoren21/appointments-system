@@ -64,4 +64,7 @@ paths:
   The palette is Teal, chosen to suit all business types.
 - Change the look of an MUI component for the whole app in `theme.components`, not in every `sx`.
 - In MUI 9 layout props go in `sx` (`<Stack sx={{ alignItems: 'center' }}>`), not as props.
-- Reuse MUI components and `PageHeader` / `ListTable` before writing new ones.
+- Look for an MUI component first (see "Use an existing component" in `general.md`), then reuse ours
+  (`PageHeader`, `ListTable`, `PickerField`). Write a new one only when neither fits.
+- Dates and times are chosen with `PickerField` (MUI X `DatePicker` / `TimePicker`), never with
+  `<input type="date">` or `<input type="time">`.

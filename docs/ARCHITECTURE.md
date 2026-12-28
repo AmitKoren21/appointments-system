@@ -107,6 +107,36 @@ week of open days with the same shape, so one function, `fitsWeek()` in `server/
 - The booking page shows the hours for the chosen employee and date (`client/bookingHours.js`). This is only
   a hint; the server makes the decision.
 
+## Free slots
+
+`findAvailableSlots(businessId, serviceId, date)` in `server/slots.js` returns the times that can be booked for a
+service on a date, for each employee who gives it. For every employee:
+
+1. `findWorkRange()`: the time inside both the opening hours and the employee's own hours, from now on if the date
+   is today. A closed day, a day off or a past date gives no slots.
+2. `getAppointments()`: the employee's scheduled appointments on that date, sorted by start time.
+3. `findGaps()`: one pass finds the free gaps before, between and after the appointments.
+4. `findSlotsInGap()`: in each gap, a start time every `SLOT_MINUTES = 15` minutes (at :00, :15, :30, :45) while the
+   service still ends inside the gap.
+
+Example: work 09:00-14:00, appointments 10:00-10:45 and 12:00-12:30, a 45-minute service. The gaps are 09:00-10:00,
+10:45-12:00 and 12:30-14:00, so the slots are 09:00, 09:15 · 10:45, 11:00, 11:15 · 12:30, 12:45, 13:00, 13:15.
+
+Complexity: O(n + k) per employee, where n is the employee's appointments that day and k the slots returned. If the
+database has to sort the appointments instead of reading them in order from the index on `(employee_id, start_time)`,
+the sort adds O(n log n).
+
+The search takes no lock, because it only shows times. `createAppointment()` checks everything again when booking,
+so a slot that was taken in the meantime is refused with `APPOINTMENT_OVERLAP`.
+
+On the booking page the customer chooses one of these times instead of typing an hour. `useSlots()` loads them when
+the service or the date changes, and `TimeSlotPicker` shows the times of the chosen employee as MUI toggle buttons:
+
+- The answer has all the employees, so changing the employee needs no new request.
+- An answer is used only for the service and date it was asked for, so a slow old answer can't replace a newer one.
+- The chosen time counts only while it is in the list. After a refused booking the list loads again; if the time
+  was taken it is gone from the list, and the customer has to choose another.
+
 ## Setup of a new business
 
 After sign up, `Dashboard` opens `SetupWizard` instead of the tabs: opening hours, services, employees,
@@ -163,6 +193,7 @@ book.jsx  -> AppProviders -> BookingPage
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
 | `dates.js` | `today()`, `formatTime()`, `formatDate()` |
 | `employees.js` | Which employees can be booked for a service, used by both booking forms |
+| `useSlots.js` | Hook that loads the free times for a service on a date, for the booking page |
 | `bookingHours.js` | Text with the hours that can be booked for an employee on a date |
 | `components/*.jsx` | One component per screen or reusable part (`PageHeader`, `ListTable`) |
 

@@ -89,7 +89,7 @@ async function refuse(client, status, error) {
 
 // Books an appointment if the employee is free at that time.
 // Pass either customerId (existing customer) or newCustomer: { fullName, phone }
-// (public booking page - the customer is saved only if the booking succeeds).
+// (booking page, or "new customer" on the business screen - the customer is saved only if the booking succeeds).
 // startTime must already be a valid "YYYY-MM-DD HH:MM" (checked by the route).
 // Returns { appointment } on success, or { error, status } if it can't be booked.
 async function createAppointment({ businessId, employeeId, customerId, newCustomer, serviceId, startTime, notes }) {
@@ -130,4 +130,4 @@ async function createAppointment({ businessId, employeeId, customerId, newCustom
   }
 }
 
-module.exports = { createAppointment };
+module.exports = { createAppointment, getServiceDuration };

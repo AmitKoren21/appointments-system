@@ -5,11 +5,13 @@ import {
 } from '@mui/material';
 import { api } from '../api.js';
 import { getHoursText } from '../bookingHours.js';
-import { formatDate, formatTime, SLOT_SECONDS, today } from '../dates.js';
+import { formatDate, formatTime, today } from '../dates.js';
 import { getDefaultEmployeeId, getServiceEmployees } from '../employees.js';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
+import useSlots from '../useSlots.js';
 import PageHeader from './PageHeader.jsx';
+import TimeSlotPicker from './TimeSlotPicker.jsx';
 
 // The business slug is the last part of the address, e.g. /book/demo -> "demo"
 const slug = location.pathname.split('/').filter(Boolean).pop();
@@ -41,6 +43,7 @@ function BookingPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [successText, setSuccessText] = useState(''); // not empty = show the success card
   const [isSending, send] = useSending();
+  const freeTimes = useSlots(slug, form.service_id, form.date);
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   // Choosing a service also chooses the employee, if only one gives it
@@ -59,14 +62,33 @@ function BookingPage() {
       .catch((err) => setLoadError(err.message));
   }, []);
 
-  // Send the booking and show the confirmation
+  // The free times of the chosen employee, or null while they load
+  const employee = business?.employees.find((e) => e.id === form.employee_id);
+  const slots = freeTimes.employees && (freeTimes.employees.find((e) => e.id === form.employee_id)?.slots ?? []);
+  // The chosen time counts only while it is free: after another date or employee is chosen, or after
+  // someone else took it, it is no longer in the list and the customer has to choose again
+  const time = slots?.includes(form.time) ? form.time : '';
+  const slotsHint = form.employee_id && form.date ? freeTimes.error : t('booking.chooseFirst');
+
+  // Send the booking. If it is refused, load the free times again: maybe the time was just taken.
+  const book = async () => {
+    try {
+      return await api(`/api/public/${encodeURIComponent(slug)}/appointments`, {
+        method: 'POST',
+        body: JSON.stringify({ ...form, start_time: `${form.date} ${time}` }),
+      });
+    } catch (err) {
+      freeTimes.reload();
+      throw err;
+    }
+  };
+
+  // Check that a time was chosen, book, and show the confirmation
   const submit = (e) => {
     e.preventDefault();
     send(async () => {
-      const appointment = await api(`/api/public/${encodeURIComponent(slug)}/appointments`, {
-        method: 'POST',
-        body: JSON.stringify({ ...form, start_time: `${form.date} ${form.time}` }),
-      });
+      if (!time) throw new Error(t('booking.timeRequired')); // buttons have no HTML "required"
+      const appointment = await book();
       const service = business.services.find((s) => s.id === form.service_id);
       setSuccessText(t('booking.successText', {
         service: service ? service.name : '',
@@ -85,8 +107,7 @@ function BookingPage() {
 
   const ltr = { htmlInput: { dir: 'ltr' } };
 
-  // Text under the date and time: when the chosen employee (or the business) can be booked on that date
-  const employee = business?.employees.find((e) => e.id === form.employee_id);
+  // Text under the date: when the chosen employee (or the business) can be booked on that date
   const hoursText = business ? getHoursText(business.opening_hours, employee, form.date) : '';
 
   return (
@@ -115,17 +136,12 @@ function BookingPage() {
                     <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>
                   ))}
                 </TextField>
-                <Stack direction="row" spacing={1.5}>
-                  <TextField
-                    type="date" label={t('booking.date')} name="date" value={form.date} onChange={update} required fullWidth
-                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today() } }}
-                  />
-                  <TextField
-                    type="time" label={t('booking.time')} name="time" value={form.time} onChange={update} required fullWidth
-                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: SLOT_SECONDS } }}
-                  />
-                </Stack>
+                <TextField
+                  type="date" label={t('booking.date')} name="date" value={form.date} onChange={update} required fullWidth
+                  slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today() } }}
+                />
                 {hoursText && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{hoursText}</Typography>}
+                <TimeSlotPicker slots={slots} value={time} onChange={(slot) => setForm({ ...form, time: slot })} hint={slotsHint} />
                 <TextField label={t('booking.fullName')} name="full_name" value={form.full_name} onChange={update} required autoComplete="name" />
                 <TextField
                   label={t('booking.phone')} name="phone" type="tel" value={form.phone} onChange={update} required

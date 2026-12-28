@@ -173,4 +173,4 @@ async function findAvailableSlots(businessId, serviceId, date, appointment = nul
   };
 }
 
-module.exports = { findAvailableSlots };
+module.exports = { MINUTES_PER_DAY, findWorkRange, findAvailableSlots };

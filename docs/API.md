@@ -87,6 +87,16 @@ keeps the existing appointments.
 `weekday` is 0-6 (0 = Sunday), times are `"HH:MM"`. PUT replaces the whole week: a day that isn't
 sent is closed. An empty list from GET means the hours were never set, and bookings aren't limited.
 
+## Calendar (auth)
+
+| Method | Path | Body | Success | Errors |
+| --- | --- | --- | --- | --- |
+| GET | `/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD` | | 200 `{ appointments, blocked_times }` for all the employees | `DATE_REQUIRED`, `DATE_INVALID`, `DATE_RANGE_INVALID` (`to` before `from`, or more than 7 days) |
+
+Both dates are included. `appointments` has the scheduled appointments only, with the same fields as `GET /appointments`.
+`blocked_times` is `[{ employee_id, date, start_time, end_time, reason }]`, the times when the employee can't be booked.
+`reason` is `not_working` (closed, or outside the employee's hours), `break` or `day_off`; `end_time` may be `"24:00"`.
+
 ## Appointments (auth)
 
 | Method | Path | Body | Success | Errors |

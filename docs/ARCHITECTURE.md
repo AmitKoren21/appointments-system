@@ -98,6 +98,25 @@ same. It uses the same `checkBooking()` as a new booking, so the two can't have 
 The dialog asks `GET /api/appointments/:id/slots` for the free times. It runs the same algorithm, but ignores the
 appointment itself, and adds its current time wherever it still fits, even if it isn't one of the round times.
 
+## Business calendar
+
+The calendar tab shows a day with a column for each employee, or a week of one employee. `getCalendar()` in
+`server/calendar.js` returns everything for the shown dates in one answer:
+
+- The scheduled appointments. Cancelled ones aren't shown, because their time is free and may be booked again.
+- The blocked times of each employee (`findBlockedTimes()`): outside the working hours, breaks and days off. It uses
+  `findWorkRange()` of the free-slot search, so the calendar and the offered times follow the same rules.
+
+It runs six queries, whatever the number of employees and dates. Weekly breaks are turned into dates in SQL with
+`generate_series`. For each employee and date the blocked times take O(b), where b is the number of breaks.
+
+In the client, `CalendarTab` loads the data and `CalendarGrid` draws it with `react-big-calendar`. Only `CalendarGrid`
+works with `Date` objects; the rest keeps our text dates. A click on an appointment opens `AppointmentDetailsDialog`, and
+from there the same change dialog and cancellation as in the appointments tab. An appointment in a blocked time
+(booked before the break or the day off was added) is orange (`findConflict()`).
+
+The calendar loads again when the dates change, after every change on the screen, and each time its tab opens.
+
 ## Editing a service
 
 An appointment saves what was agreed when it was booked: its end time (so its length) and its price. Editing a service
@@ -219,7 +238,7 @@ Each page has a tiny entry file that draws one top component inside `<div id="ro
 
 ```
 main.jsx  -> AppProviders -> BusinessApp -> AuthScreen  (no token)
-                                         -> Dashboard   (logged in) -> AppointmentsTab, CustomersTab, ServicesTab, EmployeesTab, OpeningHoursTab
+                                         -> Dashboard   (logged in) -> CalendarTab, AppointmentsTab, CustomersTab, ServicesTab, EmployeesTab, OpeningHoursTab
                                                          or SetupWizard (after sign up)
 book.jsx  -> AppProviders -> BookingPage
 ```
@@ -231,7 +250,8 @@ book.jsx  -> AppProviders -> BookingPage
 | `feedback.jsx` | `FeedbackProvider` + `useFeedback()`: `showMessage(text, type)` shows a Snackbar, `confirm(text, label)` opens a Dialog and returns a Promise of true/false |
 | `useSending.js` | Hook for every form: disables the button while the request runs and turns errors into a red message |
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
-| `dates.js` | `today()`, `formatTime()`, `formatDate()`, `hasPassed()` |
+| `dates.js` | `today()`, `formatTime()`, `formatDate()`, `addDays()`, `hasPassed()` |
+| `useCancelAppointment.js` | Hook that cancels an appointment after confirmation, for the day table and the calendar |
 | `employees.js` | Which employees can be booked for a service, used by the booking forms and the change dialog |
 | `useSlots.js` | Hook that loads the free times for a service and an employee on a date, for the booking forms and the change dialog |
 | `bookingHours.js` | Text with the hours that can be booked for an employee on a date |

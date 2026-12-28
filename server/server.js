@@ -9,6 +9,7 @@ const customersRouter = require('./routes/customers');
 const servicesRouter = require('./routes/services');
 const employeesRouter = require('./routes/employees');
 const appointmentsRouter = require('./routes/appointments');
+const calendarRouter = require('./routes/calendar');
 const openingHoursRouter = require('./routes/openingHours');
 
 const app = express();
@@ -35,6 +36,7 @@ app.use('/api/customers', customersRouter);
 app.use('/api/services', servicesRouter);
 app.use('/api/employees', employeesRouter);
 app.use('/api/appointments', appointmentsRouter);
+app.use('/api/calendar', calendarRouter);
 app.use('/api/opening-hours', openingHoursRouter);
 
 // General error handler.

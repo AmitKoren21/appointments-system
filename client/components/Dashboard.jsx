@@ -7,6 +7,7 @@ import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import PageHeader from './PageHeader.jsx';
 import AppointmentsTab from './AppointmentsTab.jsx';
+import CalendarTab from './CalendarTab.jsx';
 import CustomersTab from './CustomersTab.jsx';
 import EmployeesTab from './EmployeesTab.jsx';
 import ServicesTab from './ServicesTab.jsx';
@@ -15,7 +16,7 @@ import OpeningHoursTab from './OpeningHoursTab.jsx';
 import SetupReminder from './SetupReminder.jsx';
 import SetupWizard from './SetupWizard.jsx';
 
-const TAB_NAMES = ['appointments', 'customers', 'services', 'employees', 'hours'];
+const TAB_NAMES = ['calendar', 'appointments', 'customers', 'services', 'employees', 'hours'];
 
 // Tabs drawn on the dark header: white text, white underline
 const tabsStyle = {
@@ -78,6 +79,12 @@ function Dashboard({ isNewBusiness, onLogout }) {
           />
           {business && <BookingLinkBar slug={business.slug} />}
           {/* All tabs stay mounted (only hidden), so a half-filled form survives switching tabs */}
+          <Box hidden={tab !== 'calendar'}>
+            <CalendarTab
+              isShown={tab === 'calendar'} services={services} employees={employees} openingHours={openingHours}
+              version={version} onChange={refresh}
+            />
+          </Box>
           <Box hidden={tab !== 'appointments'}>
             <AppointmentsTab
               slug={business?.slug} customers={customers} services={services} employees={employees}

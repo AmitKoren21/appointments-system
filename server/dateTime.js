@@ -18,10 +18,23 @@ function toMinutes(time) {
   return hours * 60 + minutes;
 }
 
+// 570 -> "09:30", the opposite of toMinutes()
+function toTime(minutes) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
+// ("2027-01-31", 1) -> "2027-02-01". A negative number goes back. The date is read and written in UTC,
+// which has no daylight saving, so no day is skipped or repeated.
+function addDays(date, days) {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
 // "2027-01-05" -> 2 (0 = Sunday). Date.UTC only finds the weekday, so time zones don't matter here.
 function getWeekday(date) {
   const [year, month, day] = date.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-module.exports = { nowDateTime, today, toMinutes, getWeekday };
+module.exports = { nowDateTime, today, toMinutes, toTime, addDays, getWeekday };

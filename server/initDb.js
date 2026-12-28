@@ -3,8 +3,8 @@ const bcrypt = require('bcryptjs');
 const pool = require('./db');
 const { BCRYPT_ROUNDS } = require('./auth');
 const { migrate } = require('./migrate');
+const { DEMO_SLUG, DEMO_EMAIL, MAYA, RON, addOpeningHours, addEmployee } = require('./demoBusiness');
 
-const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = '123456';
 // Children before parents. schema_migrations is dropped too, so all migrations run again.
 const TABLES = [
@@ -23,7 +23,7 @@ async function init() {
   const business = await pool.query(
     `INSERT INTO businesses (name, slug, email, password_hash)
      VALUES ($1, $2, $3, $4) RETURNING id`,
-    ['מספרת דוגמה', 'demo', DEMO_EMAIL, passwordHash]
+    ['מספרת דוגמה', DEMO_SLUG, DEMO_EMAIL, passwordHash]
   );
   const businessId = business.rows[0].id;
 
@@ -36,39 +36,10 @@ async function init() {
     [businessId]
   );
 
-  await pool.query(
-    `INSERT INTO employees (business_id, full_name) VALUES
-       ($1, 'מאיה אברהם'),
-       ($1, 'רון ביטון')`,
-    [businessId]
-  );
-  // Maya gives all the services, Ron only haircuts
-  await pool.query(
-    `INSERT INTO employee_services (employee_id, service_id)
-     SELECT e.id, s.id FROM employees e JOIN services s ON s.business_id = e.business_id
-     WHERE e.business_id = $1 AND (e.full_name = 'מאיה אברהם' OR s.name LIKE 'תספורת%')`,
-    [businessId]
-  );
-
-  // Open Sunday-Thursday 09:00-19:00 and Friday 09:00-14:00, closed on Saturday
-  await pool.query(
-    `INSERT INTO opening_hours (business_id, weekday, open_time, close_time) VALUES
-       ($1, 0, '09:00', '19:00'),
-       ($1, 1, '09:00', '19:00'),
-       ($1, 2, '09:00', '19:00'),
-       ($1, 3, '09:00', '19:00'),
-       ($1, 4, '09:00', '19:00'),
-       ($1, 5, '09:00', '14:00')`,
-    [businessId]
-  );
-
-  // Ron works Sunday-Wednesday 12:00-19:00. Maya has no hours of her own: she works in all the opening hours.
-  await pool.query(
-    `INSERT INTO working_hours (employee_id, weekday, open_time, close_time)
-     SELECT e.id, weekday, '12:00', '19:00' FROM employees e, generate_series(0, 3) AS weekday
-     WHERE e.business_id = $1 AND e.full_name = 'רון ביטון'`,
-    [businessId]
-  );
+  // Maya gives all the services in all the opening hours; Ron only haircuts, Sunday-Wednesday 12:00-19:00
+  await addEmployee(pool, businessId, MAYA);
+  await addEmployee(pool, businessId, RON);
+  await addOpeningHours(pool, businessId);
 
   await pool.query(
     `INSERT INTO customers (business_id, full_name, phone, email) VALUES

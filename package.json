@@ -8,6 +8,7 @@
     "build": "vite build --config client/vite.config.mjs",
     "start": "pnpm build && node server/server.js",
     "db:migrate": "node server/migrate.js",
+    "db:demo": "node server/addDemo.js",
     "db:init": "node server/initDb.js"
   },
   "dependencies": {

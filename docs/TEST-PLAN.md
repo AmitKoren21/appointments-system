@@ -169,6 +169,20 @@ These run in the terminal, so the messages are in English.
 | Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |
 | Start over | `pnpm db:init` | All migrations run, then `Database created successfully`; the demo login works |
 
+## Demo data (`pnpm db:demo`)
+
+Run these last, or run `pnpm db:init` afterwards: the other tests expect an almost empty demo business.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Fill the demo | After `pnpm db:init` → `pnpm db:demo` | `Added to the demo business: 1 employees, 80 customers, ... appointments`; the תורים tab is full on working days, 4 weeks back and ahead |
+| Old demo business | A database from before the employees → `pnpm db:migrate` → `pnpm db:demo` | 3 employees added; the employee named after the business and their appointments are unchanged |
+| Run again | `pnpm db:demo` once more | `0 employees, 0 customers, 0 appointments` |
+| Other businesses | Sign up a second business, add a customer and an appointment → `pnpm db:demo` | Nothing changed in the second business |
+| Taken time | `/book/demo`: book מאיה at a time she already has a scheduled appointment | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה" |
+| Tables not updated | `pnpm db:demo` before `pnpm db:migrate` on an old database | `Failed to add demo data, nothing was changed: relation "employees" does not exist` |
+| No demo business | A database with only real businesses → `pnpm db:demo` | `Failed to add demo data, nothing was changed: there is no demo business (link name "demo")` |
+
 ## Dev server and build (Vite)
 
 | Test | Steps | Expected |

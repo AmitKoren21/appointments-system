@@ -2,6 +2,8 @@
 paths:
   - "server/db/**/*"
   - "server/initDb.js"
+  - "server/addDemo.js"
+  - "server/demoBusiness.js"
   - "server/migrate.js"
   - "server/db.js"
 ---
@@ -51,6 +53,10 @@ paths:
   with a few services, customers and employees (and working hours once that table exists),
   so the app can be shown right away.
 - Seed customers' phones are stored as digits only.
+
+- `pnpm db:demo` (`server/addDemo.js`) adds employees, customers and weeks of appointments to the demo
+  business. It must never delete or update a row, or touch another business: the user's database also
+  holds a real business.
 
 ## After a schema change
 

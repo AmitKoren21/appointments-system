@@ -23,4 +23,11 @@ function getWeekday(value) {
   return new Date(y, m - 1, d).getDay();
 }
 
-export { today, formatTime, formatDate, getWeekday };
+// Is this moment ("2027-01-05 10:30:00") already over? Both texts have the same format, so they compare as text.
+function hasPassed(value) {
+  const d = new Date();
+  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return String(value).slice(0, 16) <= `${today()} ${time}`;
+}
+
+export { today, formatTime, formatDate, getWeekday, hasPassed };

@@ -51,14 +51,14 @@ even confirm the existence of another business's records: they answer 404. `empl
 
 ## Booking and the overlap check
 
-All bookings, from the business screen and from the public page, go through
+All new bookings, from the business screen and from the public page, go through
 `createAppointment()` in `server/booking.js`:
 
 1. `BEGIN` a transaction.
 2. `pg_advisory_xact_lock(employeeId)`: only one booking per employee runs at a time, so two
    customers who pick the same slot at the same moment can't both succeed. Bookings with other
    employees don't wait. The lock is released automatically at `COMMIT` / `ROLLBACK`.
-3. Read the service duration (only from this business's services).
+3. Read the length and price of the service (only from this business's services).
 4. Check the employee (`checkEmployee()`): belongs to this business, is active, and gives the service.
 5. Check the opening hours (`isInsideOpeningHours()` in `server/openingHours.js`): the whole
    appointment must fit between opening and closing of that weekday. No hours set = no limit.
@@ -70,16 +70,39 @@ All bookings, from the business screen and from the public page, go through
 8. For the public page only: find the customer by `(business_id, phone)` or create them
    (`INSERT ... ON CONFLICT DO UPDATE`). This happens after the overlap check, so a failed booking
    doesn't leave a new customer behind.
-9. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
+9. Insert the appointment with `end_time = start_time + duration` and the price of the service, then `COMMIT`.
 
-Steps 3, 4 and 7-9 are small helpers in the same file (`getServiceDuration()`, `checkEmployee()`, `hasOverlap()`,
-`upsertCustomer()`, `insertAppointment()`), so `createAppointment()` reads as the list above.
+The steps are small helpers in the same file (`getLengthAndPrice()`, `checkEmployee()`, `hasOverlap()`,
+`upsertCustomer()`, `insertAppointment()`), and steps 4-7, with the check that the time hasn't passed, are together in `checkBooking()`, so `createAppointment()` reads as the list above.
 It never touches `req`/`res`: it returns `{ appointment }` or `{ error, status }`, and the route
 turns that into the HTTP answer.
 
 Complexity: with an index on `(employee_id, start_time)`, the overlap query checks only that
 employee's appointments around the requested time: about O(log n + k), where n is the number of
 appointments and k the rows checked near the requested time.
+
+## Changing an appointment
+
+`changeAppointment()` in `server/booking.js` changes the service, employee, time or notes. The customer stays the
+same. It uses the same `checkBooking()` as a new booking, so the two can't have different rules:
+
+1. Lock the appointment's row (`SELECT ... FOR UPDATE`), so two changes of the same appointment, or a change and a
+   cancellation, wait for each other. A cancelled appointment, or one that already ended, is refused.
+2. Lock the calendar of the employee it moves to, like a new booking.
+3. Find the length and price (`getLengthAndPrice()`): with the same service the appointment keeps its own; another
+   service brings its current ones.
+4. `checkBooking()`, without counting the appointment itself as an overlap. If only the notes changed, the checks are
+   skipped: the time was already approved, and a day off added since shouldn't block a note.
+5. `UPDATE` and `COMMIT`. A refused change leaves the appointment as it was.
+
+The dialog asks `GET /api/appointments/:id/slots` for the free times. It runs the same algorithm, but ignores the
+appointment itself, and adds its current time wherever it still fits, even if it isn't one of the round times.
+
+## Editing a service
+
+An appointment saves what was agreed when it was booked: its end time (so its length) and its price. Editing a service
+changes only the bookings from now on; existing appointments, and later the reports, keep their values. The name is not
+copied, so a corrected name shows everywhere.
 
 ## Employees
 
@@ -208,9 +231,9 @@ book.jsx  -> AppProviders -> BookingPage
 | `feedback.jsx` | `FeedbackProvider` + `useFeedback()`: `showMessage(text, type)` shows a Snackbar, `confirm(text, label)` opens a Dialog and returns a Promise of true/false |
 | `useSending.js` | Hook for every form: disables the button while the request runs and turns errors into a red message |
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
-| `dates.js` | `today()`, `formatTime()`, `formatDate()` |
-| `employees.js` | Which employees can be booked for a service, used by both booking forms |
-| `useSlots.js` | Hook that loads the free times for a service and an employee on a date, for both booking forms |
+| `dates.js` | `today()`, `formatTime()`, `formatDate()`, `hasPassed()` |
+| `employees.js` | Which employees can be booked for a service, used by the booking forms and the change dialog |
+| `useSlots.js` | Hook that loads the free times for a service and an employee on a date, for the booking forms and the change dialog |
 | `bookingHours.js` | Text with the hours that can be booked for an employee on a date |
 | `components/*.jsx` | One component per screen or reusable part (`PageHeader`, `ListTable`) |
 

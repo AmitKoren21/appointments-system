@@ -42,7 +42,7 @@ package.json, pnpm-lock.yaml, pnpm-workspace.yaml   shared: one install, scripts
 server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never committed)
 server/server.js         entry point: middleware, routes, serves client/dist/
 server/auth.js           createToken, requireAuth middleware
-server/booking.js        createAppointment: transaction + overlap check (core logic)
+server/booking.js        createAppointment, changeAppointment: transaction + overlap check (core logic)
 server/slots.js          findAvailableSlots: free start times per employee (the main algorithm)
 server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
@@ -70,7 +70,7 @@ client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFee
 client/api.js            api() fetch helper and login token, shared by both pages
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
 client/employees.js      which employees can be booked for a service (both booking forms)
-client/useSlots.js        hook: loads the free times for a service on a date (both booking forms)
+client/useSlots.js        hook: loads the free times for a service on a date (booking forms, change dialog)
 client/bookingHours.js   text with the hours a customer can book on a date (booking page)
 client/useSending.js     hook: disables a button while its request runs, shows errors
 client/locales/he.js     ALL user-facing text (Hebrew), read through t() in client/i18n.js
@@ -84,8 +84,10 @@ client/dist/             build output (not committed)
 - **Businesses log in; customers don't.** Customers book on `/book/<slug>` with full name + phone.
   The phone (digits only) identifies a customer within a business.
 - **No overlapping appointments** per employee; two employees can be booked at the same time. All
-  bookings go through `createAppointment()` in `server/booking.js`, which locks the employee's
+  bookings go through `createAppointment()` (and changes through `changeAppointment()`) in `server/booking.js`, which locks the employee's
   calendar inside a transaction.
+- **An appointment keeps what was agreed**: its end time and price are saved in it, so editing a service never
+  changes appointments already booked.
 - **Errors are codes, not text.** The server returns `{ error: 'SOME_CODE' }`; the client translates
   it with `t('errors.SOME_CODE')`.
 

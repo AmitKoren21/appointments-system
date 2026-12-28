@@ -153,6 +153,25 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 | Double click | Double-click קבע תור quickly | One appointment is created, no "השעה הזו תפוסה" message; the button is grey while sending |
 | Error stays | קבע תור without choosing a time, and wait 10 seconds | "יש לבחור שעה מהרשימה" is still shown (a success message hides after 4 seconds) |
 
+## Changing an appointment
+
+Run after `pnpm db:init`. 2027-01-05 is a Tuesday. Book דנה כהן for "תספורת נשים" (45 minutes, ₪120) with מאיה on that date at 09:45.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Open | תורים tab, 05/01/2027, שינוי in the row | "שינוי התור של דנה כהן" with the current details; `09:45` is chosen and is in the free times. Under the service: "התור שומר על המחיר והמשך שנקבעו לו: 120 ₪, 45 דק'" |
+| Move | Choose `11:15` → שמירת השינוי | Green "התור עודכן"; the row shows 11:15–12:00, and 09:45 is free again |
+| Another day | Choose another date and a time | The day table moves to that date and shows the appointment |
+| Another service | Choose "צבע" | "המחיר והמשך יתעדכנו לפי השירות החדש: 250 ₪, 90 דק'"; after saving, the row shows ₪250 and 90 minutes |
+| Another employee | Choose רון and one of his times | The appointment moves to רון, and the time is free at מאיה |
+| No time | Choose a date on which the time isn't free → שמירת השינוי | "יש לבחור שעה מהרשימה" |
+| Taken in the meantime | Choose a time, book it on `/book/demo` in another window, then שמירת השינוי | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the time disappears, the appointment stays at its old time |
+| Only the notes | Add a day off for the employee on that date, then change only the notes | "התור עודכן"; the appointment stays at its time |
+| Cancelled in the meantime | Open the dialog, cancel the appointment in another window, then save | "התור כבר בוטל, ולכן אי אפשר לשנות אותו" |
+| Ended appointment | A past day with appointments (`pnpm db:demo`) | Grey "הסתיים" and no שינוי button. PUT `/api/appointments/:id` (API) answers 409 `APPOINTMENT_ENDED` ("התור כבר הסתיים, ולכן אי אפשר לשנות אותו") |
+| Data separation | A second business: PUT `/api/appointments/1`, GET `/api/appointments/1/slots?service_id=1&date=2027-01-05` | 404 `APPOINTMENT_NOT_FOUND` |
+| Phone width | Open the dialog at 360px | Full screen, no sideways scroll |
+
 ## Public booking page (`/book/demo`)
 
 | Test | Steps | Expected |
@@ -184,6 +203,13 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 | Search | Type part of a name or phone | List filters |
 | Delete customer | Delete one with appointments | Customer and their appointments are gone |
 | Add service | Name, duration, price | Appears in the list and in the booking forms |
+| Edit service | עריכה on "תספורת נשים", 60 minutes and ₪150 → שמור | Green "השירות עודכן"; the list and the booking forms show the new values |
+| Edited service, old appointment | After the row above, look at an appointment booked before it, and move it to another time | Still ₪120 and 45 minutes, before and after the move. A new booking gets ₪150 and 60 minutes |
+| Edit service, bad price (API) | PUT `/api/services/1` with `{"name":"א","duration_minutes":30,"price":-1}` | 400 `SERVICE_FIELDS_INVALID` ("יש למלא שם, משך חיובי ומחיר תקין") |
+| Service of another business (API) | A second business: PUT `/api/services/1` | 404 `SERVICE_NOT_FOUND` ("השירות לא נמצא") |
+| Customer history | לקוחות tab: היסטוריה on a customer with appointments | "היסטוריית התורים של ..." with all the appointments, newest first: "מתוכנן", "הסתיים" or "בוטל", and the price of each one |
+| Customer without appointments | היסטוריה on a new customer | "עוד אין תורים ללקוח הזה" |
+| History of another business (API) | A second business: GET `/api/customers/1/appointments` | 404 `CUSTOMER_NOT_FOUND` ("הלקוח לא נמצא") |
 | No services | Sign up a new business, open שירותים | The list shows "עוד אין שירותים", not an empty table |
 
 ## Server robustness

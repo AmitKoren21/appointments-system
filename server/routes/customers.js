@@ -1,4 +1,4 @@
-// Customers management for the logged-in business: list, search, add, update and delete
+// Customers management for the logged-in business: list, search, add, update, delete and appointment history
 const express = require('express');
 const pool = require('../db');
 const { requireAuth } = require('../auth');
@@ -59,6 +59,29 @@ router.put('/:id', async (req, res, next) => {
     }
     next(err);
   }
+});
+
+// GET /api/customers/:id/appointments - the appointment history of a customer, newest first, also cancelled ones
+router.get('/:id/appointments', async (req, res, next) => {
+  try {
+    if (!isValidId(req.params.id)) return res.status(404).json({ error: 'CUSTOMER_NOT_FOUND' });
+    const customer = await pool.query(
+      'SELECT id FROM customers WHERE id = $1 AND business_id = $2',
+      [req.params.id, req.businessId]
+    );
+    if (customer.rowCount === 0) return res.status(404).json({ error: 'CUSTOMER_NOT_FOUND' });
+    const result = await pool.query(
+      `SELECT a.id, a.start_time, a.end_time, a.status, a.notes, a.price,
+              s.name AS service_name, e.full_name AS employee_name
+       FROM appointments a
+       JOIN services  s ON s.id = a.service_id
+       JOIN employees e ON e.id = a.employee_id
+       WHERE a.customer_id = $1 AND a.business_id = $2
+       ORDER BY a.start_time DESC, a.id DESC`,
+      [req.params.id, req.businessId]
+    );
+    res.json(result.rows);
+  } catch (err) { next(err); }
 });
 
 // DELETE /api/customers/:id - delete a customer (their appointments are deleted too)

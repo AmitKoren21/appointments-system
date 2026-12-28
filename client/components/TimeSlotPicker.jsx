@@ -1,5 +1,5 @@
 // The free times of one employee on one date, as buttons to choose from (booking page)
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Grid, ToggleButton, Typography } from '@mui/material';
 import { t } from '../i18n.js';
 
 const MAX_HEIGHT = 282; // five and a half rows: a longer day scrolls, and the cut row shows there is more
@@ -13,16 +13,15 @@ function TimeSlotPicker({ slots, value, onChange, hint }) {
       <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>{t('booking.time')}</Typography>
       {text && <Typography variant="body2" role="status" sx={{ color: 'text.secondary' }}>{text}</Typography>}
       {!text && (
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, maxHeight: MAX_HEIGHT, overflowY: 'auto' }}>
+        <Grid container spacing={1} sx={{ maxHeight: MAX_HEIGHT, overflowY: 'auto' }}>
           {slots.map((slot) => (
-            <Button
-              key={slot} variant={slot === value ? 'contained' : 'outlined'} aria-pressed={slot === value}
-              onClick={() => onChange(slot)} sx={{ minWidth: 0, px: 0 }}
-            >
-              {slot}
-            </Button>
+            <Grid key={slot} size={3}>
+              <ToggleButton value={slot} selected={slot === value} onChange={() => onChange(slot)} color="primary" fullWidth>
+                {slot}
+              </ToggleButton>
+            </Grid>
           ))}
-        </Box>
+        </Grid>
       )}
     </Box>
   );

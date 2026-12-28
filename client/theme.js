@@ -49,6 +49,15 @@ const theme = createTheme({
         sizeSmall: { minHeight: 32, paddingInline: 12 }, // buttons inside table rows
       },
     },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          minHeight: 44, // the same as a button
+          color: COLORS.accent,
+          '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: COLORS.accent, color: COLORS.surface },
+        },
+      },
+    },
     MuiCard: {
       defaultProps: { variant: 'outlined' },
       styleOverrides: {

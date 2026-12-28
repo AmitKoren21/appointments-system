@@ -130,7 +130,7 @@ The search takes no lock, because it only shows times. `createAppointment()` che
 so a slot that was taken in the meantime is refused with `APPOINTMENT_OVERLAP`.
 
 On the booking page the customer chooses one of these times instead of typing an hour. `useSlots()` loads them when
-the service or the date changes, and `TimeSlotPicker` shows the times of the chosen employee as buttons:
+the service or the date changes, and `TimeSlotPicker` shows the times of the chosen employee as MUI toggle buttons:
 
 - The answer has all the employees, so changing the employee needs no new request.
 - An answer is used only for the service and date it was asked for, so a slow old answer can't replace a newer one.

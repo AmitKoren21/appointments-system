@@ -43,5 +43,5 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | Status `Chip` | Appointments | Green "מתוכנן", outlined grey "בוטל"; a cancelled row is struck through except the chip |
 | Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |
 | Confirm `Dialog` (`feedback.jsx`) | Delete / cancel | Title "לאשר את הפעולה?", the question, "חזרה" and a red action button |
-| `TimeSlotPicker` | Booking page | Free times as a grid of four buttons per row; the chosen one is filled |
+| `TimeSlotPicker` | Booking page | Free times as MUI `ToggleButton`s, four per row; the chosen one is filled |
 | `SuccessCard` | Booking page | Green check circle, title and details |

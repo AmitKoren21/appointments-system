@@ -12,6 +12,11 @@ Add a row for each new feature.
 | Short password | Password `123` | Browser or server rejects it |
 | Log in | `demo@example.com` / `123456` | Business screen of "מספרת דוגמה" |
 | Wrong password | `demo@example.com` / `wrong` | "אימייל או סיסמה שגויים" |
+| Too many failed logins | `demo@example.com` with a wrong password 5 times, then the correct password | The 5 attempts show "אימייל או סיסמה שגויים". The next one, also with the correct password, shows "יותר מדי ניסיונות. אפשר לנסות שוב בעוד 15 דק'" without the blue hint |
+| Allowed again | Wait 15 minutes (or run `DELETE FROM rate_limits;` in the test database), log in with the correct password | Business screen opens |
+| A few mistakes | 4 wrong passwords, then the correct one, log out, 4 wrong passwords again | Never blocked: a successful login clears the failures |
+| Other business not blocked | While the demo email is blocked, log in with another business from the same computer | Its business screen opens |
+| Too many sign ups | Sign up 11 businesses within 15 minutes | The 11th shows "יותר מדי ניסיונות. אפשר לנסות שוב בעוד ... דק'" |
 | Not registered yet | Log in with `new@example.com` / `123456` → click להרשמה in the blue hint | Red "אימייל או סיסמה שגויים", blue hint "עוד לא נרשמתם? אפשר לפתוח חשבון חדש עם האימייל הזה."; the sign-up card opens with `new@example.com` already filled in, and the red message disappears |
 | Hint does not leak | Log in with `demo@example.com` / `wrong` | The same blue hint appears as for an unknown email (the server does not reveal which emails exist) |
 | Hint only after failure | Open the login card, or switch to sign up and back | No blue hint until a login fails |

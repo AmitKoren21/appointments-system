@@ -40,6 +40,15 @@ There are two kinds of users:
   signed with `JWT_SECRET`. The token holds `{ businessId }` and expires after 7 days.
 - The client keeps the token in `localStorage` and sends `Authorization: Bearer <token>` on every
   request. A 401 answer sends the user back to the login screen.
+- **Attempts are limited** (`server/loginLimits.js`, with the package `rate-limiter-flexible`). In 15 minutes one
+  IP address can fail 5 times on one email and 20 times on all emails, and can sign up 10 times. Then the
+  answer is `429 TOO_MANY_ATTEMPTS`, until the 15 minutes end.
+  - The attempt is counted before the password is checked, so requests sent together can't pass the limit. A
+    correct password cancels the count.
+  - The counters are in the table `rate_limits`, not in memory: on Vercel each request may run in another copy
+    of the server.
+  - An email is counted together with the address, so a stranger can't lock a business owner out from elsewhere.
+  - `req.ip` is the visitor's address. On Vercel it comes from `X-Forwarded-For` (`trust proxy` in `server/server.js`).
 - Customers never log in. The public routes (`/api/public/...`) don't use `requireAuth`.
 
 ## Multi-tenancy

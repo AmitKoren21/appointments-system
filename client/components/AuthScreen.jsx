@@ -46,8 +46,8 @@ function AuthScreen({ onLogin }) {
         onLogin(isSignup);
       } catch (err) {
         // The server gives the same error for "no such email" and "wrong password" (it doesn't
-        // reveal which emails exist), so after any failed login we only suggest signing up
-        setHasLoginFailed(!isSignup);
+        // reveal which emails exist), so after both we only suggest signing up
+        setHasLoginFailed(err.code === 'INVALID_CREDENTIALS');
         throw err; // useSending shows the error message
       }
     });

@@ -312,6 +312,7 @@ export const he = {
     SLUG_EXISTS: 'שם הקישור הזה כבר תפוס',
     PASSWORD_TOO_SHORT: 'הסיסמה צריכה להכיל לפחות 6 תווים',
     INVALID_CREDENTIALS: 'אימייל או סיסמה שגויים',
+    TOO_MANY_ATTEMPTS: 'יותר מדי ניסיונות. אפשר לנסות שוב בעוד {minutes} דק\'',
     UNAUTHORIZED: 'יש להתחבר מחדש',
     BUSINESS_NOT_FOUND: 'העסק לא נמצא',
     BOOKING_FIELDS_REQUIRED: 'יש למלא שירות, עובד, מועד, שם וטלפון',

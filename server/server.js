@@ -19,6 +19,11 @@ const PORT = process.env.PORT || DEFAULT_PORT;
 const MAX_BODY_SIZE = '20kb'; // no form in the app sends more than a few hundred bytes
 const CLIENT_DIR = path.join(__dirname, '..', 'client', 'dist'); // the client after "vite build"
 
+// On Vercel every request arrives through Vercel's proxy, which writes the visitor's address in the
+// X-Forwarded-For header. This makes req.ip read it; the login limit counts by req.ip.
+// Only there: anywhere else a visitor could write any address in that header and avoid the limit.
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
 app.use(express.json({ limit: MAX_BODY_SIZE })); // parse JSON request bodies
 
 // Serve the built client (pnpm start builds it first).

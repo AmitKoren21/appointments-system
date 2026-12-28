@@ -22,8 +22,8 @@ paths:
   and `MAX_EMAIL_LENGTH` 100, matching `VARCHAR(100)`; `MAX_NOTES_LENGTH` 500) and answer 400
   (`NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `NOTES_TOO_LONG`). Without the check a longer value reaches
   Postgres and fails as a 500.
-- Planned (ROADMAP "Hardening", not built yet): limit login and signup attempts per IP (a simple
-  in-memory counter is enough; answer 429 `TOO_MANY_ATTEMPTS`).
+- Login and signup attempts are limited in `server/loginLimits.js` (429 `TOO_MANY_ATTEMPTS`). Count an attempt
+  **before** checking the password. Never keep counters or other state in the server's memory: on Vercel it isn't shared.
 - Secrets only from `process.env`. Never hard-code them or print them.
 - Logs may include ids and error messages, never phone numbers, emails or passwords.
 

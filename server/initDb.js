@@ -9,7 +9,7 @@ const DEMO_PASSWORD = '123456';
 // Children before parents. schema_migrations is dropped too, so all migrations run again.
 const TABLES = [
   'appointments', 'employee_services', 'working_hours', 'days_off', 'breaks', 'employees', 'services',
-  'customers', 'opening_hours', 'businesses', 'schema_migrations',
+  'customers', 'opening_hours', 'businesses', 'rate_limits', 'schema_migrations',
 ];
 
 // Drops and recreates all tables, then adds the demo business with services, employees and their hours,

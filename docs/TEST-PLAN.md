@@ -172,6 +172,32 @@ Run after `pnpm db:init`. 2027-01-05 is a Tuesday. Book דנה כהן for "תס�
 | Data separation | A second business: PUT `/api/appointments/1`, GET `/api/appointments/1/slots?service_id=1&date=2027-01-05` | 404 `APPOINTMENT_NOT_FOUND` |
 | Phone width | Open the dialog at 360px | Full screen, no sideways scroll |
 
+## Business calendar
+
+Run after `pnpm db:init` and `pnpm db:demo`, so there are weeks of appointments.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Opens first | Log in | The יומן tab is open on today, with a column for each active employee; during the opening hours a red line shows the current time |
+| Hours without work | Go to a Tuesday | רון is grey until 12:00 and נועה from 14:00, with "לא עובד" |
+| Week | Click שבוע, choose an employee | Sunday to Saturday of that employee; Saturday is grey. "כל העובדים" isn't in the list |
+| Move | הקודם / הבא / היום, or choose a date | Moves a day in the day view and a week in the week view; the title shows the dates |
+| Day from the week | Click a date above the week | The day view of that date |
+| Break | עובדים tab: add a break to מאיה; back to יומן | A darker block with "הפסקה" in those hours |
+| Day off with an appointment | Add a day off to מאיה on a date with appointments; open that date | The column is grey and her appointments are orange. A click shows "התור נקבע לזמן שכבר לא פנוי אצל העובד: יום חופש. אפשר לשנות אותו, לבטל אותו או להשאיר." |
+| Details | Click an appointment (or Tab to it and press Enter) | "התור של ..." with date, time, service, employee, phone, price and status |
+| Change | In the details: שינוי, choose another time → שמירת השינוי | Green "התור עודכן"; the appointment is at the new time |
+| Cancel | In the details: ביטול התור, and confirm | Green "התור בוטל"; it disappears from the calendar, and is crossed out in the תורים tab |
+| Ended appointment | Click an appointment from yesterday | Grey, "הסתיים", and no שינוי button |
+| Booked by a customer | Book on `/book/demo`, then open another tab and come back to יומן | The new appointment is there |
+| Inactive employee | Deactivate an employee who has appointments | Their column is shown only on dates with appointments |
+| No employees | A new business, skip the setup | "עוד אין עובדים. אחרי שתוסיפו עובד, היומן שלו יופיע כאן." |
+| Past midnight | A business without opening hours, a 120-minute service at 23:00 | The calendar shows the whole day; the rest of the appointment is on the next day |
+| Server is down | Stop the server, click הבא | A red error message; no old appointments under the new date |
+| Bad range (API) | GET `/api/calendar?from=2027-01-03&to=2027-01-10` with the token | 400 `DATE_RANGE_INVALID` ("אפשר להציג ביומן עד שבוע אחד") |
+| Data separation | A second business opens its calendar | None of the first business's appointments or employees |
+| Phone | 360px width | The grid scrolls sideways inside its card; the page doesn't |
+
 ## Public booking page (`/book/demo`)
 
 | Test | Steps | Expected |

@@ -47,6 +47,7 @@ The system works in Israel time only. There is no time zone conversion anywhere.
   `new Date(value)`.
 - `PickerField` takes and returns text: `YYYY-MM-DD`, or `HH:MM` with `type="time"`. The MUI pickers inside it
   work with `dayjs` objects; keep `dayjs` there (and in `minDate`), not in the rest of the code.
+- `react-big-calendar` works with `Date` objects; they are made only in `CalendarGrid.jsx`.
 
 ## Rules
 

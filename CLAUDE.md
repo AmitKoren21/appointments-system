@@ -25,7 +25,7 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
 - Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates
-  are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`)
+  are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`); the calendar is `react-big-calendar`
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
 - In production one Express server serves the API and the built client from `client/dist/`
@@ -44,6 +44,7 @@ server/server.js         entry point: middleware, routes, serves client/dist/
 server/auth.js           createToken, requireAuth middleware
 server/booking.js        createAppointment, changeAppointment: transaction + overlap check (core logic)
 server/slots.js          findAvailableSlots: free start times per employee (the main algorithm)
+server/calendar.js       getCalendar: appointments and blocked times of a day or a week (calendar tab)
 server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
 server/workingHours.js   working hours and days off per employee: read, save, check that a booking fits
@@ -52,7 +53,7 @@ server/dateTime.js       now, today, minutes since midnight, weekday
 server/validation.js     id / phone / email / slug / date helpers and text limits
 server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
 server/routes/*.js       one router per resource (auth, public, customers, services, appointments,
-                         employees, openingHours)
+                         employees, openingHours, calendar)
 server/db/migrations/    numbered SQL files, one per schema change; the tables are defined only here
 server/migrate.js        runs the migrations that haven't run yet (pnpm db:migrate)
 server/initDb.js         drops everything, runs all migrations and seeds demo data (pnpm db:init)
@@ -72,6 +73,7 @@ client/dates.js          today(), formatTime(), formatDate() (no time zones)
 client/employees.js      which employees can be booked for a service (both booking forms)
 client/useSlots.js        hook: loads the free times for a service on a date (booking forms, change dialog)
 client/bookingHours.js   text with the hours a customer can book on a date (booking page)
+client/useCancelAppointment.js  hook: cancels an appointment after confirmation (day table, calendar)
 client/useSending.js     hook: disables a button while its request runs, shows errors
 client/locales/he.js     ALL user-facing text (Hebrew), read through t() in client/i18n.js
 client/dist/             build output (not committed)

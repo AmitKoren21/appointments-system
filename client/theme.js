@@ -68,6 +68,7 @@ const theme = createTheme({
       },
     },
     MuiTextField: { defaultProps: { size: 'small' } },
+    MuiPickersTextField: { defaultProps: { size: 'small' } }, // the date and time pickers' own field
     MuiInputBase: { styleOverrides: { input: { fontSize: '1rem' } } }, // 16px stops iOS zoom
     MuiTableCell: {
       styleOverrides: {

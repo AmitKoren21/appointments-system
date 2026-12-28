@@ -89,7 +89,7 @@ function AppointmentsTab({ customers, services, employees, version, onChange }) 
                 <MenuItem value={ALL_EMPLOYEES}>{t('appointments.allEmployees')}</MenuItem>
                 {(employees ?? []).map((e) => <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>)}
               </TextField>
-              <PickerField type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+              <PickerField type="date" value={day} onChange={setDay} />
             </Stack>
           </Stack>
           <ListTable headers={[...headers, '']} isEmpty={shownAppointments?.length === 0} emptyText={t('appointments.empty')}>

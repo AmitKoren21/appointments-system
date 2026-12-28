@@ -1,5 +1,6 @@
 // Customer booking page: /book/<slug>. No login - the customer gives a name and phone.
 import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
 import {
   Alert, Box, Button, Card, CardContent, Container, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
@@ -138,8 +139,8 @@ function BookingPage() {
                   ))}
                 </TextField>
                 <PickerField
-                  type="date" label={t('booking.date')} name="date" value={form.date} onChange={update} required fullWidth
-                  min={today()}
+                  type="date" label={t('booking.date')} value={form.date} onChange={(date) => setForm({ ...form, date })} required fullWidth
+                  minDate={dayjs()}
                 />
                 {hoursText && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{hoursText}</Typography>}
                 <TimeSlotPicker slots={slots} value={time} onChange={(slot) => setForm({ ...form, time: slot })} hint={slotsHint} />

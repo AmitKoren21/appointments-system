@@ -1,16 +1,34 @@
-// Date or time field that opens the browser's calendar or time list when clicked anywhere.
-// By default Chrome opens it only from the small icon; a click on the text just marks the day or the hour.
-import { TextField } from '@mui/material';
+// Date or time field: the MUI date and time pickers, opened by a click anywhere in the field.
+// The rest of the app keeps dates as 'YYYY-MM-DD' and times as 'HH:MM', so the values are converted here only.
+import { useState } from 'react';
+import dayjs from 'dayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 
-// showPicker() opens the same list as the icon. Old browsers don't have it, so there the field stays as it was.
-const openPicker = (e) => e.target.showPicker?.();
+// For each type: the MUI component, the text format, and how to read the text into a dayjs date
+const TYPES = {
+  date: { Picker: DatePicker, format: 'YYYY-MM-DD', parse: (text) => dayjs(text) },
+  time: { Picker: TimePicker, format: 'HH:mm', parse: (text) => dayjs(`2000-01-01T${text}`) }, // the day doesn't matter
+};
 
-// type: 'date' or 'time'. min, step: limits of the HTML input. Everything else goes to the TextField.
-function PickerField({ min, step, ...props }) {
+// type: 'date' or 'time'. value: text, '' = empty. onChange(text): called with the chosen value.
+// required, fullWidth: like in a TextField. Everything else (label, minDate...) goes to the MUI picker.
+function PickerField({ type, value, onChange, required, fullWidth, ...props }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const { Picker, format, parse } = TYPES[type];
+
   return (
-    <TextField
+    <Picker
       {...props}
-      slotProps={{ inputLabel: { shrink: true }, htmlInput: { min, step, onClick: openPicker, style: { cursor: 'pointer' } } }}
+      value={value ? parse(value) : null}
+      onChange={(date) => onChange(date ? date.format(format) : '')}
+      open={isOpen}
+      onOpen={() => setIsOpen(true)}
+      onClose={() => setIsOpen(false)}
+      slotProps={{
+        field: { readOnly: true }, // chosen from the list, not typed, so the value is always a real date
+        textField: { required, fullWidth, onClick: () => setIsOpen(true) },
+      }}
     />
   );
 }

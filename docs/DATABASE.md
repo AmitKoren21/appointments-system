@@ -184,7 +184,7 @@ Written by `server/migrate.js`. The only table that isn't part of the app's data
 
 - The employees that are missing out of מאיה, רון and נועה שלו (color and blow-dry, Monday-Friday 09:00-14:00)
 - 80 customers with made-up phones (`0500000100` to `0500000179`)
-- Appointments from 4 weeks ago to 4 weeks ahead, about 1 in 10 cancelled, inside each employee's hours and
+- Appointments from half a year ago to 4 weeks ahead, about 1 in 10 cancelled, inside each employee's hours and
   outside their breaks
 - The opening hours above, only if the business has none
 

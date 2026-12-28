@@ -1,4 +1,4 @@
-// Adds employees, customers and weeks of appointments to the demo business only, and deletes nothing (pnpm db:demo)
+// Adds employees, customers and months of appointments to the demo business only, and deletes nothing (pnpm db:demo)
 const pool = require('./db');
 const { getBreaks } = require('./breaks');
 const { today, addDays, getWeekday, toMinutes, toTime } = require('./dateTime');
@@ -7,7 +7,7 @@ const { getWorkingHours } = require('./workingHours');
 const { DEMO_SLUG, DEMO_EMAIL, MAYA, RON, NOA, addOpeningHours, addEmployee } = require('./demoBusiness');
 
 const DEMO_EMPLOYEES = [MAYA, RON, NOA];
-const DAYS_BACK = 28;
+const DAYS_BACK = 184; // half a year, so every month of the half-year reports is full
 const DAYS_AHEAD = 28;
 const SLOT_MINUTES = 15;
 const MAX_GAP_SLOTS = 8; // up to two free hours between appointments, so there is room to book more

@@ -54,7 +54,7 @@ matching `.env.example` with a placeholder value.
 | `pnpm build` | builds the client into `client/dist/` |
 | `pnpm start` | builds, then runs Express alone on `PORT`, serving `client/dist/` (the way to run the demo) |
 | `pnpm db:migrate` | runs the new files in `server/db/migrations/`, keeps the data. Run it after a `git pull` that adds a migration; running it again does no harm |
-| `pnpm db:demo` | adds 3 employees, 80 customers and 8 weeks of appointments (4 back, 4 ahead) to the demo business. Deletes nothing and leaves other businesses alone. Run it again any time: it fills only empty days, so it adds just the new ones |
+| `pnpm db:demo` | adds 3 employees, 80 customers and 7 months of appointments (half a year back, 4 weeks ahead) to the demo business. Deletes nothing and leaves other businesses alone. Run it again any time: it fills only empty days, so it adds just the new ones |
 | `pnpm db:init` | **deletes all data**: drops and recreates all tables + demo data |
 
 ## Trying it out

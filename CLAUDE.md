@@ -12,7 +12,7 @@ pnpm dev          # Express API + Vite dev server with hot reload (open http://l
 pnpm build        # build the client into client/dist/ with Vite
 pnpm start        # build, then run Express alone, serving client/dist/ (http://localhost:<PORT>)
 pnpm db:migrate   # update the tables without deleting data (run after a git pull that adds a migration)
-pnpm db:demo      # add employees, customers and weeks of appointments to the demo business (deletes nothing)
+pnpm db:demo      # add employees, customers and months of appointments to the demo business (deletes nothing)
 pnpm db:init      # DROP and recreate all tables + demo data (deletes everything)
 ```
 

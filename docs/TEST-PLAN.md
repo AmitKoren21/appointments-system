@@ -314,8 +314,9 @@ Run these last, or run `pnpm db:init` afterwards: the other tests expect an almo
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Fill the demo | After `pnpm db:init` → `pnpm db:demo` | `Added to the demo business: 1 employees, 80 customers, ... appointments`; the תורים tab is full on working days, 4 weeks back and ahead |
+| Fill the demo | After `pnpm db:init` → `pnpm db:demo` | `Added to the demo business: 1 employees, 80 customers, ... appointments`; the תורים tab is full on working days, half a year back and 4 weeks ahead |
 | Old demo business | A database from before the employees → `pnpm db:migrate` → `pnpm db:demo` | 3 employees added; the employee named after the business and their appointments are unchanged |
+| Older demo data | A demo business filled by the version that went 4 weeks back → `pnpm db:demo` | Only the missing older days are added, and the existing appointments don't change |
 | Run again | `pnpm db:demo` once more | `0 employees, 0 customers, 0 appointments` |
 | Other businesses | Sign up a second business, add a customer and an appointment → `pnpm db:demo` | Nothing changed in the second business |
 | Taken time | `/book/demo`: מאיה, on a day she already has scheduled appointments | The times of those appointments aren't offered |

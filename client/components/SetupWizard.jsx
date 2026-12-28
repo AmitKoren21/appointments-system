@@ -58,7 +58,7 @@ function SetupWizard({ business, openingHours, services, employees, onChange, on
         />
       )}
       {step === SERVICES_STEP && <ServicesTab services={services} onChange={onChange} />}
-      {step === EMPLOYEES_STEP && <EmployeesTab employees={employees} services={services} onChange={onChange} />}
+      {step === EMPLOYEES_STEP && <EmployeesTab employees={employees} services={services} openingHours={openingHours} onChange={onChange} />}
       {step === LINK_STEP && (
         <LinkStep slug={business.slug} hasServices={services.length > 0} hasEmployees={employees.length > 0} />
       )}

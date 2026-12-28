@@ -56,6 +56,32 @@ The demo business has מאיה אברהם (all services) and רון ביטון (
 | Skipped in setup | Sign up, add a service, skip the employees | Last step: "עוד לא הוספתם עובדים, ולכן לקוחות עדיין לא יכולים לקבוע תור."; the booking page shows "העסק עוד לא פתוח להזמנת תורים באתר." |
 | Data separation | A second business: PUT `/api/employees/1` (an employee of the demo business) | 404 `EMPLOYEE_NOT_FOUND` |
 
+## Working hours and days off
+
+In the demo business רון works Sunday-Wednesday 12:00-19:00; מאיה has no hours of her own. Open the dialog
+with עובדים → שעות וחופשים.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Before the working hours | Book רון on a Tuesday at 11:45 | "התור לא נכנס בשעות העבודה של העובד שנבחר" |
+| Start of the working day | Book רון on a Tuesday at 12:00 | Booked |
+| Day the employee doesn't work | Book רון on a Thursday at 13:00 | "התור לא נכנס בשעות העבודה של העובד שנבחר" |
+| No hours of their own | Book מאיה on a Thursday at 09:00 | Booked: she works in all the opening hours |
+| Save hours | מאיה: uncheck "בכל שעות הפתיחה של העסק" | The week starts from the opening hours; after שמור green "שעות העבודה נשמרו" and the list shows "שעות אישיות" |
+| Back to the opening hours | רון: check "בכל שעות הפתיחה של העסק" → שמור | "שעות העבודה נשמרו", the list shows "לפי שעות הפתיחה"; Thursday can be booked |
+| End before start | Start 12:00, end 10:00 → שמור | "שעת הסיום צריכה להיות אחרי שעת ההתחלה" |
+| No working day | Uncheck all days → שמור | "יש לבחור לפחות יום עבודה אחד" |
+| Hours wider than the opening hours | רון on Wednesday 07:00-22:00, book at 08:00 | "התור לא נכנס בשעות הפתיחה של העסק" |
+| Add a day off | Choose a date → הוסף | "יום החופש נוסף", the date is in the list |
+| Book on a day off | Book רון on that date | "העובד שנבחר בחופש בתאריך הזה" |
+| Day off with appointments | Add a day off on a date that has an appointment | The appointment stays; the list shows "תורים שכבר נקבעו ליום הזה: 1" in red |
+| Same date twice | Add the same date again | "התאריך הזה כבר מסומן כיום חופש" |
+| Past date (API) | POST `/api/employees/2/days-off` with `{"day":"2026-12-01"}` | 400 `DAY_OFF_IN_PAST` ("אי אפשר להוסיף יום חופש בתאריך שעבר") |
+| Remove a day off | הסרה → "הסרת יום החופש" | "יום החופש הוסר"; the date can be booked again |
+| Hours on the booking page | `/book/demo`, a haircut with רון: a Tuesday, then a Thursday | "אפשר לקבוע אצל רון ביטון ביום הזה בין 12:00 ל-19:00", then "אין קבלת לקוחות אצל רון ביטון ביום הזה, בחרו תאריך אחר" |
+| Data separation | A second business: PUT `/api/employees/2/working-hours`, POST `/api/employees/2/days-off` | 404 `EMPLOYEE_NOT_FOUND` |
+| Phone width | Open the dialog at 360px | Full screen, no sideways scroll |
+
 ## Booking from the business screen
 
 | Test | Steps | Expected |
@@ -135,8 +161,9 @@ These run in the terminal, so the messages are in English.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Running 003_...`, `Database updated successfully`; all the data is still there |
+| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Running 003_...`, `Running 004_...`, `Database updated successfully`; all the data is still there |
 | Upgrade to employees | A database after 002 with appointments → `pnpm db:migrate` | `Running 003_employees.sql`; the עובדים tab shows one employee named after the business, with all the services, and every old appointment is under them |
+| Upgrade to working hours | A database after 003 with appointments → `pnpm db:migrate` | `Running 004_working_hours.sql`; all employees and appointments are unchanged, and every employee shows "לפי שעות הפתיחה" |
 | Run again | `pnpm db:migrate` once more | `Database is already up to date` |
 | Empty database | New database in `DATABASE_URL` → `pnpm db:migrate` | All the tables are created, with no demo data |
 | Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |

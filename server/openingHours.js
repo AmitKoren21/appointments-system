@@ -1,17 +1,6 @@
 // Weekly opening hours of a business: read, save, and check that an appointment fits inside them
 const pool = require('./db');
-
-// "09:30" -> 570 (minutes since midnight), so times can be compared and added as plain numbers
-function toMinutes(time) {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
-// "2027-01-05" -> 2 (0 = Sunday). Date.UTC only finds the weekday, so time zones don't matter here.
-function getWeekday(date) {
-  const [year, month, day] = date.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-}
+const { getWeekday, toMinutes } = require('./dateTime');
 
 // The open days of the business, Sunday first. A day that isn't in the list is closed.
 // db: the pool, or the client of an open transaction.
@@ -53,16 +42,15 @@ async function saveOpeningHours(businessId, days) {
   }
 }
 
-// Opening hours check algorithm
+// Weekly hours check algorithm, used for the opening hours and for the working hours of an employee
 // Idea: turn the times into minutes since midnight. The appointment fits if it starts at or after
 //   the opening time and ends at or before the closing time of that weekday.
-// Steps: 1. load the open days of the business; no days at all = hours not set yet, so no limit
-//        2. find the weekday of the appointment; if it isn't in the list the business is closed
+// Steps: 1. no days at all = hours not set, so no limit
+//        2. find the weekday of the appointment; if it isn't in the list that day is closed
 //        3. check start >= open AND start + duration <= close. An appointment that passes midnight
 //           gets an end above 1440 minutes, so it never fits
-// Complexity: O(d) where d = number of open days, at most 7, so practically constant.
-async function isInsideOpeningHours(db, businessId, startTime, duration) {
-  const days = await getOpeningHours(db, businessId);
+// Complexity: O(d) where d = number of days in the list, at most 7, so practically constant.
+function fitsWeek(days, startTime, duration) {
   if (days.length === 0) return true;
 
   const [date, time] = startTime.split(' ');
@@ -74,4 +62,9 @@ async function isInsideOpeningHours(db, businessId, startTime, duration) {
   return start >= toMinutes(day.open_time) && start + duration <= toMinutes(day.close_time);
 }
 
-module.exports = { getOpeningHours, saveOpeningHours, isInsideOpeningHours };
+// Checks that the whole appointment is inside the opening hours of the business, if they are set
+async function isInsideOpeningHours(db, businessId, startTime, duration) {
+  return fitsWeek(await getOpeningHours(db, businessId), startTime, duration);
+}
+
+module.exports = { getOpeningHours, saveOpeningHours, fitsWeek, isInsideOpeningHours };

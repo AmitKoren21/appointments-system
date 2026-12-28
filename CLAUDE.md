@@ -43,6 +43,8 @@ server/auth.js           createToken, requireAuth middleware
 server/booking.js        createAppointment: transaction + overlap check (core logic)
 server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
+server/workingHours.js   working hours and days off per employee: read, save, check that a booking fits
+server/dateTime.js       now, today, minutes since midnight, weekday
 server/validation.js     id / phone / email / slug / date helpers and text limits
 server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
 server/routes/*.js       one router per resource (auth, public, customers, services, appointments,
@@ -62,6 +64,7 @@ client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFee
 client/api.js            api() fetch helper and login token, shared by both pages
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
 client/employees.js      which employees can be booked for a service (both booking forms)
+client/bookingHours.js   text with the hours a customer can book on a date (booking page)
 client/useSending.js     hook: disables a button while its request runs, shows errors
 client/locales/he.js     ALL user-facing text (Hebrew), read through t() in client/i18n.js
 client/dist/             build output (not committed)

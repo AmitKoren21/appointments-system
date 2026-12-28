@@ -90,7 +90,7 @@ function Dashboard({ isNewBusiness, onLogout }) {
             <ServicesTab services={services} onChange={refresh} />
           </Box>
           <Box hidden={tab !== 'employees'}>
-            <EmployeesTab employees={employees} services={services} onChange={refresh} />
+            <EmployeesTab employees={employees} services={services} openingHours={openingHours} onChange={refresh} />
           </Box>
           <Box hidden={tab !== 'hours'}>
             {openingHours && <OpeningHoursTab openingHours={openingHours} onSaved={refresh} />}

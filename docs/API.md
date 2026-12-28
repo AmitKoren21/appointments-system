@@ -21,10 +21,11 @@ Rules: password at least 6 characters; `slug` is 3-30 lowercase English letters,
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }], employees: [{ id, full_name, service_ids }], opening_hours: [{ weekday, open_time, close_time }] }` | 404 `BUSINESS_NOT_FOUND` |
-| POST | `/public/:slug/appointments` | `full_name, phone, service_id, employee_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
+| GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }], employees: [{ id, full_name, service_ids, working_hours, days_off }], opening_hours: [{ weekday, open_time, close_time }] }` | 404 `BUSINESS_NOT_FOUND` |
+| POST | `/public/:slug/appointments` | `full_name, phone, service_id, employee_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
 
-GET returns only active employees, and only services that at least one of them gives.
+GET returns only active employees, and only services that at least one of them gives. Here `days_off` is
+a list of dates (`["2027-01-05"]`).
 The customer is matched by phone within the business; a new phone creates a new customer.
 
 ## Customers (auth)
@@ -49,12 +50,20 @@ A new service is linked to all the active employees of the business.
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| GET | `/employees` | | 200 `[{ id, full_name, active, service_ids }]`, active first | |
+| GET | `/employees` | | 200 `[{ id, full_name, active, service_ids, working_hours, days_off }]`, active first | |
 | POST | `/employees` | `full_name, service_ids, active?` (default `true`) | 201 employee | `EMPLOYEE_NAME_REQUIRED`, `NAME_TOO_LONG`, `EMPLOYEE_ACTIVE_INVALID`, `SERVICE_ID_INVALID`, 404 `SERVICE_NOT_FOUND` |
 | PUT | `/employees/:id` | `full_name, service_ids, active` | 200 employee | same as POST, 404 `EMPLOYEE_NOT_FOUND` |
+| PUT | `/employees/:id/working-hours` | `days: [{ weekday, open_time, close_time }]` | 200 the saved list | `WORKING_HOURS_REQUIRED` (no days), `WORKING_HOURS_INVALID` (bad or repeated day, bad time, end not after start), 404 `EMPLOYEE_NOT_FOUND` |
+| DELETE | `/employees/:id/working-hours` | | 204, the opening hours apply again | 404 `EMPLOYEE_NOT_FOUND` |
+| POST | `/employees/:id/days-off` | `day` (`YYYY-MM-DD`) | 201 `{ id, day }` | `DATE_REQUIRED`, `DATE_INVALID`, `DAY_OFF_IN_PAST`, 404 `EMPLOYEE_NOT_FOUND`, 409 `DAY_OFF_EXISTS` |
+| DELETE | `/employees/:id/days-off/:dayOffId` | | 204 | 404 `DAY_OFF_NOT_FOUND` |
 
 `service_ids` is the full list of services the employee gives (may be empty); PUT replaces the old list.
-There is no DELETE: an employee who left is saved with `active: false`, which blocks new bookings and
+`working_hours` has the shape of the opening hours; an empty list means the employee works in all the
+opening hours. `days_off` is `[{ id, day, appointments_count }]` from today on, where `appointments_count`
+is the number of scheduled appointments already booked on that day. They aren't cancelled automatically.
+POST and PUT of an employee return only `id, full_name, active, service_ids`.
+An employee has no DELETE: an employee who left is saved with `active: false`, which blocks new bookings and
 keeps the existing appointments.
 
 ## Opening hours (auth)
@@ -72,7 +81,7 @@ sent is closed. An empty list from GET means the hours were never set, and booki
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer, service and employee details | `DATE_REQUIRED`, `DATE_INVALID` |
-| POST | `/appointments` | `customer_id, service_id, employee_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
+| POST | `/appointments` | `customer_id, service_id, employee_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
 
 `start_time` format: `"YYYY-MM-DD HH:MM"` (checked; anything else is 400 `START_TIME_INVALID`).

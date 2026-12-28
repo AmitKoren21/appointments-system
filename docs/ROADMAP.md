@@ -12,7 +12,7 @@
 | Opening hours | Weekly hours per business, one range per day. Limit every booking, also from the business screen |
 | New business setup | Four steps after sign up (hours, services, employees, link), each can be skipped; a reminder stays until done |
 | Employees | Each has their own calendar and gives some of the services. Never deleted, only inactive. A business that works alone adds its owner as an employee |
-| Working hours | Weekly hours per employee + specific days off; slots every 15 minutes |
+| Working hours | Weekly hours per employee + specific days off; slots every 15 minutes. An employee without hours of their own works in all the opening hours. A booking must fit both |
 | Cancellations | Only the business cancels. Customers call the business |
 | Notifications | No SMS or email |
 | Automated tests | None (not required). Manual test plan in `docs/TEST-PLAN.md` |
@@ -37,23 +37,22 @@
 - Database migrations (`pnpm db:migrate`), so a schema change keeps the data
 - Employees: list, active/inactive, which services each one gives, a setup step, and choosing the
   employee when booking. Overlap check and lock per employee
+- Working hours per employee and days off, limiting every booking
 
 ## Next (in this order)
 
-1. **Working hours:** weekly hours per employee and days off. The business opening hours are the
-   starting value for a new employee.
-2. **Free-slot algorithm:** for a service + date, list available start times per employee
+1. **Free-slot algorithm:** for a service + date, list available start times per employee
    (the main algorithm for the defense).
-3. **Promised in the project proposal**, small features after the algorithm:
+2. **Promised in the project proposal**, small features after the algorithm:
    - **Change an appointment** (time, service or employee), with the same checks as a new booking.
    - **Edit a service** (name, duration, price).
    - **Customer's appointment history** on the business screen.
-4. **Booking page uses slots:** customer picks service → date → a slot (and optionally an employee).
-5. **Business calendar:** daily and weekly view per employee.
-6. **Reports:** income per month, popular services, cancellation rate, load per employee.
-7. **Hardening:** login rate limit (see backend rules).
-8. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
-   (`nowDateTime()` in `server/booking.js`) uses Israel time, because it reads the server clock.
+3. **Booking page uses slots:** customer picks service → date → a slot (and optionally an employee).
+4. **Business calendar:** daily and weekly view per employee.
+5. **Reports:** income per month, popular services, cancellation rate, load per employee.
+6. **Hardening:** login rate limit (see backend rules).
+7. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
+   (`nowDateTime()` in `server/dateTime.js`) uses Israel time, because it reads the server clock.
 
 ## Possible extensions (only if time allows)
 

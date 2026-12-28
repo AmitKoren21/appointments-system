@@ -1,4 +1,4 @@
-// Employees tab: add or edit an employee and their services, and the list with active / inactive.
+// Employees tab: add or edit an employee and their services, and the list with hours and active / inactive.
 // Also used in the employees step of the setup.
 import { useEffect, useState } from 'react';
 import {
@@ -8,6 +8,7 @@ import { api } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
+import EmployeeHoursDialog from './EmployeeHoursDialog.jsx';
 import ListTable from './ListTable.jsx';
 
 // service_ids: null = the checkboxes weren't touched yet, which means all the services
@@ -76,12 +77,13 @@ function EmployeeForm({ editing, services, onSaved, onCancelEdit }) {
 }
 
 // One row of the list. The names of the services come from the services list.
-function EmployeeRow({ employee, services, onEdit, onToggleActive }) {
+function EmployeeRow({ employee, services, onEdit, onEditHours, onToggleActive }) {
   const serviceNames = services.filter((s) => employee.service_ids.includes(s.id)).map((s) => s.name);
   return (
     <TableRow hover>
       <TableCell>{employee.full_name}</TableCell>
       <TableCell sx={{ whiteSpace: 'normal' }}>{serviceNames.join(', ') || t('employees.noServices')}</TableCell>
+      <TableCell>{employee.working_hours.length > 0 ? t('employees.ownHours') : t('employees.openingHours')}</TableCell>
       <TableCell>
         <Chip
           size="small" label={employee.active ? t('employees.active') : t('employees.inactive')}
@@ -90,6 +92,7 @@ function EmployeeRow({ employee, services, onEdit, onToggleActive }) {
       </TableCell>
       <TableCell>
         <Button size="small" onClick={() => onEdit(employee)}>{t('common.edit')}</Button>
+        <Button size="small" onClick={() => onEditHours(employee)}>{t('employees.editHours')}</Button>
         <Button size="small" color={employee.active ? 'error' : 'primary'} onClick={() => onToggleActive(employee)}>
           {employee.active ? t('employees.deactivate') : t('employees.activate')}
         </Button>
@@ -98,10 +101,13 @@ function EmployeeRow({ employee, services, onEdit, onToggleActive }) {
   );
 }
 
-// employees, services: loaded by Dashboard, null until loaded. onChange: reload the lists after a change.
-function EmployeesTab({ employees, services, onChange }) {
+// employees, services, openingHours: loaded by Dashboard, null until loaded. onChange: reload the lists after a change.
+function EmployeesTab({ employees, services, openingHours, onChange }) {
   const { showMessage, confirm } = useFeedback();
   const [editing, setEditing] = useState(null);
+  // The id and not the employee, so the open dialog shows the new list after every change
+  const [hoursEmployeeId, setHoursEmployeeId] = useState(null);
+  const hoursEmployee = employees?.find((e) => e.id === hoursEmployeeId);
 
   // Employees are never deleted, because their past appointments point to them
   const toggleActive = async (employee) => {
@@ -123,16 +129,24 @@ function EmployeesTab({ employees, services, onChange }) {
         <CardContent sx={{ p: 3 }}>
           <Typography variant="h2">{t('employees.listTitle')}</Typography>
           <ListTable
-            headers={[t('employees.name'), t('employees.services'), t('employees.status'), '']}
+            headers={[t('employees.name'), t('employees.services'), t('employees.hours'), t('employees.status'), '']}
             isEmpty={employees?.length === 0}
             emptyText={t('employees.empty')}
           >
             {employees?.map((e) => (
-              <EmployeeRow key={e.id} employee={e} services={services ?? []} onEdit={setEditing} onToggleActive={toggleActive} />
+              <EmployeeRow
+                key={e.id} employee={e} services={services ?? []}
+                onEdit={setEditing} onEditHours={() => setHoursEmployeeId(e.id)} onToggleActive={toggleActive}
+              />
             ))}
           </ListTable>
         </CardContent>
       </Card>
+      {hoursEmployee && openingHours && (
+        <EmployeeHoursDialog
+          employee={hoursEmployee} openingHours={openingHours} onChange={onChange} onClose={() => setHoursEmployeeId(null)}
+        />
+      )}
     </>
   );
 }

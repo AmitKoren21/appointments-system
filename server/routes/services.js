@@ -21,7 +21,9 @@ router.get('/', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// POST /api/services - add a service
+// POST /api/services - add a service. All the active employees give it at first (so it can be booked
+// right away), and the owner removes it from an employee who doesn't. One SQL command does both
+// inserts, so either both are saved or neither.
 router.post('/', async (req, res, next) => {
   try {
     const name = String(req.body.name || '').trim();
@@ -35,8 +37,15 @@ router.post('/', async (req, res, next) => {
     }
     if (name.length > MAX_NAME_LENGTH) return res.status(400).json({ error: 'NAME_TOO_LONG' });
     const result = await pool.query(
-      `INSERT INTO services (business_id, name, duration_minutes, price)
-       VALUES ($1, $2, $3, $4) RETURNING *`,
+      `WITH new_service AS (
+         INSERT INTO services (business_id, name, duration_minutes, price)
+         VALUES ($1, $2, $3, $4) RETURNING *
+       ), links AS (
+         INSERT INTO employee_services (employee_id, service_id)
+         SELECT e.id, s.id FROM employees e JOIN new_service s ON s.business_id = e.business_id
+         WHERE e.active
+       )
+       SELECT * FROM new_service`,
       [req.businessId, name, duration, cost]
     );
     res.status(201).json(result.rows[0]);

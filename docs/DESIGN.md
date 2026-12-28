@@ -35,6 +35,7 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | Booking link bar | Business screen | Dashed light-teal bar with a copy button |
 | `SetupWizard` | After sign up | Title, MUI `Stepper` with a check mark on saved steps, the step's card, back / skip buttons |
 | `SetupReminder` | Business screen | Blue `Alert` listing what is missing, with a button to the setup |
+| `EmployeesTab` | Business screen and setup | Form with a checkbox per service; list with a green "פעיל" / outlined grey "לא פעיל" `Chip` |
 | `ListTable` | All lists | Framed table, grey header, friendly empty row |
 | Status `Chip` | Appointments | Green "מתוכנן", outlined grey "בוטל"; a cancelled row is struck through except the chip |
 | Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |

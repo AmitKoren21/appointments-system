@@ -41,11 +41,12 @@ server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never
 server/server.js         entry point: middleware, routes, serves client/dist/
 server/auth.js           createToken, requireAuth middleware
 server/booking.js        createAppointment: transaction + overlap check (core logic)
+server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
 server/validation.js     id / phone / email / slug / date helpers and text limits
 server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
 server/routes/*.js       one router per resource (auth, public, customers, services, appointments,
-                         openingHours)
+                         employees, openingHours)
 server/db/migrations/    numbered SQL files, one per schema change; the tables are defined only here
 server/migrate.js        runs the migrations that haven't run yet (pnpm db:migrate)
 server/initDb.js         drops everything, runs all migrations and seeds demo data (pnpm db:init)
@@ -60,6 +61,7 @@ client/theme.js          MUI theme: colors, font, spacing (the design tokens)
 client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFeedback()
 client/api.js            api() fetch helper and login token, shared by both pages
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
+client/employees.js      which employees can be booked for a service (both booking forms)
 client/useSending.js     hook: disables a button while its request runs, shows errors
 client/locales/he.js     ALL user-facing text (Hebrew), read through t() in client/i18n.js
 client/dist/             build output (not committed)
@@ -71,8 +73,9 @@ client/dist/             build output (not committed)
   `business_id`, and every query in a protected route filters by `req.businessId`.
 - **Businesses log in; customers don't.** Customers book on `/book/<slug>` with full name + phone.
   The phone (digits only) identifies a customer within a business.
-- **No overlapping appointments** per business. All bookings go through `createAppointment()` in
-  `server/booking.js`, which locks the business calendar inside a transaction.
+- **No overlapping appointments** per employee; two employees can be booked at the same time. All
+  bookings go through `createAppointment()` in `server/booking.js`, which locks the employee's
+  calendar inside a transaction.
 - **Errors are codes, not text.** The server returns `{ error: 'SOME_CODE' }`; the client translates
   it with `t('errors.SOME_CODE')`.
 

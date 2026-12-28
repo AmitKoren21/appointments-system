@@ -18,7 +18,7 @@ There are two kinds of users:
 
 | User | Logs in? | Page | What they do |
 | --- | --- | --- | --- |
-| Business | Yes (email + password) | `/` (`index.html`) | Manage services, customers and appointments |
+| Business | Yes (email + password) | `/` (`index.html`) | Manage services, employees, customers and appointments |
 | Customer | No | `/book/<slug>` (`book.html`) | Book an appointment with name + phone |
 
 ## Request flow
@@ -44,9 +44,10 @@ There are two kinds of users:
 
 ## Multi-tenancy
 
-Every business is a separate tenant. All business data (`services`, `customers`, `appointments`)
+Every business is a separate tenant. All business data (`services`, `employees`, `customers`, `appointments`)
 carries `business_id`, and every protected query filters by it. A business can't read, change or
-even confirm the existence of another business's records: they answer 404.
+even confirm the existence of another business's records: they answer 404. `employee_services` has no
+`business_id` of its own: `server/employees.js` checks both the employee and the services it links.
 
 ## Booking and the overlap check
 
@@ -54,35 +55,47 @@ All bookings, from the business screen and from the public page, go through
 `createAppointment()` in `server/booking.js`:
 
 1. `BEGIN` a transaction.
-2. `pg_advisory_xact_lock(businessId)`: only one booking per business runs at a time, so two
-   customers who pick the same slot at the same moment can't both succeed. The lock is released
-   automatically at `COMMIT` / `ROLLBACK`.
+2. `pg_advisory_xact_lock(employeeId)`: only one booking per employee runs at a time, so two
+   customers who pick the same slot at the same moment can't both succeed. Bookings with other
+   employees don't wait. The lock is released automatically at `COMMIT` / `ROLLBACK`.
 3. Read the service duration (only from this business's services).
-4. Check the opening hours (`isInsideOpeningHours()` in `server/openingHours.js`): the whole
+4. Check the employee (`checkEmployee()`): belongs to this business, is active, and gives the service.
+5. Check the opening hours (`isInsideOpeningHours()` in `server/openingHours.js`): the whole
    appointment must fit between opening and closing of that weekday. No hours set = no limit.
-5. Look for an active appointment that overlaps:
+6. Look for an active appointment **of the same employee** that overlaps:
    `new_start < existing_end AND new_end > existing_start`. Cancelled appointments are ignored.
    An appointment that starts exactly when another ends is allowed.
-6. For the public page only: find the customer by `(business_id, phone)` or create them
+7. For the public page only: find the customer by `(business_id, phone)` or create them
    (`INSERT ... ON CONFLICT DO UPDATE`). This happens after the overlap check, so a failed booking
    doesn't leave a new customer behind.
-7. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
+8. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
 
-Steps 3 and 5-7 are small helpers in the same file (`getServiceDuration()`, `hasOverlap()`,
+Steps 3, 4 and 6-8 are small helpers in the same file (`getServiceDuration()`, `checkEmployee()`, `hasOverlap()`,
 `upsertCustomer()`, `insertAppointment()`), so `createAppointment()` reads as the list above.
 It never touches `req`/`res`: it returns `{ appointment }` or `{ error, status }`, and the route
 turns that into the HTTP answer.
 
-Complexity: with an index on `(business_id, start_time)`, the overlap query checks only that
-business's appointments around the requested time: about O(log n + k), where n is the number of
-the business's appointments and k the rows checked near the requested time.
+Complexity: with an index on `(employee_id, start_time)`, the overlap query checks only that
+employee's appointments around the requested time: about O(log n + k), where n is the number of
+appointments and k the rows checked near the requested time.
+
+## Employees
+
+Each employee has their own calendar and gives some of the services (`employee_services`, many to
+many). Employees don't log in. `saveEmployee()` in `server/employees.js` saves the employee and
+replaces their services in one transaction. An employee who left becomes inactive and isn't deleted,
+because past appointments point to them. A new service is linked to all the active employees, so it can
+be booked right away.
+
+On both booking forms the user picks a service first, and then one of the active employees who give it
+(`client/employees.js`). If only one gives it, they are chosen automatically.
 
 ## Setup of a new business
 
-After sign up, `Dashboard` opens `SetupWizard` instead of the tabs: opening hours, services, booking
-link. Every step can be skipped. The steps show the same components as the tabs, so there is one
+After sign up, `Dashboard` opens `SetupWizard` instead of the tabs: opening hours, services, employees,
+booking link. Every step can be skipped. The steps show the same components as the tabs, so there is one
 form for each thing. No "setup finished" flag is stored: `SetupReminder` checks whether opening
-hours and services exist, so it is always correct and disappears by itself.
+hours, services and employees exist, so it is always correct and disappears by itself.
 
 ## Internationalization (i18n)
 
@@ -119,7 +132,7 @@ Each page has a tiny entry file that draws one top component inside `<div id="ro
 
 ```
 main.jsx  -> AppProviders -> BusinessApp -> AuthScreen  (no token)
-                                         -> Dashboard   (logged in) -> AppointmentsTab, CustomersTab, ServicesTab, OpeningHoursTab
+                                         -> Dashboard   (logged in) -> AppointmentsTab, CustomersTab, ServicesTab, EmployeesTab, OpeningHoursTab
                                                          or SetupWizard (after sign up)
 book.jsx  -> AppProviders -> BookingPage
 ```
@@ -132,6 +145,7 @@ book.jsx  -> AppProviders -> BookingPage
 | `useSending.js` | Hook for every form: disables the button while the request runs and turns errors into a red message |
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
 | `dates.js` | `today()`, `formatTime()`, `formatDate()` |
+| `employees.js` | Which employees can be booked for a service, used by both booking forms |
 | `components/*.jsx` | One component per screen or reusable part (`PageHeader`, `ListTable`) |
 
 - **State:** each form keeps its fields in one `useState` object; `update(e)` copies the field by its `name`.

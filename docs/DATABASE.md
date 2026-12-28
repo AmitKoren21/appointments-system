@@ -17,7 +17,7 @@ A migration is a numbered SQL file with one change to the tables (`002_opening_h
 
 To change the tables:
 
-1. Add a file with the next number, e.g. `003_employees.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
+1. Add a file with the next number, e.g. `004_working_hours.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
 2. Run `pnpm db:migrate`.
 3. Add a new table to `TABLES` in `server/initDb.js`, and update this file.
 
@@ -27,7 +27,8 @@ Never change a file that already ran: databases that ran it won't run it again. 
 
 ```
 businesses 1 ──< opening_hours
-           1 ──< services
+           1 ──< services  1 ──< employee_services >── 1 employees
+           1 ──< employees 1 ──< appointments
            1 ──< customers 1 ──< appointments >── 1 services
            1 ──< appointments
 ```
@@ -78,6 +79,28 @@ No login; identified by phone within a business.
 | duration_minutes | INTEGER | CHECK > 0 |
 | price | NUMERIC(8,2) | CHECK >= 0 |
 
+### employees
+No login. Each employee has their own calendar.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | SERIAL PK | |
+| business_id | FK → businesses | ON DELETE CASCADE |
+| full_name | VARCHAR(100) | |
+| active | BOOLEAN | default TRUE; FALSE = no new bookings. Employees are never deleted |
+
+Index: `(business_id)` for the list. Migration 003 gave every business that already existed a first
+employee, named after the business, with all its services and all its appointments.
+
+### employee_services
+Which employee gives which service (many to many).
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| employee_id | FK → employees | ON DELETE CASCADE |
+| service_id | FK → services | ON DELETE CASCADE |
+| | PRIMARY KEY (employee_id, service_id) | the same pair can't repeat |
+
 ### appointments
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -85,12 +108,13 @@ No login; identified by phone within a business.
 | business_id | FK → businesses | |
 | customer_id | FK → customers | ON DELETE CASCADE |
 | service_id | FK → services | |
+| employee_id | FK → employees | NOT NULL; whose calendar it is in |
 | start_time | TIMESTAMP | no time zone |
 | end_time | TIMESTAMP | start_time + service duration; CHECK end > start |
 | status | VARCHAR(20) | `scheduled` or `cancelled` |
 | notes | TEXT | optional |
 
-Index: `(business_id, start_time)` for the daily list and the overlap check.
+Indexes: `(business_id, start_time)` for the daily list, `(employee_id, start_time)` for the overlap check.
 
 ### schema_migrations
 Written by `server/migrate.js`. The only table that isn't part of the app's data.
@@ -104,11 +128,12 @@ Written by `server/migrate.js`. The only table that isn't part of the app's data
 
 - Business "מספרת דוגמה", slug `demo`, login `demo@example.com` / `123456`
 - 4 services and 2 customers
+- 2 employees: מאיה אברהם gives all the services, רון ביטון only the two haircuts
 - Open Sunday-Thursday 09:00-19:00 and Friday 09:00-14:00
 
 ## Notes
 
 - `server/db.js` makes `pg` return `TIMESTAMP` columns as plain text so times don't shift by time zone
   when sent to the browser.
-- Booking writes run inside a transaction with `pg_advisory_xact_lock(business_id)`;
+- Booking writes run inside a transaction with `pg_advisory_xact_lock(employee_id)`;
   see `docs/ARCHITECTURE.md`.

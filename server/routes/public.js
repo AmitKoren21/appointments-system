@@ -2,6 +2,7 @@
 const express = require('express');
 const pool = require('../db');
 const { createAppointment } = require('../booking');
+const { getEmployees } = require('../employees');
 const { getOpeningHours } = require('../openingHours');
 const {
   MAX_NAME_LENGTH, MAX_NOTES_LENGTH, isValidId, normalizePhone, isValidPhone, isValidDateTime,
@@ -14,18 +15,24 @@ async function findBusiness(slug) {
   return result.rows[0];
 }
 
-// GET /api/public/:slug - business name, services and opening hours, for the booking page
+// GET /api/public/:slug - business name, services, active employees and opening hours, for the
+// booking page. A service that no active employee gives can't be booked, so it isn't sent.
 router.get('/:slug', async (req, res, next) => {
   try {
     const business = await findBusiness(req.params.slug);
     if (!business) return res.status(404).json({ error: 'BUSINESS_NOT_FOUND' });
 
-    const services = await pool.query(
+    const allServices = await pool.query(
       'SELECT id, name, duration_minutes, price FROM services WHERE business_id = $1 ORDER BY name',
       [business.id]
     );
+    const allEmployees = await getEmployees(pool, business.id);
+    const employees = allEmployees
+      .filter((e) => e.active)
+      .map(({ id, full_name, service_ids }) => ({ id, full_name, service_ids }));
+    const services = allServices.rows.filter((s) => employees.some((e) => e.service_ids.includes(s.id)));
     const openingHours = await getOpeningHours(pool, business.id);
-    res.json({ name: business.name, services: services.rows, opening_hours: openingHours });
+    res.json({ name: business.name, services, employees, opening_hours: openingHours });
   } catch (err) { next(err); }
 });
 
@@ -38,20 +45,22 @@ router.post('/:slug/appointments', async (req, res, next) => {
     const fullName = String(req.body.full_name || '').trim();
     const phone = normalizePhone(req.body.phone);
     const notes = String(req.body.notes || '').trim();
-    const { service_id, start_time } = req.body;
+    const { service_id, employee_id, start_time } = req.body;
 
-    if (!fullName || !phone || !service_id || !start_time) {
+    if (!fullName || !phone || !service_id || !employee_id || !start_time) {
       return res.status(400).json({ error: 'BOOKING_FIELDS_REQUIRED' });
     }
     if (fullName.length > MAX_NAME_LENGTH) return res.status(400).json({ error: 'NAME_TOO_LONG' });
     if (!isValidPhone(phone)) return res.status(400).json({ error: 'PHONE_INVALID' });
     if (!isValidId(service_id)) return res.status(400).json({ error: 'SERVICE_ID_INVALID' });
+    if (!isValidId(employee_id)) return res.status(400).json({ error: 'EMPLOYEE_ID_INVALID' });
     if (!isValidDateTime(start_time)) return res.status(400).json({ error: 'START_TIME_INVALID' });
     if (notes.length > MAX_NOTES_LENGTH) return res.status(400).json({ error: 'NOTES_TOO_LONG' });
 
     // The customer is saved together with the appointment, only if the time is free
     const result = await createAppointment({
       businessId: business.id,
+      employeeId: employee_id,
       newCustomer: { fullName, phone },
       serviceId: service_id,
       startTime: start_time,

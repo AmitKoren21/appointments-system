@@ -48,7 +48,7 @@ paths:
 ## Seed data
 
 - The demo business (`demo@example.com` / `123456`, slug `demo`) always exists after `db:init`,
-  with a few services and customers (and employees and working hours once those tables exist),
+  with a few services, customers and employees (and working hours once that table exists),
   so the app can be shown right away.
 - Seed customers' phones are stored as digits only.
 

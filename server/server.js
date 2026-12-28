@@ -7,6 +7,7 @@ const authRouter = require('./routes/auth');
 const publicRouter = require('./routes/public');
 const customersRouter = require('./routes/customers');
 const servicesRouter = require('./routes/services');
+const employeesRouter = require('./routes/employees');
 const appointmentsRouter = require('./routes/appointments');
 const openingHoursRouter = require('./routes/openingHours');
 
@@ -32,6 +33,7 @@ app.use('/api/auth', authRouter);       // business sign up and log in
 app.use('/api/public', publicRouter);   // booking page, no login
 app.use('/api/customers', customersRouter);
 app.use('/api/services', servicesRouter);
+app.use('/api/employees', employeesRouter);
 app.use('/api/appointments', appointmentsRouter);
 app.use('/api/opening-hours', openingHoursRouter);
 

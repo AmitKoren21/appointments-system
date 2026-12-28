@@ -29,17 +29,23 @@ function NewAppointmentForm({ slug, customers, services, employees, version, onB
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const isNewCustomer = form.customer_id === NEW_CUSTOMER;
 
+  // Only active services can be booked. The form stays filled when the tab changes, so the chosen service (and
+  // its employee) count only while it is active: it may have been hidden meanwhile in the services tab.
+  const activeServices = (services ?? []).filter((s) => s.active);
+  const serviceId = activeServices.some((s) => s.id === form.service_id) ? form.service_id : '';
+  const employeeId = serviceId ? form.employee_id : '';
+
   // The same free times that customers see on the booking page
-  const freeTimes = useSlots({ slug, serviceId: form.service_id, employeeId: form.employee_id, date: form.date, version });
+  const freeTimes = useSlots({ slug, serviceId, employeeId, date: form.date, version });
   // The chosen time counts only while it is free (after another date or employee it may not be)
   const time = freeTimes.slots?.includes(form.time) ? form.time : '';
 
   // Only active employees who give the chosen service can be booked
   const activeEmployees = (employees ?? []).filter((e) => e.active);
-  const serviceEmployees = getServiceEmployees(activeEmployees, form.service_id);
+  const serviceEmployees = getServiceEmployees(activeEmployees, serviceId);
   const chooseService = (e) => {
-    const serviceId = e.target.value;
-    setForm({ ...form, service_id: serviceId, employee_id: getDefaultEmployeeId(activeEmployees, serviceId) });
+    const newId = e.target.value;
+    setForm({ ...form, service_id: newId, employee_id: getDefaultEmployeeId(activeEmployees, newId) });
   };
 
   // Send the booking. If it is refused, load the free times again: maybe the time was just taken.
@@ -48,11 +54,11 @@ function NewAppointmentForm({ slug, customers, services, employees, version, onB
     const customer = isNewCustomer
       ? { new_customer: { full_name: form.full_name, phone: form.phone } }
       : { customer_id: form.customer_id };
-    const { service_id, employee_id, date, notes } = form;
+    const { date, notes } = form;
     try {
       await api('/api/appointments', {
         method: 'POST',
-        body: JSON.stringify({ ...customer, service_id, employee_id, start_time: `${date} ${time}`, notes }),
+        body: JSON.stringify({ ...customer, service_id: serviceId, employee_id: employeeId, start_time: `${date} ${time}`, notes }),
       });
     } catch (err) {
       freeTimes.reload();
@@ -82,14 +88,14 @@ function NewAppointmentForm({ slug, customers, services, employees, version, onB
               <MenuItem value={NEW_CUSTOMER} sx={{ color: 'primary.main', fontWeight: 600 }}>{t('appointments.newCustomer')}</MenuItem>
               {(customers ?? []).map((c) => <MenuItem key={c.id} value={c.id}>{c.full_name} ({c.phone})</MenuItem>)}
             </TextField>
-            <TextField select label={t('appointments.service')} name="service_id" value={form.service_id} onChange={chooseService} required fullWidth>
-              {(services ?? []).map((s) => (
+            <TextField select label={t('appointments.service')} name="service_id" value={serviceId} onChange={chooseService} required fullWidth>
+              {activeServices.map((s) => (
                 <MenuItem key={s.id} value={s.id}>{s.name} ({t('common.minutes', { n: s.duration_minutes })})</MenuItem>
               ))}
             </TextField>
             <TextField
-              select label={t('appointments.employee')} name="employee_id" value={form.employee_id} onChange={update} required fullWidth
-              disabled={!form.service_id}
+              select label={t('appointments.employee')} name="employee_id" value={employeeId} onChange={update} required fullWidth
+              disabled={!serviceId}
             >
               {serviceEmployees.map((e) => <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>)}
             </TextField>

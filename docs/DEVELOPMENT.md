@@ -13,7 +13,7 @@
 pnpm install
 cp server/.env.example server/.env   # then edit the values
 cp client/.env.example client/.env   # API_PORT = the same number as PORT in server/.env
-pnpm db:init                         # creates the tables + demo data in DATABASE_URL's database
+pnpm db:init                         # first time only: DELETES everything in DATABASE_URL's database, then creates the tables + demo data
 pnpm dev
 ```
 

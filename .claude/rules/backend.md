@@ -23,7 +23,7 @@ paths:
   (`NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `NOTES_TOO_LONG`). Without the check a longer value reaches
   Postgres and fails as a 500.
 - Login and signup attempts are limited in `server/loginLimits.js` (429 `TOO_MANY_ATTEMPTS`). Count an attempt
-  **before** checking the password. Never keep counters or other state in the server's memory: on Vercel it isn't shared.
+  **before** checking the password, also the current password in `PATCH /api/auth/password`. Never keep counters or other state in the server's memory: on Vercel it isn't shared.
 - Settings only Vercel needs (`trust proxy`, the check for `JWT_SECRET`, `attachDatabasePool`) are in `api/index.js`.
 - Secrets only from `process.env`. Never hard-code them or print them.
 - Logs may include ids and error messages, never phone numbers, emails or passwords.
@@ -66,7 +66,7 @@ paths:
 - The price and length of an appointment are its own columns (`price`, `end_time`). Read them from `appointments`,
   never from `services`, for lists and reports.
 - Overlap is **per employee**, and so is the lock (`pg_advisory_xact_lock(employeeId)`). The employee
-  must be active and give the service (`checkEmployee()`).
+  must be active and give the service (`checkEmployee()`), and the service must be active (`getLengthAndPrice()`).
 - A booking must also fall inside the employee's own working hours for that weekday, if they have any,
   and not on one of their days off (`checkWorkingTime()` in `server/workingHours.js`) or during one of their
   breaks (`isOnBreak()` in `server/breaks.js`).

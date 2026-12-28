@@ -1,10 +1,11 @@
 // Management screen of the logged-in business: header with tabs, booking link and the tabs,
 // or the setup steps (right after sign up, or when opened from the reminder)
 import { useEffect, useState } from 'react';
-import { Box, Button, Container, Tab, Tabs } from '@mui/material';
+import { Box, Container, Tab, Tabs } from '@mui/material';
 import { api } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
+import AccountMenu from './AccountMenu.jsx';
 import PageHeader from './PageHeader.jsx';
 import AppointmentsTab from './AppointmentsTab.jsx';
 import CalendarTab from './CalendarTab.jsx';
@@ -26,11 +27,11 @@ const tabsStyle = {
   '& .MuiTabs-indicator': { bgcolor: 'common.white', height: 3 },
 };
 
-// isNewBusiness: just signed up, so start with the setup steps. onLogout: called by the logout button.
+// isNewBusiness: just signed up, so start with the setup steps. onLogout: called by the account menu.
 function Dashboard({ isNewBusiness, onLogout }) {
   const { showMessage } = useFeedback();
   const [business, setBusiness] = useState(null);
-  const [services, setServices] = useState(null);   // null until loaded
+  const [services, setServices] = useState(null);   // active and hidden, null until loaded
   const [employees, setEmployees] = useState(null); // active and inactive
   const [customers, setCustomers] = useState(null); // all customers, for the booking form
   const [openingHours, setOpeningHours] = useState(null); // open days, empty = not set yet
@@ -64,7 +65,7 @@ function Dashboard({ isNewBusiness, onLogout }) {
               {TAB_NAMES.map((name) => <Tab key={name} value={name} label={t(`tabs.${name}`)} />)}
             </Tabs>
           )}
-          <Button onClick={onLogout} sx={{ color: 'common.white', minHeight: 36 }}>{t('auth.logout')}</Button>
+          <AccountMenu email={business?.email} onLogout={onLogout} />
         </Box>
       </PageHeader>
 

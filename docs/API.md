@@ -14,11 +14,12 @@ the logged-in business.
 | POST | `/auth/signup` | `name, email, password, slug` | 201 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `EMAIL_INVALID`, `SLUG_INVALID`, `PASSWORD_TOO_SHORT`, 409 `EMAIL_EXISTS`, 409 `SLUG_EXISTS`, 429 `TOO_MANY_ATTEMPTS` |
 | POST | `/auth/login` | `email, password` | 200 `{ token, business }` | `AUTH_FIELDS_REQUIRED`, `EMAIL_TOO_LONG`, 401 `INVALID_CREDENTIALS`, 429 `TOO_MANY_ATTEMPTS` |
 | GET (auth) | `/auth/me` | | 200 `{ id, name, slug, email }` | 401 `UNAUTHORIZED` |
+| PATCH (auth) | `/auth/password` | `current_password, new_password` | 204 | `AUTH_FIELDS_REQUIRED`, `PASSWORD_TOO_SHORT`, `CURRENT_PASSWORD_WRONG`, 401 `UNAUTHORIZED`, 429 `TOO_MANY_ATTEMPTS` |
 
 Rules: password at least 6 characters; `slug` is 3-30 lowercase English letters, digits or `-`.
 
 Limits per 15 minutes, counted by the visitor's IP address (`server/loginLimits.js`): 5 failed logins for one
-email, 20 failed logins for all emails, 10 sign ups. A 429 answer has a `Retry-After` header with the seconds
+email, 20 failed logins for all emails, 10 sign ups. A wrong `current_password` counts as a failed login. A 429 answer has a `Retry-After` header with the seconds
 left; the client shows it in minutes.
 
 ## Public booking (no login)
@@ -26,10 +27,10 @@ left; the client shows it in minutes.
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }], employees: [{ id, full_name, service_ids, working_hours, days_off }], opening_hours: [{ weekday, open_time, close_time }] }` | 404 `BUSINESS_NOT_FOUND` |
-| GET | `/public/:slug/slots?service_id=&date=YYYY-MM-DD` | | 200 `[{ id, full_name, slots: ["09:00", "09:45"] }]` | `SERVICE_ID_INVALID`, `DATE_REQUIRED`, `DATE_INVALID`, 404 `BUSINESS_NOT_FOUND`, 404 `SERVICE_NOT_FOUND` |
-| POST | `/public/:slug/appointments` | `full_name, phone, service_id, employee_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `EMPLOYEE_ON_BREAK`, 409 `APPOINTMENT_OVERLAP` |
+| GET | `/public/:slug/slots?service_id=&date=YYYY-MM-DD` | | 200 `[{ id, full_name, slots: ["09:00", "09:45"] }]` | `SERVICE_ID_INVALID`, `DATE_REQUIRED`, `DATE_INVALID`, 404 `BUSINESS_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `SERVICE_INACTIVE` |
+| POST | `/public/:slug/appointments` | `full_name, phone, service_id, employee_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `SERVICE_INACTIVE`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `EMPLOYEE_ON_BREAK`, 409 `APPOINTMENT_OVERLAP` |
 
-GET returns only active employees, and only services that at least one of them gives. Here `days_off` is
+GET returns only active employees, and only active services that at least one of them gives. Here `days_off` is
 a list of dates (`["2027-01-05"]`). Breaks aren't sent; they are only missing from the free times.
 `slots` returns every active employee who gives the service, with start times (`"HH:MM"`) that can be booked
 on that date, one service length apart in each free gap. An employee who doesn't work that day, or is full, has an empty list, and so does everyone on a past date.
@@ -49,12 +50,13 @@ The customer is matched by phone within the business; a new phone creates a new 
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| GET | `/services` | | 200 list | |
-| POST | `/services` | `name, duration_minutes, price` | 201 service | `SERVICE_FIELDS_INVALID`, `NAME_TOO_LONG` |
-| PUT | `/services/:id` | `name, duration_minutes, price` | 200 service | same as POST, 404 `SERVICE_NOT_FOUND` |
+| GET | `/services` | | 200 list, active first | |
+| POST | `/services` | `name, duration_minutes, price, active?` (default `true`) | 201 service | `SERVICE_FIELDS_INVALID`, `NAME_TOO_LONG`, `SERVICE_ACTIVE_INVALID` |
+| PUT | `/services/:id` | `name, duration_minutes, price, active` | 200 service | same as POST, 404 `SERVICE_NOT_FOUND` |
 
 A new service is linked to all the active employees of the business.
 PUT doesn't change appointments already booked: they keep their length and price.
+A service with `active: false` is hidden: it can't be booked (409 `SERVICE_INACTIVE`), and appointments already booked keep it. There is no DELETE.
 
 ## Employees (auth)
 
@@ -123,9 +125,9 @@ Here money is a number, not a string.
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer, service and employee details | `DATE_REQUIRED`, `DATE_INVALID` |
-| POST | `/appointments` | `customer_id` or `new_customer: { full_name, phone }`, and `service_id, employee_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `EMPLOYEE_ON_BREAK`, 409 `APPOINTMENT_OVERLAP`; for a new customer also `CUSTOMER_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, 409 `PHONE_EXISTS` |
-| GET | `/appointments/:id/slots?service_id=&date=YYYY-MM-DD` | | 200 `[{ id, full_name, slots }]`, like the public slots, without counting this appointment as taken | `SERVICE_ID_INVALID`, `DATE_REQUIRED`, `DATE_INVALID`, 404 `APPOINTMENT_NOT_FOUND`, 404 `SERVICE_NOT_FOUND` |
-| PUT | `/appointments/:id` | `service_id, employee_id, start_time, notes?` | 200 appointment | `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `APPOINTMENT_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `APPOINTMENT_CANCELLED`, 409 `APPOINTMENT_ENDED`, and the 409 codes of POST about the employee and the time |
+| POST | `/appointments` | `customer_id` or `new_customer: { full_name, phone }`, and `service_id, employee_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `SERVICE_INACTIVE`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `EMPLOYEE_ON_BREAK`, 409 `APPOINTMENT_OVERLAP`; for a new customer also `CUSTOMER_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, 409 `PHONE_EXISTS` |
+| GET | `/appointments/:id/slots?service_id=&date=YYYY-MM-DD` | | 200 `[{ id, full_name, slots }]`, like the public slots, without counting this appointment as taken | `SERVICE_ID_INVALID`, `DATE_REQUIRED`, `DATE_INVALID`, 404 `APPOINTMENT_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 409 `SERVICE_INACTIVE` |
+| PUT | `/appointments/:id` | `service_id, employee_id, start_time, notes?` | 200 appointment | `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `APPOINTMENT_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `APPOINTMENT_CANCELLED`, 409 `APPOINTMENT_ENDED`, 409 `SERVICE_INACTIVE` (only when moving to another service), and the 409 codes of POST about the employee and the time |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
 
 A `new_customer` is saved together with the appointment, only if the time can be booked. A phone that is

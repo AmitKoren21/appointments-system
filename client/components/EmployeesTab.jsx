@@ -7,6 +7,7 @@ import {
 import { api } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
+import { getServiceLabel } from '../services.js';
 import useSending from '../useSending.js';
 import EmployeeHoursDialog from './EmployeeHoursDialog.jsx';
 import ListTable from './ListTable.jsx';
@@ -61,7 +62,7 @@ function EmployeeForm({ editing, services, onSaved, onCancelEdit }) {
           <FormGroup row>
             {services.map((s) => (
               <FormControlLabel
-                key={s.id} label={s.name}
+                key={s.id} label={getServiceLabel(s)}
                 control={<Checkbox checked={serviceIds.includes(s.id)} onChange={() => toggleService(s.id)} />}
               />
             ))}
@@ -78,7 +79,7 @@ function EmployeeForm({ editing, services, onSaved, onCancelEdit }) {
 
 // One row of the list. The names of the services come from the services list.
 function EmployeeRow({ employee, services, onEdit, onEditHours, onToggleActive }) {
-  const serviceNames = services.filter((s) => employee.service_ids.includes(s.id)).map((s) => s.name);
+  const serviceNames = services.filter((s) => employee.service_ids.includes(s.id)).map(getServiceLabel);
   return (
     <TableRow hover>
       <TableCell>{employee.full_name}</TableCell>

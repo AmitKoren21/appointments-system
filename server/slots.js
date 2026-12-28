@@ -142,11 +142,11 @@ function addCurrentTime(slots, gaps, duration, start) {
 // serviceId and date ("YYYY-MM-DD") are already checked by the route.
 // appointment: the one being changed (from findAppointment()), or null for a new booking.
 // Returns { employees: [{ id, full_name, slots: ['09:00', ...] }] }, with no slots for an employee who
-// isn't free that day, or { error, status } if this business has no such service.
+// isn't free that day, or { error, status } if this business has no such service or it is hidden.
 // No lock here: a slot can be taken a second later, so createAppointment() checks again when booking.
 async function findAvailableSlots(businessId, serviceId, date, appointment = null) {
   const service = await getLengthAndPrice(pool, businessId, serviceId, appointment);
-  if (!service) return { status: 404, error: 'SERVICE_NOT_FOUND' };
+  if (service.error) return service;
   const duration = service.duration_minutes;
   const [currentDate, currentTime] = appointment ? appointment.start_time.split(' ') : [];
   const currentStart = currentDate === date ? toMinutes(currentTime) : null;

@@ -49,6 +49,8 @@ async function countAttempt(limiter, key) {
 // Counting comes before the password check: many requests sent at the same moment would otherwise all
 //   read "0 failures" and pass. Each count is one SQL command (INSERT ... ON CONFLICT DO UPDATE), so
 //   PostgreSQL never loses one.
+// Changing the password checks the current one with the same counters, so somebody at an open business screen
+//   can't guess it there without limit, or get 5 more guesses after 5 on the login screen.
 // The address is part of the email's counter on purpose: a stranger who fails on somebody's email
 //   blocks only their own address, and the business owner can still log in.
 // Complexity: O(log n) where n = number of rows in rate_limits (a search in the primary key index).

@@ -32,6 +32,9 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | --- | --- | --- |
 | `PageHeader` | Both pages | Dark teal gradient with a CSS-drawn calendar logo. `isHero`: tall and centered, the card below rises over its edge |
 | Tabs in `Dashboard` | Business screen | MUI `Tabs` on the header: white text, white underline |
+| `AccountMenu` | Business screen header | Text button "החשבון שלי" that opens an MUI `Menu`: change password, log out |
+| `ChangePasswordDialog` | `AccountMenu` | Small `Dialog`: the current password, and the new one twice |
+| `ServicesTab` | Business screen and setup | Form, and a list with a green "פעיל" / outlined grey "לא פעיל" `Chip` |
 | Booking link bar | Business screen | Dashed light-teal bar with a copy button |
 | `SetupWizard` | After sign up | Title, MUI `Stepper` with a check mark on saved steps, the step's card, back / skip buttons |
 | `SetupReminder` | Business screen | Blue `Alert` listing what is missing, with a button to the setup |

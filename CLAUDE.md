@@ -29,7 +29,8 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
   charts of the reports are `@mui/x-charts`
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
-- In production one Express server serves the API and the built client from `client/dist/`
+- `pnpm start`: one Express server serves the API and the built client from `client/dist/`. On Vercel the same API
+  runs as one function (`api/index.js`) and Vercel serves `client/dist/` itself (`vercel.json`)
 - Package manager: **pnpm** (not npm)
 
 ## Layout
@@ -40,8 +41,12 @@ Each side keeps its own code, config and `.env`. The root holds only what both s
 package.json, pnpm-lock.yaml, pnpm-workspace.yaml   shared: one install, scripts for both sides
 .editorconfig, .gitignore, CLAUDE.md, README.md, docs/, .claude/   shared tooling and docs
 
+vercel.json              Vercel: build, output folder, region, where /api and /book/<slug> go
+api/index.js             entry point on Vercel: runs server/app.js (Vercel requires the folder name api/)
+
 server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never committed)
-server/server.js         entry point: middleware, routes, serves client/dist/
+server/app.js            the Express app: middleware and API routes
+server/server.js         entry point on the laptop: runs app.js and serves client/dist/
 server/auth.js           createToken, requireAuth middleware
 server/loginLimits.js    countLogin, clearFailedLogins, countSignup: limit on login and sign up attempts
 server/booking.js        createAppointment, changeAppointment: transaction + overlap check (core logic)
@@ -52,7 +57,7 @@ server/openingHours.js   weekly opening hours: read, save, check that a booking 
 server/workingHours.js   working hours and days off per employee: read, save, check that a booking fits
 server/breaks.js         weekly and one-time breaks per employee: read, add, delete, check that a booking fits
 server/reports.js        getReports: income by month, popular services, cancellations, occupancy per employee
-server/dateTime.js       now, today, minutes since midnight, weekday
+server/dateTime.js       now and today by Israel's clock, minutes since midnight, weekday
 server/validation.js     id / phone / email / slug / date helpers and text limits
 server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
 server/routes/*.js       one router per resource (auth, public, customers, services, appointments,

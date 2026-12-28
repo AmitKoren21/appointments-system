@@ -27,6 +27,8 @@ pnpm dev                # מצב פיתוח עם Vite: לפתוח http://localho
 pnpm start              # בנייה והרצה רגילה: http://localhost:3002
 ```
 
+ההעלאה ל-Vercel מוסברת ב-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (עוד לא בוצעה).
+
 כניסה לעסק לדוגמה: `demo@example.com` / `123456`. דף ההזמנה שלו: `/book/demo`.
 
 ## תיעוד

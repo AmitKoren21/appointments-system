@@ -24,12 +24,13 @@ paths:
   Postgres and fails as a 500.
 - Login and signup attempts are limited in `server/loginLimits.js` (429 `TOO_MANY_ATTEMPTS`). Count an attempt
   **before** checking the password. Never keep counters or other state in the server's memory: on Vercel it isn't shared.
+- Settings only Vercel needs (`trust proxy`, the check for `JWT_SECRET`, `attachDatabasePool`) are in `api/index.js`.
 - Secrets only from `process.env`. Never hard-code them or print them.
 - Logs may include ids and error messages, never phone numbers, emails or passwords.
 
 ## Routes
 
-- One router file per resource in `server/routes/`, mounted in `server/server.js` under `/api/...`.
+- One router file per resource in `server/routes/`, mounted in `server/app.js` under `/api/...`.
 - Handler shape:
   1. read and normalize input (`trim`, `normalizePhone`, `Number(...)`)
   2. validate and return early with `res.status(400).json({ error: 'CODE' })`

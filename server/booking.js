@@ -130,4 +130,4 @@ async function createAppointment({ businessId, employeeId, customerId, newCustom
   }
 }
 
-module.exports = { createAppointment };
+module.exports = { createAppointment, getServiceDuration };

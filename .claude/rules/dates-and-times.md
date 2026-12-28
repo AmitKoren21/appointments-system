@@ -30,10 +30,10 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 ## Calculations
 
 - Do time math in **minutes since midnight** (integers), e.g. `09:30` → `570`. Convert with two small
-  helpers (`toMinutes('09:30')` in `server/dateTime.js`, and `toTime(570)` when it is needed), not with `Date` objects. This avoids time zone and
-  daylight-saving surprises and is easy to explain.
+  helpers in `server/dateTime.js` (`toMinutes('09:30')` and `toTime(570)`), not with `Date` objects.
+  This avoids time zone and daylight-saving surprises and is easy to explain.
 - In SQL, use `timestamp + make_interval(mins => $n)` for "start + duration".
-- Slots start every `SLOT_MINUTES = 15` minutes. A service may be longer than one slot.
+- Slots start every `SLOT_MINUTES = 15` minutes on the clock (:00, :15, :30, :45), in `server/slots.js`. A service may be longer than one slot.
 - An appointment fits a free gap when `slot_start + duration <= gap_end`.
 - Compare `"HH:MM"` or `"YYYY-MM-DD HH:MM"` strings only when both have the exact same format;
   otherwise convert to minutes first.

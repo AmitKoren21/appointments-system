@@ -22,10 +22,13 @@ Rules: password at least 6 characters; `slug` is 3-30 lowercase English letters,
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/public/:slug` | | 200 `{ name, services: [{ id, name, duration_minutes, price }], employees: [{ id, full_name, service_ids, working_hours, days_off }], opening_hours: [{ weekday, open_time, close_time }] }` | 404 `BUSINESS_NOT_FOUND` |
+| GET | `/public/:slug/slots?service_id=&date=YYYY-MM-DD` | | 200 `[{ id, full_name, slots: ["09:00", "09:15"] }]` | `SERVICE_ID_INVALID`, `DATE_REQUIRED`, `DATE_INVALID`, 404 `BUSINESS_NOT_FOUND`, 404 `SERVICE_NOT_FOUND` |
 | POST | `/public/:slug/appointments` | `full_name, phone, service_id, employee_id, start_time, notes?` | 201 `{ id, start_time, end_time }` | `BOOKING_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `START_TIME_INVALID`, `NOTES_TOO_LONG`, `TIME_IN_PAST`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
 
 GET returns only active employees, and only services that at least one of them gives. Here `days_off` is
 a list of dates (`["2027-01-05"]`).
+`slots` returns every active employee who gives the service, with the start times (`"HH:MM"`) that can be booked
+on that date. An employee who doesn't work that day, or is full, has an empty list, and so does everyone on a past date.
 The customer is matched by phone within the business; a new phone creates a new customer.
 
 ## Customers (auth)

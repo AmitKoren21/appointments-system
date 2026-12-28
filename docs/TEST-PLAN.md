@@ -82,6 +82,28 @@ with עובדים → שעות וחופשים.
 | Data separation | A second business: PUT `/api/employees/2/working-hours`, POST `/api/employees/2/days-off` | 404 `EMPLOYEE_NOT_FOUND` |
 | Phone width | Open the dialog at 360px | Full screen, no sideways scroll |
 
+## Free slots (API)
+
+No screen shows the slots yet, so open the address in the browser while `pnpm dev` is running. Run after `pnpm db:init`
+(it deletes everything), or choose a day with no appointments. רון (employee 2) works Sunday-Wednesday 12:00-19:00, the
+business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת גברים", 30 minutes.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Empty day | `http://localhost:5173/api/public/demo/slots?service_id=2&date=2027-01-05` (Tuesday) | מאיה: every 15 minutes from `09:00` to `18:30`. רון: from `12:00` to `18:30` |
+| Around an appointment | Book רון on that Tuesday at 14:00 for "תספורת גברים", open the address again | `13:30` and `14:30` are in his list; `13:45`, `14:00` and `14:15` aren't. מאיה's list didn't change |
+| Cancelled appointment | Cancel that appointment, open the address again | `13:45`, `14:00` and `14:15` are back |
+| Longer service | The same with `service_id=3` ("צבע", 90 minutes) | Only מאיה (רון doesn't give it), and the last slot is `17:30` |
+| Day the employee doesn't work | `date=2027-01-07` (Thursday) | רון has `"slots":[]` |
+| Day off | Add a day off for מאיה on 2027-01-05 | מאיה has `"slots":[]` on that date |
+| Closed day | `date=2027-01-09` (Saturday) | Everyone has `"slots":[]` |
+| Today | Today's date, during the opening hours | No slot before the current time |
+| Past date | `date=2026-12-01` | Everyone has `"slots":[]` |
+| No date | Leave out `date` | 400 `DATE_REQUIRED` ("יש לבחור תאריך") |
+| Date that doesn't exist | `date=2027-02-31` | 400 `DATE_INVALID` ("התאריך לא תקין") |
+| Bad service id | `service_id=abc` | 400 `SERVICE_ID_INVALID` ("יש לבחור שירות מהרשימה") |
+| Unknown service | `service_id=999` | 404 `SERVICE_NOT_FOUND` ("השירות לא נמצא") |
+
 ## Booking from the business screen
 
 | Test | Steps | Expected |

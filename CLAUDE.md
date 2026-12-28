@@ -42,6 +42,7 @@ server/.env(.example)    PORT, DATABASE_URL, JWT_SECRET (server only; .env never
 server/server.js         entry point: middleware, routes, serves client/dist/
 server/auth.js           createToken, requireAuth middleware
 server/booking.js        createAppointment: transaction + overlap check (core logic)
+server/slots.js          findAvailableSlots: free start times per employee (the main algorithm)
 server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
 server/workingHours.js   working hours and days off per employee: read, save, check that a booking fits

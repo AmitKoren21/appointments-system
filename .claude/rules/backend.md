@@ -22,7 +22,7 @@ paths:
   and `MAX_EMAIL_LENGTH` 100, matching `VARCHAR(100)`; `MAX_NOTES_LENGTH` 500) and answer 400
   (`NAME_TOO_LONG`, `EMAIL_TOO_LONG`, `NOTES_TOO_LONG`). Without the check a longer value reaches
   Postgres and fails as a 500.
-- Planned (ROADMAP step 6, not built yet): limit login and signup attempts per IP (a simple
+- Planned (ROADMAP "Hardening", not built yet): limit login and signup attempts per IP (a simple
   in-memory counter is enough; answer 429 `TOO_MANY_ATTEMPTS`).
 - Secrets only from `process.env`. Never hard-code them or print them.
 - Logs may include ids and error messages, never phone numbers, emails or passwords.
@@ -66,6 +66,8 @@ paths:
   must be active and give the service (`checkEmployee()`).
 - A booking must also fall inside the employee's own working hours for that weekday, if they have any,
   and not on one of their days off (`checkWorkingTime()` in `server/workingHours.js`).
+- Free times come only from `findAvailableSlots()` in `server/slots.js`. A new booking rule in
+  `createAppointment()` must be added there too, so a time that is offered can always be booked.
 - Time handling follows `.claude/rules/dates-and-times.md`.
 
 ## Transactions

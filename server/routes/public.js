@@ -4,8 +4,9 @@ const pool = require('../db');
 const { createAppointment } = require('../booking');
 const { getEmployees } = require('../employees');
 const { getOpeningHours } = require('../openingHours');
+const { findAvailableSlots } = require('../slots');
 const {
-  MAX_NAME_LENGTH, MAX_NOTES_LENGTH, isValidId, normalizePhone, isValidPhone, isValidDateTime,
+  MAX_NAME_LENGTH, MAX_NOTES_LENGTH, isValidId, normalizePhone, isValidPhone, isValidDate, isValidDateTime,
 } = require('../validation');
 const router = express.Router();
 
@@ -35,6 +36,24 @@ router.get('/:slug', async (req, res, next) => {
     const services = allServices.rows.filter((s) => employees.some((e) => e.service_ids.includes(s.id)));
     const openingHours = await getOpeningHours(pool, business.id);
     res.json({ name: business.name, services, employees, opening_hours: openingHours });
+  } catch (err) { next(err); }
+});
+
+// GET /api/public/:slug/slots?service_id=1&date=2027-01-05 - the free start times for a service on a date,
+// per employee. It returns only times, nothing about the appointments that take the other times.
+router.get('/:slug/slots', async (req, res, next) => {
+  try {
+    const business = await findBusiness(req.params.slug);
+    if (!business) return res.status(404).json({ error: 'BUSINESS_NOT_FOUND' });
+
+    const { service_id, date } = req.query;
+    if (!isValidId(service_id)) return res.status(400).json({ error: 'SERVICE_ID_INVALID' });
+    if (!date) return res.status(400).json({ error: 'DATE_REQUIRED' });
+    if (!isValidDate(date)) return res.status(400).json({ error: 'DATE_INVALID' });
+
+    const result = await findAvailableSlots(business.id, service_id, date);
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    res.json(result.employees);
   } catch (err) { next(err); }
 });
 

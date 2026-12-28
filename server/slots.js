@@ -1,6 +1,6 @@
 // Free-slot search: the times at which a service can be booked on a date, for each employee who gives it
 const pool = require('./db');
-const { getServiceDuration } = require('./booking');
+const { getLengthAndPrice } = require('./booking');
 const { getBreaksOnDate } = require('./breaks');
 const { nowDateTime, toMinutes, toTime, getWeekday } = require('./dateTime');
 const { getOpeningHours } = require('./openingHours');
@@ -102,15 +102,17 @@ function toMinutesOnDate(dateTime, date) {
 // One query for all the employees.
 // A service lasts a day at most, so an appointment that is still going on this date started no more
 // than a day before it. This lower limit lets the index skip all the older appointments.
-async function getAppointments(employeeIds, date) {
+// ignoredId: an appointment that is being changed, so its own time counts as free. null = none.
+async function getAppointments(employeeIds, date, ignoredId) {
   const result = await pool.query(
     `SELECT employee_id, start_time, end_time FROM appointments
      WHERE employee_id = ANY($1::int[])
        AND status = 'scheduled'
        AND start_time >= $2::date - 1
        AND start_time < $2::date + 1
-       AND end_time > $2::date`,
-    [employeeIds, date]
+       AND end_time > $2::date
+       AND ($3::int IS NULL OR id <> $3)`,
+    [employeeIds, date, ignoredId]
   );
   return result.rows.map((a) => ({
     employeeId: a.employee_id,
@@ -121,25 +123,38 @@ async function getAppointments(employeeIds, date) {
 
 // Step 2. All the times at which these employees are busy on the date, sorted by start time. An appointment
 // and a break may overlap, when the break was added after the appointment was booked.
-async function getBusyTimes(employeeIds, date) {
-  const appointments = await getAppointments(employeeIds, date);
+async function getBusyTimes(employeeIds, date, ignoredId) {
+  const appointments = await getAppointments(employeeIds, date, ignoredId);
   const breaks = await getBreaksOnDate(pool, employeeIds, date);
   return [...appointments, ...breaks].sort((a, b) => a.start - b.start);
 }
 
+// When an appointment is changed, its own time is offered too wherever it still fits, even if it isn't one of
+// the round times (10:15 between 09:45 and 10:30), so the service can be replaced without moving the hour.
+// Returns the slots with that time in its place. start: the time in minutes, or null for a new booking.
+function addCurrentTime(slots, gaps, duration, start) {
+  if (start === null || slots.includes(start)) return slots;
+  const fits = gaps.some((gap) => start >= gap.start && start + duration <= gap.end);
+  return fits ? [...slots, start].sort((a, b) => a - b) : slots;
+}
+
 // Runs the algorithm for every employee who gives the service.
 // serviceId and date ("YYYY-MM-DD") are already checked by the route.
+// appointment: the one being changed (from findAppointment()), or null for a new booking.
 // Returns { employees: [{ id, full_name, slots: ['09:00', ...] }] }, with no slots for an employee who
 // isn't free that day, or { error, status } if this business has no such service.
 // No lock here: a slot can be taken a second later, so createAppointment() checks again when booking.
-async function findAvailableSlots(businessId, serviceId, date) {
-  const duration = await getServiceDuration(pool, businessId, serviceId);
-  if (duration === null) return { status: 404, error: 'SERVICE_NOT_FOUND' };
+async function findAvailableSlots(businessId, serviceId, date, appointment = null) {
+  const service = await getLengthAndPrice(pool, businessId, serviceId, appointment);
+  if (!service) return { status: 404, error: 'SERVICE_NOT_FOUND' };
+  const duration = service.duration_minutes;
+  const [currentDate, currentTime] = appointment ? appointment.start_time.split(' ') : [];
+  const currentStart = currentDate === date ? toMinutes(currentTime) : null;
 
   const employees = await getServiceEmployees(businessId, serviceId, date);
   const openingHours = await getOpeningHours(pool, businessId);
   const workingHours = await getWorkingHours(pool, businessId);
-  const busyTimes = await getBusyTimes(employees.map((e) => e.id), date);
+  const busyTimes = await getBusyTimes(employees.map((e) => e.id), date, appointment?.id ?? null);
   const weekday = getWeekday(date);
   const earliestStart = getEarliestStart(date);
 
@@ -150,7 +165,8 @@ async function findAvailableSlots(businessId, serviceId, date) {
     if (!range) return [];
     const ownBusyTimes = busyTimes.filter((busy) => busy.employeeId === employee.id);
     const gaps = findGaps(range, ownBusyTimes);
-    return gaps.flatMap((gap) => findSlotsInGap(gap, duration)).map(toTime);
+    const slots = gaps.flatMap((gap) => findSlotsInGap(gap, duration));
+    return addCurrentTime(slots, gaps, duration, currentStart).map(toTime);
   };
   return {
     employees: employees.map((e) => ({ id: e.id, full_name: e.full_name, slots: findSlots(e) })),

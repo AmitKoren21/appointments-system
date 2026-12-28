@@ -2,13 +2,26 @@
 const express = require('express');
 const pool = require('../db');
 const { requireAuth } = require('../auth');
-const { MAX_NAME_LENGTH } = require('../validation');
+const { MAX_NAME_LENGTH, isValidId } = require('../validation');
 const router = express.Router();
 
 const MAX_DURATION_MINUTES = 24 * 60; // a service can't be longer than a day
 const MAX_PRICE = 999999.99; // the largest value NUMERIC(8,2) can hold
 
 router.use(requireAuth); // every route here needs a logged-in business
+
+// Reads and checks the service fields of a request. Returns { name, duration, price }, or { error }.
+function readService(body) {
+  const name = String(body.name || '').trim();
+  const duration = Number(body.duration_minutes);
+  const price = Number(body.price);
+  // duration_minutes is INTEGER in the database, so 1.5 would fail there as a server error
+  const isDurationValid = Number.isInteger(duration) && duration > 0 && duration <= MAX_DURATION_MINUTES;
+  const isPriceValid = price >= 0 && price <= MAX_PRICE;
+  if (!name || !isDurationValid || !isPriceValid) return { error: 'SERVICE_FIELDS_INVALID' };
+  if (name.length > MAX_NAME_LENGTH) return { error: 'NAME_TOO_LONG' };
+  return { name, duration, price };
+}
 
 // GET /api/services - list this business's services
 router.get('/', async (req, res, next) => {
@@ -26,16 +39,8 @@ router.get('/', async (req, res, next) => {
 // inserts, so either both are saved or neither.
 router.post('/', async (req, res, next) => {
   try {
-    const name = String(req.body.name || '').trim();
-    const duration = Number(req.body.duration_minutes);
-    const cost = Number(req.body.price);
-    // duration_minutes is INTEGER in the database, so 1.5 would fail there as a server error
-    const isDurationValid = Number.isInteger(duration) && duration > 0 && duration <= MAX_DURATION_MINUTES;
-    const isPriceValid = cost >= 0 && cost <= MAX_PRICE;
-    if (!name || !isDurationValid || !isPriceValid) {
-      return res.status(400).json({ error: 'SERVICE_FIELDS_INVALID' });
-    }
-    if (name.length > MAX_NAME_LENGTH) return res.status(400).json({ error: 'NAME_TOO_LONG' });
+    const service = readService(req.body);
+    if (service.error) return res.status(400).json({ error: service.error });
     const result = await pool.query(
       `WITH new_service AS (
          INSERT INTO services (business_id, name, duration_minutes, price)
@@ -46,9 +51,26 @@ router.post('/', async (req, res, next) => {
          WHERE e.active
        )
        SELECT * FROM new_service`,
-      [req.businessId, name, duration, cost]
+      [req.businessId, service.name, service.duration, service.price]
     );
     res.status(201).json(result.rows[0]);
+  } catch (err) { next(err); }
+});
+
+// PUT /api/services/:id - update a service. Appointments already booked keep their length (end_time) and
+// price, because both are saved in the appointment. Only the new name shows on them.
+router.put('/:id', async (req, res, next) => {
+  try {
+    if (!isValidId(req.params.id)) return res.status(404).json({ error: 'SERVICE_NOT_FOUND' });
+    const service = readService(req.body);
+    if (service.error) return res.status(400).json({ error: service.error });
+    const result = await pool.query(
+      `UPDATE services SET name = $1, duration_minutes = $2, price = $3
+       WHERE id = $4 AND business_id = $5 RETURNING *`,
+      [service.name, service.duration, service.price, req.params.id, req.businessId]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ error: 'SERVICE_NOT_FOUND' });
+    res.json(result.rows[0]);
   } catch (err) { next(err); }
 });
 

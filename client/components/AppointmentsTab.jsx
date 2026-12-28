@@ -1,20 +1,23 @@
-// Appointments tab: book an appointment for a customer, and the appointments of a chosen day
+// Appointments tab: book an appointment for a customer, and the appointments of a chosen day, to change or cancel
 import { useEffect, useState } from 'react';
 import {
-  Button, Card, CardContent, Chip, MenuItem, Stack, TableCell, TableRow, TextField, Typography,
+  Button, Card, CardContent, MenuItem, Stack, TableCell, TableRow, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { formatTime, today } from '../dates.js';
+import { formatTime, hasPassed, today } from '../dates.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
+import ChangeAppointmentDialog from './ChangeAppointmentDialog.jsx';
 import ListTable from './ListTable.jsx';
 import NewAppointmentForm from './NewAppointmentForm.jsx';
 import PickerField from './PickerField.jsx';
+import StatusChip from './StatusChip.jsx';
 
 const ALL_EMPLOYEES = 'all'; // the filter shows every employee's appointments
 
 // One row of the day table. Cancelled rows are grey and crossed out, except the status chip.
-function AppointmentRow({ appointment: a, onCancel }) {
+// An appointment that ended can't be changed, so the history stays as it was.
+function AppointmentRow({ appointment: a, onChange, onCancel }) {
   const isScheduled = a.status === 'scheduled';
   const textStyle = isScheduled ? {} : { color: 'text.secondary', textDecoration: 'line-through' };
 
@@ -26,15 +29,9 @@ function AppointmentRow({ appointment: a, onCancel }) {
       <TableCell sx={textStyle}>{a.phone}</TableCell>
       <TableCell sx={textStyle}>{a.service_name}</TableCell>
       <TableCell sx={textStyle}>₪{Number(a.price)}</TableCell>
+      <TableCell><StatusChip appointment={a} /></TableCell>
       <TableCell>
-        <Chip
-          size="small"
-          label={isScheduled ? t('appointments.statusScheduled') : t('appointments.statusCancelled')}
-          color={isScheduled ? 'success' : 'default'}
-          variant={isScheduled ? 'filled' : 'outlined'}
-        />
-      </TableCell>
-      <TableCell>
+        {isScheduled && !hasPassed(a.end_time) && <Button size="small" onClick={() => onChange(a)}>{t('appointments.change')}</Button>}
         {isScheduled && <Button size="small" color="error" onClick={() => onCancel(a.id)}>{t('common.cancel')}</Button>}
       </TableCell>
     </TableRow>
@@ -47,6 +44,7 @@ function AppointmentsTab({ slug, customers, services, employees, version, onChan
   const [day, setDay] = useState(today());
   const [appointments, setAppointments] = useState(null); // null until loaded
   const [employeeFilter, setEmployeeFilter] = useState(ALL_EMPLOYEES); // or the id of one employee
+  const [changing, setChanging] = useState(null); // the appointment in the change dialog
 
   // Load the day's appointments when the day changes or after a change
   useEffect(() => {
@@ -65,8 +63,8 @@ function AppointmentsTab({ slug, customers, services, employees, version, onChan
     } catch (err) { showMessage(err.message, 'error'); }
   };
 
-  // After booking, show the day of the new appointment, whoever it is with
-  const booked = (date) => { setDay(date); setEmployeeFilter(ALL_EMPLOYEES); onChange(); };
+  // After booking or changing, show the day of the appointment, whoever it is with
+  const booked = (date) => { setChanging(null); setDay(date); setEmployeeFilter(ALL_EMPLOYEES); onChange(); };
 
   const shownAppointments = appointments?.filter(
     (a) => employeeFilter === ALL_EMPLOYEES || a.employee_id === employeeFilter
@@ -95,10 +93,16 @@ function AppointmentsTab({ slug, customers, services, employees, version, onChan
             </Stack>
           </Stack>
           <ListTable headers={[...headers, '']} isEmpty={shownAppointments?.length === 0} emptyText={t('appointments.empty')}>
-            {shownAppointments?.map((a) => <AppointmentRow key={a.id} appointment={a} onCancel={cancel} />)}
+            {shownAppointments?.map((a) => <AppointmentRow key={a.id} appointment={a} onChange={setChanging} onCancel={cancel} />)}
           </ListTable>
         </CardContent>
       </Card>
+      {changing && services && employees && (
+        <ChangeAppointmentDialog
+          appointment={changing} services={services} employees={employees} version={version}
+          onSaved={booked} onClose={() => setChanging(null)}
+        />
+      )}
     </>
   );
 }

@@ -38,6 +38,7 @@ The customer is matched by phone within the business; a new phone creates a new 
 | GET | `/customers?search=` | | 200 list (search by name or phone) | |
 | POST | `/customers` | `full_name, phone, email?` | 201 customer | `CUSTOMER_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, `EMAIL_TOO_LONG`, 409 `PHONE_EXISTS` |
 | PUT | `/customers/:id` | `full_name, phone, email?` | 200 customer | same as POST, 404 `CUSTOMER_NOT_FOUND` |
+| GET | `/customers/:id/appointments` | | 200 `[{ id, start_time, end_time, status, notes, price, service_name, employee_name }]`, newest first, also cancelled ones | 404 `CUSTOMER_NOT_FOUND` |
 | DELETE | `/customers/:id` | | 204 (also deletes their appointments) | 404 `CUSTOMER_NOT_FOUND` |
 
 ## Services (auth)
@@ -46,8 +47,10 @@ The customer is matched by phone within the business; a new phone creates a new 
 | --- | --- | --- | --- | --- |
 | GET | `/services` | | 200 list | |
 | POST | `/services` | `name, duration_minutes, price` | 201 service | `SERVICE_FIELDS_INVALID`, `NAME_TOO_LONG` |
+| PUT | `/services/:id` | `name, duration_minutes, price` | 200 service | same as POST, 404 `SERVICE_NOT_FOUND` |
 
 A new service is linked to all the active employees of the business.
+PUT doesn't change appointments already booked: they keep their length and price.
 
 ## Employees (auth)
 
@@ -90,10 +93,16 @@ sent is closed. An empty list from GET means the hours were never set, and booki
 | --- | --- | --- | --- | --- |
 | GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer, service and employee details | `DATE_REQUIRED`, `DATE_INVALID` |
 | POST | `/appointments` | `customer_id` or `new_customer: { full_name, phone }`, and `service_id, employee_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `EMPLOYEE_ON_BREAK`, 409 `APPOINTMENT_OVERLAP`; for a new customer also `CUSTOMER_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, 409 `PHONE_EXISTS` |
+| GET | `/appointments/:id/slots?service_id=&date=YYYY-MM-DD` | | 200 `[{ id, full_name, slots }]`, like the public slots, without counting this appointment as taken | `SERVICE_ID_INVALID`, `DATE_REQUIRED`, `DATE_INVALID`, 404 `APPOINTMENT_NOT_FOUND`, 404 `SERVICE_NOT_FOUND` |
+| PUT | `/appointments/:id` | `service_id, employee_id, start_time, notes?` | 200 appointment | `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `APPOINTMENT_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `APPOINTMENT_CANCELLED`, 409 `APPOINTMENT_ENDED`, and the 409 codes of POST about the employee and the time |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
 
 A `new_customer` is saved together with the appointment, only if the time can be booked. A phone that is
 already in the list is refused (`PHONE_EXISTS`); the booking page is different, there it means the same customer.
+
+PUT keeps the customer. With the same service the appointment keeps the `price` and length it was booked with; another service
+brings its current ones. If the service, employee and time are the same, only the notes are saved and the time isn't checked again.
+The list has `price` and `duration_minutes` of the appointment itself, not of the service.
 
 `start_time` format: `"YYYY-MM-DD HH:MM"` (checked; anything else is 400 `START_TIME_INVALID`).
 A start time before the current Israel time is 400 `TIME_IN_PAST`, on both booking paths. Times come back as `"YYYY-MM-DD HH:MM:SS"`

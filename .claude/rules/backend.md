@@ -56,19 +56,21 @@ paths:
 
 ## Bookings and scheduling
 
-- Never insert into `appointments` directly from a route. Use `createAppointment()` in
-  `server/booking.js`: overlap check and insert in one transaction with an advisory lock.
+- Never insert into `appointments` or change its time directly from a route. Use `createAppointment()` or
+  `changeAppointment()` in `server/booking.js`: checks and write in one transaction with an advisory lock.
 - Overlap: `new_start < existing_end AND new_end > existing_start`, cancelled appointments ignored.
   Back-to-back appointments are allowed.
 - A booking must fit inside the business's opening hours, if they are set (`isInsideOpeningHours()`).
-- A booking may not start in the past (checked in `createAppointment()`).
+- A booking may not start in the past (checked in `checkBooking()`).
+- The price and length of an appointment are its own columns (`price`, `end_time`). Read them from `appointments`,
+  never from `services`, for lists and reports.
 - Overlap is **per employee**, and so is the lock (`pg_advisory_xact_lock(employeeId)`). The employee
   must be active and give the service (`checkEmployee()`).
 - A booking must also fall inside the employee's own working hours for that weekday, if they have any,
   and not on one of their days off (`checkWorkingTime()` in `server/workingHours.js`) or during one of their
   breaks (`isOnBreak()` in `server/breaks.js`).
 - Free times come only from `findAvailableSlots()` in `server/slots.js`. A new booking rule in
-  `createAppointment()` must be added there too, so a time that is offered can always be booked.
+  `checkBooking()` must be added there too, so a time that is offered can always be booked.
 - Time handling follows `.claude/rules/dates-and-times.md`.
 
 ## Transactions

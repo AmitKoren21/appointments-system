@@ -1,10 +1,11 @@
-// Customers tab: add or edit a customer, and the customer list with search, edit and delete
+// Customers tab: add or edit a customer, and the customer list with search, history, edit and delete
 import { useEffect, useState } from 'react';
 import { Button, Card, CardContent, Stack, TableCell, TableRow, TextField, Typography } from '@mui/material';
 import { api } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
+import CustomerHistoryDialog from './CustomerHistoryDialog.jsx';
 import ListTable from './ListTable.jsx';
 
 const EMPTY_FORM = { id: null, full_name: '', phone: '', email: '' };
@@ -60,6 +61,7 @@ function CustomersTab({ version, onChange }) {
   const [search, setSearch] = useState('');
   const [customers, setCustomers] = useState(null); // null until loaded
   const [editing, setEditing] = useState(null);
+  const [historyCustomer, setHistoryCustomer] = useState(null); // the customer in the history dialog
 
   // Load the list again when the search text changes or after a change
   useEffect(() => {
@@ -105,6 +107,7 @@ function CustomersTab({ version, onChange }) {
                 <TableCell>{c.phone}</TableCell>
                 <TableCell>{c.email}</TableCell>
                 <TableCell>
+                  <Button size="small" onClick={() => setHistoryCustomer(c)}>{t('customers.history')}</Button>
                   <Button size="small" onClick={() => setEditing(c)}>{t('common.edit')}</Button>
                   <Button size="small" color="error" onClick={() => remove(c.id)}>{t('common.delete')}</Button>
                 </TableCell>
@@ -113,6 +116,7 @@ function CustomersTab({ version, onChange }) {
           </ListTable>
         </CardContent>
       </Card>
+      {historyCustomer && <CustomerHistoryDialog customer={historyCustomer} onClose={() => setHistoryCustomer(null)} />}
     </>
   );
 }

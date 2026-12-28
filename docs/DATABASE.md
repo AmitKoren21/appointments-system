@@ -17,7 +17,7 @@ A migration is a numbered SQL file with one change to the tables (`002_opening_h
 
 To change the tables:
 
-1. Add a file with the next number, e.g. `006_short_name.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
+1. Add a file with the next number, e.g. `007_short_name.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
 2. Run `pnpm db:migrate`.
 3. Add a new table to `TABLES` in `server/initDb.js`, and update this file.
 
@@ -153,11 +153,16 @@ Index: `(employee_id)`. Migration 005 creates the table empty, so existing emplo
 | service_id | FK → services | |
 | employee_id | FK → employees | NOT NULL; whose calendar it is in |
 | start_time | TIMESTAMP | no time zone |
-| end_time | TIMESTAMP | start_time + service duration; CHECK end > start |
+| end_time | TIMESTAMP | start_time + service duration when booked; CHECK end > start |
+| price | NUMERIC(8,2) | NOT NULL; the service's price when booked, CHECK >= 0 |
 | status | VARCHAR(20) | `scheduled` or `cancelled` |
 | notes | TEXT | optional |
 
-Indexes: `(business_id, start_time)` for the daily list, `(employee_id, start_time)` for the overlap check.
+Indexes: `(business_id, start_time)` for the daily list, `(employee_id, start_time)` for the overlap check,
+`(customer_id, start_time)` for a customer's history.
+
+The length and price are saved in the appointment, so editing a service doesn't change appointments already booked.
+Migration 006 added `price` and filled it for the existing appointments with the price of their service at that moment.
 
 ### schema_migrations
 Written by `server/migrate.js`. The only table that isn't part of the app's data.

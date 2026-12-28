@@ -174,9 +174,9 @@ function planAppointments({ employees, openingDays, takenDays, customerIds }) {
 // Not through createAppointment(): it refuses times in the past, and the demo needs a history.
 async function insertAppointments(client, businessId, appointments) {
   await client.query(
-    `INSERT INTO appointments (business_id, employee_id, customer_id, service_id, start_time, end_time, status)
+    `INSERT INTO appointments (business_id, employee_id, customer_id, service_id, start_time, end_time, price, status)
      SELECT $1, a.employee_id, a.customer_id, s.id,
-            a.start_time, a.start_time + make_interval(mins => s.duration_minutes), a.status
+            a.start_time, a.start_time + make_interval(mins => s.duration_minutes), s.price, a.status
      FROM json_to_recordset($2::json)
        AS a(employee_id int, customer_id int, service_id int, start_time timestamp, status text)
      JOIN services s ON s.id = a.service_id`,

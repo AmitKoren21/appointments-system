@@ -84,8 +84,11 @@ sent is closed. An empty list from GET means the hours were never set, and booki
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
 | GET | `/appointments?date=YYYY-MM-DD` | | 200 list with customer, service and employee details | `DATE_REQUIRED`, `DATE_INVALID` |
-| POST | `/appointments` | `customer_id, service_id, employee_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `APPOINTMENT_OVERLAP` |
+| POST | `/appointments` | `customer_id` or `new_customer: { full_name, phone }`, and `service_id, employee_id, start_time, notes?` | 201 appointment | `APPOINTMENT_FIELDS_REQUIRED`, `CUSTOMER_ID_INVALID`, `SERVICE_ID_INVALID`, `EMPLOYEE_ID_INVALID`, `NOTES_TOO_LONG`, `START_TIME_INVALID`, `TIME_IN_PAST`, 404 `CUSTOMER_NOT_FOUND`, 404 `SERVICE_NOT_FOUND`, 404 `EMPLOYEE_NOT_FOUND`, 409 `EMPLOYEE_INACTIVE`, 409 `EMPLOYEE_SERVICE_MISMATCH`, 409 `OUTSIDE_OPENING_HOURS`, 409 `EMPLOYEE_DAY_OFF`, 409 `OUTSIDE_WORKING_HOURS`, 409 `APPOINTMENT_OVERLAP`; for a new customer also `CUSTOMER_FIELDS_REQUIRED`, `NAME_TOO_LONG`, `PHONE_INVALID`, 409 `PHONE_EXISTS` |
 | PATCH | `/appointments/:id/cancel` | | 200 appointment | 404 `APPOINTMENT_NOT_FOUND` |
+
+A `new_customer` is saved together with the appointment, only if the time can be booked. A phone that is
+already in the list is refused (`PHONE_EXISTS`); the booking page is different, there it means the same customer.
 
 `start_time` format: `"YYYY-MM-DD HH:MM"` (checked; anything else is 400 `START_TIME_INVALID`).
 A start time before the current Israel time is 400 `TIME_IN_PAST`, on both booking paths. Times come back as `"YYYY-MM-DD HH:MM:SS"`

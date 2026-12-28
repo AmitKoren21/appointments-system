@@ -11,6 +11,7 @@ import { t } from '../i18n.js';
 import useSending from '../useSending.js';
 import useSlots from '../useSlots.js';
 import PageHeader from './PageHeader.jsx';
+import PickerField from './PickerField.jsx';
 import TimeSlotPicker from './TimeSlotPicker.jsx';
 
 // The business slug is the last part of the address, e.g. /book/demo -> "demo"
@@ -136,9 +137,9 @@ function BookingPage() {
                     <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>
                   ))}
                 </TextField>
-                <TextField
+                <PickerField
                   type="date" label={t('booking.date')} name="date" value={form.date} onChange={update} required fullWidth
-                  slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today() } }}
+                  min={today()}
                 />
                 {hoursText && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{hoursText}</Typography>}
                 <TimeSlotPicker slots={slots} value={time} onChange={(slot) => setForm({ ...form, time: slot })} hint={slotsHint} />

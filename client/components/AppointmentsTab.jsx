@@ -9,6 +9,7 @@ import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import ListTable from './ListTable.jsx';
 import NewAppointmentForm from './NewAppointmentForm.jsx';
+import PickerField from './PickerField.jsx';
 
 const ALL_EMPLOYEES = 'all'; // the filter shows every employee's appointments
 
@@ -88,7 +89,7 @@ function AppointmentsTab({ customers, services, employees, version, onChange }) 
                 <MenuItem value={ALL_EMPLOYEES}>{t('appointments.allEmployees')}</MenuItem>
                 {(employees ?? []).map((e) => <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>)}
               </TextField>
-              <TextField type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+              <PickerField type="date" value={day} onChange={(e) => setDay(e.target.value)} />
             </Stack>
           </Stack>
           <ListTable headers={[...headers, '']} isEmpty={shownAppointments?.length === 0} emptyText={t('appointments.empty')}>

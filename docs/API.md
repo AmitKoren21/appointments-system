@@ -157,4 +157,4 @@ A start time before the current Israel time is 400 `TIME_IN_PAST`, on both booki
 businesses' records) · 409 conflict · 413 `BODY_TOO_LARGE` · 500 `SERVER_ERROR`.
 
 Any endpoint: a body that isn't valid JSON is 400 `INVALID_JSON`; a body over 20kb is 413
-`BODY_TOO_LARGE`.
+`BODY_TOO_LARGE`; a broken % code in the address or a NUL character in a text is 400 `INVALID_REQUEST`.

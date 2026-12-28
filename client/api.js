@@ -23,13 +23,23 @@ function createError(res, code) {
   return err;
 }
 
+// fetch() fails only when no answer came back: no internet, or the server is down. The browser's own text for
+// that is in English ("Failed to fetch"), so it is replaced with ours.
+async function fetchFromServer(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch {
+    throw new Error(t('common.serverUnavailable'));
+  }
+}
+
 // Send a request to the server and return the response. On error, throw it with Hebrew text.
 // Adds the login token to every request.
 async function api(url, options = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
 
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetchFromServer(url, { ...options, headers });
   if (res.status === 204) return null;
   // Not JSON (e.g. the dev proxy answers 502 when Express is down): fall back to a general error
   const data = await res.json().catch(() => ({}));

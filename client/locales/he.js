@@ -24,7 +24,7 @@ export const he = {
     confirmTitle: 'לאשר את הפעולה?',
     minutes: "{n} דק'",
     error: 'שגיאה',
-    serverUnavailable: 'לא ניתן להתחבר לשרת: {message}',
+    serverUnavailable: 'לא ניתן להתחבר לשרת. בדקו את החיבור לאינטרנט ונסו שוב.',
   },
   auth: {
     loginTitle: 'כניסה לעסק',
@@ -341,6 +341,7 @@ export const he = {
     BOOKING_FIELDS_REQUIRED: 'יש למלא שירות, עובד, מועד, שם וטלפון',
     TIME_IN_PAST: 'אי אפשר לקבוע תור בזמן שכבר עבר',
     INVALID_JSON: 'הבקשה לא תקינה',
+    INVALID_REQUEST: 'הבקשה לא תקינה',
     BODY_TOO_LARGE: 'הבקשה גדולה מדי',
     SERVER_ERROR: 'שגיאת שרת',
     NAME_TOO_LONG: 'השם ארוך מדי (עד 100 תווים)',

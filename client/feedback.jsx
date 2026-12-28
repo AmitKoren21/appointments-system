@@ -1,4 +1,4 @@
-// Feedback for the user: a Snackbar message at the bottom and a confirm Dialog,
+// Feedback for the user: a Snackbar message at the top and a confirm Dialog,
 // shared by every component through useFeedback()
 import { createContext, useContext, useState } from 'react';
 import {
@@ -38,7 +38,7 @@ function FeedbackProvider({ children }) {
         open={Boolean(message)}
         autoHideDuration={message?.type === 'success' ? SUCCESS_HIDE_MS : null}
         onClose={(event, reason) => { if (reason !== 'clickaway') hideMessage(); }}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }} // at the bottom it covers the buttons of a dialog
       >
         <Alert severity={message?.type} variant="filled" onClose={hideMessage} closeText={t('common.close')} sx={{ width: '100%' }}>
           {message?.text}

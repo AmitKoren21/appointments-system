@@ -45,7 +45,7 @@ function Dashboard({ isNewBusiness, onLogout }) {
   useEffect(() => {
     api('/api/auth/me')
       .then(setBusiness)
-      .catch((err) => showMessage(t('common.serverUnavailable', { message: err.message }), 'error'));
+      .catch((err) => showMessage(err.message, 'error'));
   }, []);
 
   // Services, employees, customers and opening hours: again after every change

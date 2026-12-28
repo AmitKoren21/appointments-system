@@ -52,7 +52,7 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | `ChangeAppointmentDialog` | Appointments tab | `Dialog` with service, employee, date, free times and notes; the price and length under the service; full screen on a phone |
 | `CustomerHistoryDialog` | Customers tab | Wide `Dialog` with a `ListTable`, newest first; full screen on a phone |
 | `StatusChip` | Appointments, customer history | Green "מתוכנן", grey "הסתיים" (the end time has passed), outlined grey "בוטל"; a cancelled row is struck through except the chip |
-| Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |
+| Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Top center, so it doesn't cover the buttons of a dialog. Green success hides after 4s; red error stays until closed or the next action |
 | Confirm `Dialog` (`feedback.jsx`) | Delete / cancel | Title "לאשר את הפעולה?", the question, "חזרה" and a red action button |
 | `TimeSlotPicker` | Both booking forms, `ChangeAppointmentDialog` | Free times as MUI `ToggleButton`s; the chosen one is filled. Four per row on the booking page and on a phone, up to 12 per row on the business screen (`slotSize`) |
 | `SuccessCard` | Booking page | Green check circle, title and details |

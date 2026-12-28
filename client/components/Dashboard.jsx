@@ -80,7 +80,8 @@ function Dashboard({ isNewBusiness, onLogout }) {
           {/* All tabs stay mounted (only hidden), so a half-filled form survives switching tabs */}
           <Box hidden={tab !== 'appointments'}>
             <AppointmentsTab
-              customers={customers} services={services} employees={employees} version={version} onChange={refresh}
+              slug={business?.slug} customers={customers} services={services} employees={employees}
+              version={version} onChange={refresh}
             />
           </Box>
           <Box hidden={tab !== 'customers'}>

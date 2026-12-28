@@ -129,13 +129,15 @@ the sort adds O(n log n).
 The search takes no lock, because it only shows times. `createAppointment()` checks everything again when booking,
 so a slot that was taken in the meantime is refused with `APPOINTMENT_OVERLAP`.
 
-On the booking page the customer chooses one of these times instead of typing an hour. `useSlots()` loads them when
-the service or the date changes, and `TimeSlotPicker` shows the times of the chosen employee as MUI toggle buttons:
+In both booking forms (the booking page and the new appointment form of the business) the user chooses one of these
+times instead of typing an hour. Both use the same public route, so the business sees exactly what its customers see.
+`useSlots()` loads the times when the service or the date changes, and `TimeSlotPicker` shows the times of the chosen employee as MUI toggle buttons:
 
 - The answer has all the employees, so changing the employee needs no new request.
 - An answer is used only for the service and date it was asked for, so a slow old answer can't replace a newer one.
 - The chosen time counts only while it is in the list. After a refused booking the list loads again; if the time
-  was taken it is gone from the list, and the customer has to choose another.
+  was taken it is gone from the list, and the user has to choose another.
+- On the business screen the times also load again when `version` changes, for example after a cancellation.
 
 ## Setup of a new business
 
@@ -193,7 +195,7 @@ book.jsx  -> AppProviders -> BookingPage
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
 | `dates.js` | `today()`, `formatTime()`, `formatDate()` |
 | `employees.js` | Which employees can be booked for a service, used by both booking forms |
-| `useSlots.js` | Hook that loads the free times for a service on a date, for the booking page |
+| `useSlots.js` | Hook that loads the free times for a service and an employee on a date, for both booking forms |
 | `bookingHours.js` | Text with the hours that can be booked for an employee on a date |
 | `components/*.jsx` | One component per screen or reusable part (`PageHeader`, `ListTable`) |
 

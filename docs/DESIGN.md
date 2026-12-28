@@ -38,10 +38,10 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | `EmployeesTab` | Business screen and setup | Form with a checkbox per service; list with a green "פעיל" / outlined grey "לא פעיל" `Chip` |
 | `EmployeeHoursDialog` | Employees tab | `Dialog` with the weekly hours and the days off; full screen on a phone |
 | `WeekHoursForm` | Opening hours, employee hours | A row per day: checkbox and two time lists |
-| `PickerField` | Every date and time field | MUI X `DatePicker` / `TimePicker`, opened by a click anywhere in the field. Computer: a calendar, or hour and minute lists, under the field. Phone: a dialog with a calendar or a clock |
+| `PickerField` | Every date field | MUI X `DatePicker`, opened by a click anywhere in the field. Computer: a calendar under the field. Phone: a dialog with a calendar |
 | `ListTable` | All lists | Framed table, grey header, friendly empty row |
 | Status `Chip` | Appointments | Green "מתוכנן", outlined grey "בוטל"; a cancelled row is struck through except the chip |
 | Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |
 | Confirm `Dialog` (`feedback.jsx`) | Delete / cancel | Title "לאשר את הפעולה?", the question, "חזרה" and a red action button |
-| `TimeSlotPicker` | Booking page | Free times as MUI `ToggleButton`s, four per row; the chosen one is filled |
+| `TimeSlotPicker` | Both booking forms | Free times as MUI `ToggleButton`s; the chosen one is filled. Four per row on the booking page and on a phone, up to 12 per row on the business screen (`slotSize`) |
 | `SuccessCard` | Booking page | Green check circle, title and details |

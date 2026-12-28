@@ -41,8 +41,8 @@ function AppointmentRow({ appointment: a, onCancel }) {
   );
 }
 
-// customers, services, employees: lists for the form. version / onChange: see Dashboard.
-function AppointmentsTab({ customers, services, employees, version, onChange }) {
+// slug: the booking link name. customers, services, employees: lists for the form. version / onChange: see Dashboard.
+function AppointmentsTab({ slug, customers, services, employees, version, onChange }) {
   const { showMessage, confirm } = useFeedback();
   const [day, setDay] = useState(today());
   const [appointments, setAppointments] = useState(null); // null until loaded
@@ -76,7 +76,9 @@ function AppointmentsTab({ customers, services, employees, version, onChange }) 
 
   return (
     <>
-      <NewAppointmentForm customers={customers} services={services} employees={employees} onBooked={booked} />
+      <NewAppointmentForm
+        slug={slug} customers={customers} services={services} employees={employees} version={version} onBooked={booked}
+      />
       <Card>
         <CardContent sx={{ p: 3 }}>
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
@@ -89,7 +91,7 @@ function AppointmentsTab({ customers, services, employees, version, onChange }) 
                 <MenuItem value={ALL_EMPLOYEES}>{t('appointments.allEmployees')}</MenuItem>
                 {(employees ?? []).map((e) => <MenuItem key={e.id} value={e.id}>{e.full_name}</MenuItem>)}
               </TextField>
-              <PickerField type="date" value={day} onChange={setDay} />
+              <PickerField value={day} onChange={setDay} />
             </Stack>
           </Stack>
           <ListTable headers={[...headers, '']} isEmpty={shownAppointments?.length === 0} emptyText={t('appointments.empty')}>

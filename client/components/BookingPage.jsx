@@ -45,7 +45,7 @@ function BookingPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [successText, setSuccessText] = useState(''); // not empty = show the success card
   const [isSending, send] = useSending();
-  const freeTimes = useSlots(slug, form.service_id, form.date);
+  const freeTimes = useSlots({ slug, serviceId: form.service_id, employeeId: form.employee_id, date: form.date });
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   // Choosing a service also chooses the employee, if only one gives it
@@ -64,13 +64,10 @@ function BookingPage() {
       .catch((err) => setLoadError(err.message));
   }, []);
 
-  // The free times of the chosen employee, or null while they load
   const employee = business?.employees.find((e) => e.id === form.employee_id);
-  const slots = freeTimes.employees && (freeTimes.employees.find((e) => e.id === form.employee_id)?.slots ?? []);
   // The chosen time counts only while it is free: after another date or employee is chosen, or after
   // someone else took it, it is no longer in the list and the customer has to choose again
-  const time = slots?.includes(form.time) ? form.time : '';
-  const slotsHint = form.employee_id && form.date ? freeTimes.error : t('booking.chooseFirst');
+  const time = freeTimes.slots?.includes(form.time) ? form.time : '';
 
   // Send the booking. If it is refused, load the free times again: maybe the time was just taken.
   const book = async () => {
@@ -139,11 +136,14 @@ function BookingPage() {
                   ))}
                 </TextField>
                 <PickerField
-                  type="date" label={t('booking.date')} value={form.date} onChange={(date) => setForm({ ...form, date })} required fullWidth
+                  label={t('booking.date')} value={form.date} onChange={(date) => setForm({ ...form, date })} required fullWidth
                   minDate={dayjs()}
                 />
                 {hoursText && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{hoursText}</Typography>}
-                <TimeSlotPicker slots={slots} value={time} onChange={(slot) => setForm({ ...form, time: slot })} hint={slotsHint} />
+                <TimeSlotPicker
+                  slots={freeTimes.slots} hint={freeTimes.hint} value={time}
+                  onChange={(slot) => setForm({ ...form, time: slot })}
+                />
                 <TextField label={t('booking.fullName')} name="full_name" value={form.full_name} onChange={update} required autoComplete="name" />
                 <TextField
                   label={t('booking.phone')} name="phone" type="tel" value={form.phone} onChange={update} required

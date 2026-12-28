@@ -24,8 +24,8 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
 
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
-- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates and hours
-  are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`)
+- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates
+  are chosen with the MUI X date picker (`@mui/x-date-pickers` + `dayjs`)
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
 - In production one Express server serves the API and the built client from `client/dist/`

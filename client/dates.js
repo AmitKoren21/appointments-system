@@ -1,7 +1,5 @@
 // Date and time helpers (Israel only, no time zones)
 
-const SLOT_MINUTES = 15; // the hour is chosen in 15-minute steps
-
 // Today's date as YYYY-MM-DD (local time)
 function today() {
   const d = new Date();
@@ -25,4 +23,4 @@ function getWeekday(value) {
   return new Date(y, m - 1, d).getDay();
 }
 
-export { SLOT_MINUTES, today, formatTime, formatDate, getWeekday };
+export { today, formatTime, formatDate, getWeekday };

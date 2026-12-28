@@ -14,7 +14,7 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 - Appointment moments are `TIMESTAMP` (without time zone): `start_time`, `end_time`.
 - Weekly working hours use `TIME` (`09:00`) and a weekday number `0-6` (0 = Sunday, like
   JavaScript's `getDay()`).
-- Specific days off use `DATE`.
+- Specific days off use `DATE`. A break has two `TIME`s and either a weekday or a `DATE`.
 - `server/db.js` makes `pg` return `TIMESTAMP` as plain text (`"2027-01-05 10:00:00"`). Keep it that way.
 
 ## Formats
@@ -33,7 +33,8 @@ The system works in Israel time only. There is no time zone conversion anywhere.
   helpers in `server/dateTime.js` (`toMinutes('09:30')` and `toTime(570)`), not with `Date` objects.
   This avoids time zone and daylight-saving surprises and is easy to explain.
 - In SQL, use `timestamp + make_interval(mins => $n)` for "start + duration".
-- Slots start every `SLOT_MINUTES = 15` minutes on the clock (:00, :15, :30, :45), in `server/slots.js`. A service may be longer than one slot.
+- Free times are one service length apart, from the start of each free gap rounded up to :00, :15, :30 or :45
+  (`ROUND_MINUTES = 15` in `server/slots.js`).
 - An appointment fits a free gap when `slot_start + duration <= gap_end`.
 - Compare `"HH:MM"` or `"YYYY-MM-DD HH:MM"` strings only when both have the exact same format;
   otherwise convert to minutes first.
@@ -44,12 +45,13 @@ The system works in Israel time only. There is no time zone conversion anywhere.
   `toISOString()` (that's UTC and can give yesterday's date).
 - Format for display by cutting the string (`value.slice(11, 16)` for the time) instead of
   `new Date(value)`.
-- `PickerField` takes and returns `YYYY-MM-DD` and `HH:MM` text. The MUI pickers inside it work with `dayjs`
-  objects; keep `dayjs` there (and in `minDate`), not in the rest of the code.
+- `PickerField` takes and returns text: `YYYY-MM-DD`, or `HH:MM` with `type="time"`. The MUI pickers inside it
+  work with `dayjs` objects; keep `dayjs` there (and in `minDate`), not in the rest of the code.
 
 ## Rules
 
 - No bookings in the past (compare with the current Israel time on the server).
 - Bookings must fit inside the business's opening hours (`server/openingHours.js`), if they are set.
 - Bookings must also fit inside the employee's own working hours for that weekday, if they have any, and
-  not fall on a day off (`checkWorkingTime()` in `server/workingHours.js`).
+  not fall on a day off (`checkWorkingTime()` in `server/workingHours.js`) or overlap a break (`isOnBreak()` in
+  `server/breaks.js`).

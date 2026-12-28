@@ -36,12 +36,13 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | `SetupWizard` | After sign up | Title, MUI `Stepper` with a check mark on saved steps, the step's card, back / skip buttons |
 | `SetupReminder` | Business screen | Blue `Alert` listing what is missing, with a button to the setup |
 | `EmployeesTab` | Business screen and setup | Form with a checkbox per service; list with a green "פעיל" / outlined grey "לא פעיל" `Chip` |
-| `EmployeeHoursDialog` | Employees tab | `Dialog` with the weekly hours and the days off; full screen on a phone |
+| `EmployeeHoursDialog` | Employees tab | `Dialog` with the weekly hours, the breaks and the days off; full screen on a phone |
+| `Breaks` | `EmployeeHoursDialog` | MUI `ToggleButtonGroup` for weekly / once and for the days of the week, two hours, and the list of breaks |
 | `WeekHoursForm` | Opening hours, employee hours | A row per day: checkbox and two time lists |
-| `PickerField` | Every date and time field | MUI X `DatePicker` / `TimePicker`, opened by a click anywhere in the field. Computer: a calendar, or hour and minute lists, under the field. Phone: a dialog with a calendar or a clock |
+| `PickerField` | Every date field, and the hours of a break (`type="time"`) | MUI X `DatePicker` / `TimePicker`, opened by a click anywhere in the field. Computer: a calendar or time lists under the field. Phone: a dialog with a calendar or a clock |
 | `ListTable` | All lists | Framed table, grey header, friendly empty row |
 | Status `Chip` | Appointments | Green "מתוכנן", outlined grey "בוטל"; a cancelled row is struck through except the chip |
 | Snackbar + `Alert` (`feedback.jsx`) | Everywhere | Bottom center. Green success hides after 4s; red error stays until closed or the next action |
 | Confirm `Dialog` (`feedback.jsx`) | Delete / cancel | Title "לאשר את הפעולה?", the question, "חזרה" and a red action button |
-| `TimeSlotPicker` | Booking page | Free times as MUI `ToggleButton`s, four per row; the chosen one is filled |
+| `TimeSlotPicker` | Both booking forms | Free times as MUI `ToggleButton`s; the chosen one is filled. Four per row on the booking page and on a phone, up to 12 per row on the business screen (`slotSize`) |
 | `SuccessCard` | Booking page | Green check circle, title and details |

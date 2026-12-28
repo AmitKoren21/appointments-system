@@ -1,4 +1,4 @@
-// Dialog with the working hours and the days off of one employee, opened from the employees list
+// Dialog with the working hours, the breaks and the days off of one employee, opened from the employees list
 import { useState } from 'react';
 import {
   Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControlLabel, Typography, useMediaQuery,
@@ -7,6 +7,7 @@ import { api } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
+import Breaks from './Breaks.jsx';
 import DaysOff from './DaysOff.jsx';
 import WeekHoursForm from './WeekHoursForm.jsx';
 
@@ -62,6 +63,8 @@ function EmployeeHoursDialog({ employee, openingHours, onChange, onClose }) {
       <DialogTitle>{t('workingHours.title', { name: employee.full_name })}</DialogTitle>
       <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
         <WeeklyHours employee={employee} openingHours={openingHours} onChange={onChange} />
+        <Divider sx={{ my: 3 }} />
+        <Breaks employee={employee} onChange={onChange} />
         <Divider sx={{ my: 3 }} />
         <DaysOff employee={employee} onChange={onChange} />
       </DialogContent>

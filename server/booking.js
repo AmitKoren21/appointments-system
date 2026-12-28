@@ -1,5 +1,6 @@
 // Booking logic shared by the business screen and the public booking page
 const pool = require('./db');
+const { isOnBreak } = require('./breaks');
 const { nowDateTime } = require('./dateTime');
 const { isInsideOpeningHours } = require('./openingHours');
 const { checkWorkingTime } = require('./workingHours');
@@ -112,6 +113,7 @@ async function createAppointment({ businessId, employeeId, customerId, newCustom
     }
     const timeProblem = await checkWorkingTime(client, employeeId, startTime, duration);
     if (timeProblem) return refuse(client, timeProblem.status, timeProblem.error);
+    if (await isOnBreak(client, employeeId, startTime, duration)) return refuse(client, 409, 'EMPLOYEE_ON_BREAK');
     if (await hasOverlap(client, employeeId, startTime, duration)) {
       return refuse(client, 409, 'APPOINTMENT_OVERLAP');
     }

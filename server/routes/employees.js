@@ -1,12 +1,13 @@
 // Employees management for the logged-in business: list, add, update (also active / inactive),
-// working hours and days off
+// working hours, days off and breaks
 const express = require('express');
 const pool = require('../db');
 const { requireAuth } = require('../auth');
+const { addBreak, deleteBreak } = require('../breaks');
 const { getEmployees, saveEmployee } = require('../employees');
 const { saveWorkingHours, addDayOff, deleteDayOff } = require('../workingHours');
 const {
-  MAX_NAME_LENGTH, isValidId, isValidDate, isValidWeek,
+  MAX_NAME_LENGTH, isValidId, isValidDate, isValidTime, isValidWeek, isValidWeekdays,
 } = require('../validation');
 const router = express.Router();
 
@@ -24,7 +25,19 @@ function readEmployee(body) {
   return { fullName, active, serviceIds };
 }
 
-// GET /api/employees - all employees, active first, each with their services, hours and days off
+// Reads and checks a break from the request body: every week on some weekdays, or once on a day.
+// A break has either weekdays or a day; if a day was sent, the weekdays are ignored.
+function readBreak({ weekdays, day, start_time, end_time }) {
+  if (day === undefined && !isValidWeekdays(weekdays)) return { error: 'BREAK_WEEKDAYS_INVALID' };
+  if (day !== undefined && !day) return { error: 'DATE_REQUIRED' };
+  if (day && !isValidDate(day)) return { error: 'DATE_INVALID' };
+  if (!start_time || !end_time) return { error: 'BREAK_HOURS_REQUIRED' };
+  // Both times are "HH:MM", so comparing them as text works
+  if (!isValidTime(start_time) || !isValidTime(end_time) || start_time >= end_time) return { error: 'BREAK_HOURS_INVALID' };
+  return { weekdays: day ? [] : weekdays, day: day || null, startTime: start_time, endTime: end_time };
+}
+
+// GET /api/employees - all employees, active first, each with their services, hours, days off and breaks
 router.get('/', async (req, res, next) => {
   try {
     res.json(await getEmployees(pool, req.businessId));
@@ -98,6 +111,28 @@ router.delete('/:id/days-off/:dayOffId', async (req, res, next) => {
     const { id, dayOffId } = req.params;
     const wasDeleted = isValidId(id) && isValidId(dayOffId) && (await deleteDayOff(req.businessId, id, dayOffId));
     if (!wasDeleted) return res.status(404).json({ error: 'DAY_OFF_NOT_FOUND' });
+    res.status(204).end();
+  } catch (err) { next(err); }
+});
+
+// POST /api/employees/:id/breaks - add a break, every week or on one date
+router.post('/:id/breaks', async (req, res, next) => {
+  try {
+    if (!isValidId(req.params.id)) return res.status(404).json({ error: 'EMPLOYEE_NOT_FOUND' });
+    const newBreak = readBreak(req.body);
+    if (newBreak.error) return res.status(400).json({ error: newBreak.error });
+    const result = await addBreak(req.businessId, req.params.id, newBreak);
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    res.status(201).json(result.breaks);
+  } catch (err) { next(err); }
+});
+
+// DELETE /api/employees/:id/breaks/:breakId - the employee can be booked at that time again
+router.delete('/:id/breaks/:breakId', async (req, res, next) => {
+  try {
+    const { id, breakId } = req.params;
+    const wasDeleted = isValidId(id) && isValidId(breakId) && (await deleteBreak(req.businessId, id, breakId));
+    if (!wasDeleted) return res.status(404).json({ error: 'BREAK_NOT_FOUND' });
     res.status(204).end();
   } catch (err) { next(err); }
 });

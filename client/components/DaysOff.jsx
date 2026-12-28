@@ -62,7 +62,7 @@ function DaysOff({ employee, onChange }) {
       <Typography variant="body2" sx={{ mt: 0.5, mb: 2, color: 'text.secondary' }}>{t('workingHours.daysOffText')}</Typography>
       <Stack component="form" onSubmit={add} direction="row" spacing={1.5} sx={{ mb: 1 }}>
         <PickerField
-          type="date" label={t('workingHours.date')} value={day} onChange={setDay} required fullWidth
+          label={t('workingHours.date')} value={day} onChange={setDay} required fullWidth
           minDate={dayjs()}
         />
         <Button type="submit" variant="outlined" disabled={isSending}>{t('common.add')}</Button>

@@ -31,9 +31,9 @@ Add a row for each new feature.
 | Closing before opening | Hours: opening 09:00, closing 08:00 → save | "שעת הסגירה צריכה להיות אחרי שעת הפתיחה" |
 | No open day | Uncheck all days → save | "יש לבחור לפחות יום פתוח אחד" |
 | Hours on the booking page | `/book/demo`, choose a Tuesday, then a Saturday | "פתוח ביום הזה בין 09:00 ל-19:00", then "העסק סגור ביום הזה, בחרו תאריך אחר" |
-| Ends after closing | Business screen, קביעת תור חדש: 45-minute service on a Friday at 13:30 | "התור לא נכנס בשעות הפתיחה של העסק" |
-| Ends exactly at closing | The same service at 13:15 | Booked |
-| Business screen too | Book on a Saturday from the business screen | "התור לא נכנס בשעות הפתיחה של העסק" |
+| Ends exactly at closing | Business screen, קביעת תור חדש: 45-minute service on a Friday | No free time is later than `13:15`, so every appointment ends by 14:00 |
+| Business screen too | Choose a Saturday on the business screen | "אין שעות פנויות בתאריך הזה" |
+| Outside the opening hours | Choose a time in the form, shorten the opening hours of that day in another window, then קבע תור | "התור לא נכנס בשעות הפתיחה של העסק"; the time disappears from the list |
 | Hours not set | A business that skipped the hours: book at any future time | Allowed |
 
 ## Employees
@@ -46,7 +46,7 @@ The demo business has מאיה אברהם (all services) and רון ביטון (
 | Add without a name | DevTools or curl: POST `/api/employees` with `{"full_name":" ","service_ids":[]}` | 400 `EMPLOYEE_NAME_REQUIRED` ("יש למלא את שם העובד") |
 | Edit | עריכה on רון, check צבע → שמור | Green "פרטי העובד עודכנו"; צבע is in his list, and he can be chosen for it when booking |
 | Same time, two employees | Book מאיה at 10:00, then רון at 10:00 | Both are booked |
-| Same time, same employee | Book מאיה at 10:00, then מאיה at 10:15 | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה" |
+| Same time, same employee | Book מאיה at 10:00, then choose מאיה again on the same date | 10:00 and 10:15 are not in the free times |
 | Only employees who give the service | Booking form: choose צבע, then תספורת גברים | צבע chooses מאיה by itself (the only one); for the haircut both are offered and none is chosen |
 | Employee filter | Appointments tab: עובד → רון ביטון | Only his appointments of that day; "כל העובדים" shows all |
 | Deactivate | השבתה on רון → "השבתת העובד" | Green "העובד הושבת", grey "לא פעיל"; he isn't offered for new bookings, his existing appointments stay |
@@ -63,17 +63,17 @@ with עובדים → שעות וחופשים.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Before the working hours | Book רון on a Tuesday at 11:45 | "התור לא נכנס בשעות העבודה של העובד שנבחר" |
-| Start of the working day | Book רון on a Tuesday at 12:00 | Booked |
-| Day the employee doesn't work | Book רון on a Thursday at 13:00 | "התור לא נכנס בשעות העבודה של העובד שנבחר" |
+| Start of the working day | Choose רון on a Tuesday | The first free time is `12:00`, and it can be booked |
+| Day the employee doesn't work | Choose רון on a Thursday | "אין שעות פנויות בתאריך הזה" |
+| Hours changed in the meantime | Choose רון at 12:00 in the form, change his hours to start at 13:00 in another window, then קבע תור | "התור לא נכנס בשעות העבודה של העובד שנבחר"; 12:00 disappears from the list |
 | No hours of their own | Book מאיה on a Thursday at 09:00 | Booked: she works in all the opening hours |
 | Save hours | מאיה: uncheck "בכל שעות הפתיחה של העסק" | The week starts from the opening hours; after שמור green "שעות העבודה נשמרו" and the list shows "שעות אישיות" |
 | Back to the opening hours | רון: check "בכל שעות הפתיחה של העסק" → שמור | "שעות העבודה נשמרו", the list shows "לפי שעות הפתיחה"; Thursday can be booked |
 | End before start | Start 12:00, end 10:00 → שמור | "שעת הסיום צריכה להיות אחרי שעת ההתחלה" |
 | No working day | Uncheck all days → שמור | "יש לבחור לפחות יום עבודה אחד" |
-| Hours wider than the opening hours | רון on Wednesday 07:00-22:00, book at 08:00 | "התור לא נכנס בשעות הפתיחה של העסק" |
+| Hours wider than the opening hours | רון on Wednesday 07:00-22:00, choose him on a Wednesday | The free times are only inside the opening hours |
 | Add a day off | Choose a date → הוסף | "יום החופש נוסף", the date is in the list |
-| Book on a day off | Book רון on that date | "העובד שנבחר בחופש בתאריך הזה" |
+| Book on a day off | Choose רון on that date | "אין שעות פנויות בתאריך הזה" |
 | Day off with appointments | Add a day off on a date that has an appointment | The appointment stays; the list shows "תורים שכבר נקבעו ליום הזה: 1" in red |
 | Same date twice | Add the same date again | "התאריך הזה כבר מסומן כיום חופש" |
 | Past date (API) | POST `/api/employees/2/days-off` with `{"day":"2026-12-01"}` | 400 `DAY_OFF_IN_PAST` ("אי אפשר להוסיף יום חופש בתאריך שעבר") |
@@ -81,6 +81,26 @@ with עובדים → שעות וחופשים.
 | Hours on the booking page | `/book/demo`, a haircut with רון: a Tuesday, then a Thursday | "אפשר לקבוע אצל רון ביטון ביום הזה בין 12:00 ל-19:00", then "אין קבלת לקוחות אצל רון ביטון ביום הזה, בחרו תאריך אחר" |
 | Data separation | A second business: PUT `/api/employees/2/working-hours`, POST `/api/employees/2/days-off` | 404 `EMPLOYEE_NOT_FOUND` |
 | Phone width | Open the dialog at 360px | Full screen, no sideways scroll |
+
+## Breaks
+
+Run after `pnpm db:init`. Open the dialog with עובדים → שעות וחופשים, in the row of מאיה, part "הפסקות". 2027-01-05 is a Tuesday.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Weekly break | "כל שבוע", choose א׳ to ה׳, 13:00 to 14:00 → הוסף | Green "ההפסקה נוספה"; five rows, "יום ראשון, 13:00 עד 14:00" and so on |
+| Free times | `/book/demo`: "תספורת גברים" (30 minutes) with מאיה on 2027-01-05 | `12:30` and then `14:00`; `13:00` and `13:30` aren't there. The same in the business form |
+| One-time break | "פעם אחת", 05/01/2027, 10:00 to 11:30 → הוסף | "05/01/2027, 10:00 עד 11:30" in the list; on that date `09:30` and then `11:30`. A week later 10:00 is free |
+| Added in the meantime | Choose מאיה at 16:00 on `/book/demo`, add a one-time break 16:00-17:00 on that date, then הזמנת תור | "העובד שנבחר בהפסקה בשעה הזו"; the time disappears, the typed details stay, no customer is created |
+| Break with appointments | Book מאיה on a Tuesday at 15:00, then add a weekly break on ג׳, 15:00 to 15:30 | The appointment stays; the row shows "תורים קרובים שכבר נקבעו בשעות האלה: 1" in red |
+| No weekday | "כל שבוע" with no day → הוסף | "יש לבחור לפחות יום אחד להפסקה" |
+| No hours | Choose a day and no hours → הוסף | "יש לבחור שעת התחלה ושעת סיום להפסקה" |
+| End before start | 13:00 to 12:30 → הוסף | "שעת הסיום צריכה להיות אחרי שעת ההתחלה" |
+| Overlapping break | With the weekly break, add ב׳ and ש׳, 13:30 to 14:30 | "כבר יש לעובד הפסקה שחופפת לשעות האלה"; nothing is added, not even on Saturday |
+| Past break (API) | POST `/api/employees/1/breaks` with `{"day":"2026-12-01","start_time":"10:00","end_time":"11:00"}` | 400 `BREAK_IN_PAST` ("אי אפשר להוסיף הפסקה בזמן שכבר עבר") |
+| Remove a break | הסרה → "הסרת ההפסקה" | "ההפסקה הוסרה"; the times are offered again |
+| Data separation | A second business: POST `/api/employees/1/breaks`, DELETE `/api/employees/1/breaks/1` | 404 `EMPLOYEE_NOT_FOUND`, 404 `BREAK_NOT_FOUND` |
+| Phone width | Open the dialog at 360px | No sideways scroll; the hours open as a dialog |
 
 ## Free slots (API)
 
@@ -90,10 +110,11 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Empty day | `http://localhost:5173/api/public/demo/slots?service_id=2&date=2027-01-05` (Tuesday) | מאיה: every 15 minutes from `09:00` to `18:30`. רון: from `12:00` to `18:30` |
-| Around an appointment | Book רון on that Tuesday at 14:00 for "תספורת גברים", open the address again | `13:30` and `14:30` are in his list; `13:45`, `14:00` and `14:15` aren't. מאיה's list didn't change |
-| Cancelled appointment | Cancel that appointment, open the address again | `13:45`, `14:00` and `14:15` are back |
-| Longer service | The same with `service_id=3` ("צבע", 90 minutes) | Only מאיה (רון doesn't give it), and the last slot is `17:30` |
+| Empty day | `http://localhost:5173/api/public/demo/slots?service_id=2&date=2027-01-05` (Tuesday) | The times are 30 minutes apart, the length of the service. מאיה: from `09:00` to `18:30`. רון: from `12:00` to `18:30` |
+| Around an appointment | Book רון on that Tuesday at 14:00 for "תספורת גברים", open the address again | `13:30` and `14:30` are in his list, `14:00` isn't. מאיה's list didn't change |
+| Counting from the gap | With the 14:00 appointment, open the address with `service_id=1` ("תספורת נשים", 45 minutes) | רון: `12:00`, `12:45`, then `14:30`, `15:15` and on to `18:15`: the count starts again when the appointment ends |
+| Cancelled appointment | Cancel that appointment, open the first address again | `14:00` is back |
+| Longer service | The same with `service_id=3` ("צבע", 90 minutes) | Only מאיה (רון doesn't give it): `09:00`, `10:30`, `12:00`, `13:30`, `15:00`, `16:30` |
 | Day the employee doesn't work | `date=2027-01-07` (Thursday) | רון has `"slots":[]` |
 | Day off | Add a day off for מאיה on 2027-01-05 | מאיה has `"slots":[]` on that date |
 | Closed day | `date=2027-01-09` (Saturday) | Everyone has `"slots":[]` |
@@ -108,24 +129,29 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Book | Choose customer, service, employee, date, time → קבע תור | Appears in the day list |
+| Nothing chosen yet | Open the תורים tab | Under "שעות פנויות": "בחרו שירות, עובד ותאריך כדי לראות את השעות הפנויות" |
+| Free times | Choose a service, an employee and a date | The same times as on `/book/demo` for that choice; a time with an appointment isn't there |
+| Book | Choose customer, service, employee, date, a free time → קבע תור | Green "התור נקבע בהצלחה"; appears in the day list. Choose the same service and employee again: the time is gone |
+| No free times | Choose a Saturday | "אין שעות פנויות בתאריך הזה" |
+| Taken in the meantime | Choose a time, book the same time on `/book/demo` in another window, then קבע תור | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the time disappears, the typed details stay |
+| Cancel frees the time | With a service, employee and date chosen, cancel an appointment of that employee on that date | The free times load again without a refresh and include the time that was freed |
 | New customer | לקוח → "+ לקוח חדש", fill name and phone and the rest → קבע תור | Green "התור נקבע בהצלחה"; the appointment is in the day list and the customer is in the לקוחות tab |
-| New customer, taken time | "+ לקוח חדש" at a time the employee is busy | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the typed details stay, no customer is created |
+| New customer, taken time | "+ לקוח חדש", choose a time, book it on `/book/demo` in another window, then קבע תור | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the typed details stay, no customer is created |
 | New customer, phone in the list | "+ לקוח חדש" with the phone of an existing customer | "כבר קיים לקוח עם מספר הטלפון הזה"; the existing customer's name doesn't change |
 | New customer, bad phone | "+ לקוח חדש" with phone `123` | "מספר הטלפון לא תקין" |
-| Date and time open on click | Click the text of the date field, then of the hour field (also the day filter and the days off) | A Hebrew calendar that starts on Sunday, then lists of hours and minutes (00, 15, 30, 45), on any browser |
-| No hour chosen | Fill everything except the hour → קבע תור | "יש לבחור לקוח, שירות, עובד ומועד" |
-| Date and time on a phone | The same at 360px on a phone | A dialog with a calendar or a clock; אישור saves the choice |
-| Overlap | Book another appointment with the same employee, starting inside the first one | "השעה הזו תפוסה" |
+| Date opens on click | Click the text of the date field (also the day filter and the days off) | A Hebrew calendar that starts on Sunday, on any browser |
+| No time chosen | Fill everything except a time → קבע תור | "יש לבחור שעה מהרשימה" |
+| Phone | The same at 360px on a phone | The date opens a dialog with a calendar and אישור saves it; the free times are four in a row |
+| Overlap (API) | POST `/api/appointments` with the same employee, starting inside another appointment | 409 `APPOINTMENT_OVERLAP` |
 | Back to back | Book right when the previous one ends | Allowed |
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |
 | Past date blocked in form | Open the date picker | Days before today can't be chosen |
-| Past time | Today, a time that already passed → קבע תור | "אי אפשר לקבוע תור בזמן שכבר עבר" |
+| Past time | Choose today, then leave a chosen time until it passes → קבע תור | No time before now is offered; after it passes: "אי אפשר לקבוע תור בזמן שכבר עבר" |
 | Bad start time (API) | In DevTools console: `fetch('/api/appointments', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ customer_id: 1, service_id: 1, employee_id: 1, start_time: 'abc' }) }).then((r) => r.json())` (`api()` is inside a module, so it isn't global) | 400 `START_TIME_INVALID` ("מועד התור לא תקין"), not a server error |
 | Bad date (API) | In DevTools console: `fetch('/api/appointments?date=2027-02-31', { headers: { Authorization: 'Bearer ' + localStorage.token } }).then((r) => r.json())` | 400 `DATE_INVALID` ("התאריך לא תקין") |
 | Narrow window | Business screen at 360px width | The appointments table scrolls sideways inside its card; the page itself doesn't |
 | Double click | Double-click קבע תור quickly | One appointment is created, no "השעה הזו תפוסה" message; the button is grey while sending |
-| Error stays | Book an overlapping time and wait 10 seconds | "השעה הזו תפוסה" is still shown (a success message hides after 4 seconds) |
+| Error stays | קבע תור without choosing a time, and wait 10 seconds | "יש לבחור שעה מהרשימה" is still shown (a success message hides after 4 seconds) |
 
 ## Public booking page (`/book/demo`)
 
@@ -196,9 +222,10 @@ These run in the terminal, so the messages are in English.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Running 003_...`, `Running 004_...`, `Database updated successfully`; all the data is still there |
+| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Running 003_...`, `Running 004_...`, `Running 005_...`, `Database updated successfully`; all the data is still there |
 | Upgrade to employees | A database after 002 with appointments → `pnpm db:migrate` | `Running 003_employees.sql`; the עובדים tab shows one employee named after the business, with all the services, and every old appointment is under them |
 | Upgrade to working hours | A database after 003 with appointments → `pnpm db:migrate` | `Running 004_working_hours.sql`; all employees and appointments are unchanged, and every employee shows "לפי שעות הפתיחה" |
+| Upgrade to breaks | A database after 004 with appointments → `pnpm db:migrate` | `Running 005_breaks.sql`; all employees and appointments are unchanged, and nobody has breaks |
 | Run again | `pnpm db:migrate` once more | `Database is already up to date` |
 | Empty database | New database in `DATABASE_URL` → `pnpm db:migrate` | All the tables are created, with no demo data |
 | Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |

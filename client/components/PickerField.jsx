@@ -11,9 +11,9 @@ const TYPES = {
   time: { Picker: TimePicker, format: 'HH:mm', parse: (text) => dayjs(`2000-01-01T${text}`) }, // the day doesn't matter
 };
 
-// type: 'date' or 'time'. value: text, '' = empty. onChange(text): called with the chosen value.
+// type: 'date' (the default) or 'time'. value: text, '' = empty. onChange(text): called with the chosen value.
 // required, fullWidth: like in a TextField. Everything else (label, minDate...) goes to the MUI picker.
-function PickerField({ type, value, onChange, required, fullWidth, ...props }) {
+function PickerField({ type = 'date', value, onChange, required, fullWidth, ...props }) {
   const [isOpen, setIsOpen] = useState(false);
   const { Picker, format, parse } = TYPES[type];
 

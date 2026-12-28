@@ -24,7 +24,7 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
 
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
-- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates and hours
+- Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates
   are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`)
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
@@ -47,6 +47,7 @@ server/slots.js          findAvailableSlots: free start times per employee (the 
 server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
 server/workingHours.js   working hours and days off per employee: read, save, check that a booking fits
+server/breaks.js         weekly and one-time breaks per employee: read, add, delete, check that a booking fits
 server/dateTime.js       now, today, minutes since midnight, weekday
 server/validation.js     id / phone / email / slug / date helpers and text limits
 server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
@@ -69,7 +70,7 @@ client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFee
 client/api.js            api() fetch helper and login token, shared by both pages
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
 client/employees.js      which employees can be booked for a service (both booking forms)
-client/useSlots.js        hook: loads the free times for a service on a date (booking page)
+client/useSlots.js        hook: loads the free times for a service on a date (both booking forms)
 client/bookingHours.js   text with the hours a customer can book on a date (booking page)
 client/useSending.js     hook: disables a button while its request runs, shows errors
 client/locales/he.js     ALL user-facing text (Hebrew), read through t() in client/i18n.js

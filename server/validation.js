@@ -57,6 +57,13 @@ function isValidTime(value) {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
+// Weekdays of a weekly break: at least one, each a real weekday, none twice
+function isValidWeekdays(weekdays) {
+  return Array.isArray(weekdays) && weekdays.length > 0
+    && new Set(weekdays).size === weekdays.length
+    && weekdays.every((day) => Number.isInteger(day) && day >= 0 && day <= MAX_WEEKDAY);
+}
+
 // One day of weekly hours: a real weekday, two valid times, and closing after opening.
 // Both times are "HH:MM", so comparing them as text works.
 function isValidDay(day) {
@@ -95,6 +102,8 @@ module.exports = {
   isValidEmail,
   isValidDate,
   isValidDateTime,
+  isValidTime,
+  isValidWeekdays,
   isValidWeek,
   isValidSlug,
 };

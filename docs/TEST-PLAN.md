@@ -303,6 +303,9 @@ Run these in a terminal while `pnpm dev` is running.
 | --- | --- | --- |
 | Broken JSON | `curl -X POST localhost:3002/api/auth/login -H 'Content-Type: application/json' -d '{bad'` | 400 `{"error":"INVALID_JSON"}` ("הבקשה לא תקינה"), not 500 |
 | Body too large | `node -e "console.log(JSON.stringify({email:'a'.repeat(30000)}))" \| curl -X POST localhost:3002/api/auth/login -H 'Content-Type: application/json' -d @-` | 413 `{"error":"BODY_TOO_LARGE"}` ("הבקשה גדולה מדי") |
+| Broken address | `curl localhost:3002/api/public/%E0%A4%A` | 400 `{"error":"INVALID_REQUEST"}` ("הבקשה לא תקינה"), not 500 |
+| NUL character | `curl -X POST localhost:3002/api/auth/login -H 'Content-Type: application/json' -d '{"email":"a\u0000b","password":"x"}'` | 400 `{"error":"INVALID_REQUEST"}`, not 500 |
+| No connection | `pnpm start`, open `/book/demo`, fill in the form, stop the server, click "הזמנת תור" | Red "לא ניתן להתחבר לשרת. בדקו את החיבור לאינטרנט ונסו שוב.", and what was typed stays |
 | Normal login still works | Log in with `demo@example.com` / `123456` | Business screen opens |
 | Service name not text | With the token: POST `/api/services` with `{"name":123,"duration_minutes":30,"price":50}` | 201, the service is saved with the name "123" (not 500) |
 | Service name only spaces | Add a service with name `"   "` (DevTools or curl) | 400 `SERVICE_FIELDS_INVALID`, "יש למלא שם, משך חיובי ומחיר תקין" |
@@ -394,10 +397,11 @@ The first rows work before the deployment; the rest only on the public address.
 | Font offline | `pnpm start`, turn off Wi-Fi, refresh | Same font: it comes from `client/dist/`, not from the internet |
 | RTL | Open any screen | Labels, table columns and the select arrow are on the right side, text reads right to left |
 | Login screen | Open `http://localhost:5173` | Tall dark header with the logo, the login card rises over its bottom edge, full-width "כניסה" button |
-| Login error | Log in with a wrong password | Red message at the bottom: "אימייל או סיסמה שגויים"; it stays until closed with ✕ |
+| Login error | Log in with a wrong password | Red message at the top: "אימייל או סיסמה שגויים"; it stays until closed with ✕ |
 | Error hides on next try | After the error above, log in correctly | The red message disappears and the business screen opens |
 | Tabs | Click each tab | The active tab has a white underline; a half-filled form keeps its text when you come back |
-| Success message | Edit a customer → שמור | Green message "פרטי הלקוח עודכנו" at the bottom, gone after 4 seconds |
+| Success message | Edit a customer → שמור | Green message "פרטי הלקוח עודכנו" at the top, gone after 4 seconds |
+| Message over a dialog | עובדים → שעות וחופשים → add a break that overlaps another one | Red "כבר יש לעובד הפסקה שחופפת לשעות האלה" at the top, and "סגירה" at the end of the dialog can be clicked |
 | Confirm dialog, back | Appointments: ביטול on a scheduled appointment → חזרה | The dialog "לאשר את הפעולה?" closes; the appointment stays scheduled |
 | Confirm dialog, confirm | ביטול → "ביטול התור" | Green "התור בוטל"; the row is struck through with a grey "בוטל" chip |
 | Delete customer | Customers: מחיקה → "מחיקת הלקוח" | Green "הלקוח נמחק"; the customer and their appointments are gone |

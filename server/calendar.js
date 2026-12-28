@@ -1,7 +1,7 @@
 // The business calendar: the appointments of a range of dates, and the times when each employee can't be booked
 const pool = require('./db');
 const { getBreaksInRange } = require('./breaks');
-const { addDays, getWeekday, toTime } = require('./dateTime');
+const { getWeekday, listDates, toTime } = require('./dateTime');
 const { getOpeningHours } = require('./openingHours');
 const { MINUTES_PER_DAY, findWorkRange } = require('./slots');
 const { getDaysOffInRange, getWorkingHours } = require('./workingHours');
@@ -52,13 +52,6 @@ function findBlockedTimes({ openingHours, workingHours, breaks, isDayOff, weekda
     { start: range.end, end: MINUTES_PER_DAY, reason: 'not_working' },
     ...breakBlocks,
   ].filter((block) => block.start < block.end);
-}
-
-// The dates from the first to the last, including both
-function listDates(from, to) {
-  const dates = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date);
-  return dates;
 }
 
 // Everything the calendar shows between two dates ("YYYY-MM-DD", already checked by the route).

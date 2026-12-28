@@ -198,6 +198,31 @@ Run after `pnpm db:init` and `pnpm db:demo`, so there are weeks of appointments.
 | Data separation | A second business opens its calendar | None of the first business's appointments or employees |
 | Phone | 360px width | The grid scrolls sideways inside its card; the page doesn't |
 
+## Reports
+
+Run after `pnpm db:init` and `pnpm db:demo`, so there are weeks of appointments.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Opens | Click the דוחות tab | "חצי שנה" is chosen; four totals, a bar for each of six months with a table under it, the services and the employees |
+| Period | Click החודש, חודש שעבר, שנה | The two dates change to whole months, and all the numbers with them |
+| Any dates | Choose "מתאריך" and "עד תאריך" | The numbers are of these dates only, and no period is marked |
+| Bar details | Hover over a bar | The month, הכנסות and הכנסות צפויות, the same as in the table |
+| Services | Look at "שירותים מבוקשים", hover over a slice | A donut with the number of appointments in the middle; the list beside it has the color, count and percent of each service, and the hover shows the same |
+| Many services | A business with more than six services that have appointments | The six most booked have their own colors, and the rest are one grey slice, "שאר השירותים" |
+| No appointments | Choose dates without appointments | "אין תורים בתאריכים האלה." in the services card |
+| Occupancy | Look at "תפוסה לפי עובד" | A ring for each employee with the percent in it, and under it the name and "... מתוך ... שעות" |
+| No working hours | A business without opening hours, with an employee | An empty ring with "–", and "אין שעות עבודה" under the name |
+| Cancel | Cancel a future appointment, come back to דוחות | הכנסות צפויות goes down by its price, and שיעור ביטולים goes up |
+| Changed price | Change the price of a service, come back to דוחות | The income doesn't change |
+| Day off | Add a day off to an employee this month | The hours they could be booked go down, and their occupancy goes up |
+| End before start | חודש שעבר, then choose a "מתאריך" in this month | Red message "תאריך הסיום צריך להיות אחרי תאריך ההתחלה, ועד שנה ממנו", and no old numbers |
+| More than a year | Choose dates more than 366 days apart | The same message |
+| New business | A new business, skip the setup, open דוחות | Zeros everywhere, "עוד אין שירותים." and "עוד אין עובדים." |
+| Bad date (API) | GET `/api/reports?from=2026-02-31&to=2026-03-01` with the token | 400 `DATE_INVALID` |
+| Data separation | A second business opens its reports | None of the first business's income, services or employees |
+| Phone | 360px width | The totals are two in a row; only a table scrolls sideways, inside its frame |
+
 ## Public booking page (`/book/demo`)
 
 | Test | Steps | Expected |
@@ -289,8 +314,9 @@ Run these last, or run `pnpm db:init` afterwards: the other tests expect an almo
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Fill the demo | After `pnpm db:init` → `pnpm db:demo` | `Added to the demo business: 1 employees, 80 customers, ... appointments`; the תורים tab is full on working days, 4 weeks back and ahead |
+| Fill the demo | After `pnpm db:init` → `pnpm db:demo` | `Added to the demo business: 1 employees, 80 customers, ... appointments`; the תורים tab is full on working days, half a year back and 4 weeks ahead |
 | Old demo business | A database from before the employees → `pnpm db:migrate` → `pnpm db:demo` | 3 employees added; the employee named after the business and their appointments are unchanged |
+| Older demo data | A demo business filled by the version that went 4 weeks back → `pnpm db:demo` | Only the missing older days are added, and the existing appointments don't change |
 | Run again | `pnpm db:demo` once more | `0 employees, 0 customers, 0 appointments` |
 | Other businesses | Sign up a second business, add a customer and an appointment → `pnpm db:demo` | Nothing changed in the second business |
 | Taken time | `/book/demo`: מאיה, on a day she already has scheduled appointments | The times of those appointments aren't offered |

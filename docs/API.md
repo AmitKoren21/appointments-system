@@ -97,6 +97,23 @@ Both dates are included. `appointments` has the scheduled appointments only, wit
 `blocked_times` is `[{ employee_id, date, start_time, end_time, reason }]`, the times when the employee can't be booked.
 `reason` is `not_working` (closed, or outside the employee's hours), `break` or `day_off`; `end_time` may be `"24:00"`.
 
+## Reports (auth)
+
+| Method | Path | Body | Success | Errors |
+| --- | --- | --- | --- | --- |
+| GET | `/reports?from=YYYY-MM-DD&to=YYYY-MM-DD` | | 200 `{ totals, months, services, employees }` | `DATE_REQUIRED`, `DATE_INVALID`, `REPORT_RANGE_INVALID` (`to` before `from`, or more than 366 days) |
+
+Both dates are included. An appointment belongs to the date it starts on.
+
+- `months`: `[{ month: "YYYY-MM", income, expected_income, appointments_count, cancelled_count }]`, also months without
+  appointments. `income` is from appointments that ended, `expected_income` from ones that haven't. `appointments_count`
+  includes the cancelled ones; the cancellation rate is `cancelled_count / appointments_count`. `totals` has the same fields.
+- `services`: `[{ id, name, appointments_count }]`, the most booked first, without cancelled appointments.
+- `employees`: `[{ id, full_name, booked_minutes, available_minutes }]`; the occupancy is the first divided by the second.
+  `available_minutes` is 0 when no working hours are known for these dates.
+
+Here money is a number, not a string.
+
 ## Appointments (auth)
 
 | Method | Path | Body | Success | Errors |

@@ -12,7 +12,7 @@ pnpm dev          # Express API + Vite dev server with hot reload (open http://l
 pnpm build        # build the client into client/dist/ with Vite
 pnpm start        # build, then run Express alone, serving client/dist/ (http://localhost:<PORT>)
 pnpm db:migrate   # update the tables without deleting data (run after a git pull that adds a migration)
-pnpm db:demo      # add employees, customers and weeks of appointments to the demo business (deletes nothing)
+pnpm db:demo      # add employees, customers and months of appointments to the demo business (deletes nothing)
 pnpm db:init      # DROP and recreate all tables + demo data (deletes everything)
 ```
 
@@ -25,7 +25,8 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
 - Server: Node.js + Express (plain JavaScript, CommonJS `require`), `pg` for PostgreSQL
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
 - Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates
-  are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`); the calendar is `react-big-calendar`
+  are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`); the calendar is `react-big-calendar`, the
+  charts of the reports are `@mui/x-charts`
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
 - In production one Express server serves the API and the built client from `client/dist/`
@@ -49,11 +50,12 @@ server/employees.js      employees with their services: read, save
 server/openingHours.js   weekly opening hours: read, save, check that a booking fits
 server/workingHours.js   working hours and days off per employee: read, save, check that a booking fits
 server/breaks.js         weekly and one-time breaks per employee: read, add, delete, check that a booking fits
+server/reports.js        getReports: income by month, popular services, cancellations, occupancy per employee
 server/dateTime.js       now, today, minutes since midnight, weekday
 server/validation.js     id / phone / email / slug / date helpers and text limits
 server/db.js             PostgreSQL pool (TIMESTAMP returned as text)
 server/routes/*.js       one router per resource (auth, public, customers, services, appointments,
-                         employees, openingHours, calendar)
+                         employees, openingHours, calendar, reports)
 server/db/migrations/    numbered SQL files, one per schema change; the tables are defined only here
 server/migrate.js        runs the migrations that haven't run yet (pnpm db:migrate)
 server/initDb.js         drops everything, runs all migrations and seeds demo data (pnpm db:init)
@@ -70,6 +72,8 @@ client/theme.js          MUI theme: colors, font, spacing (the design tokens)
 client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFeedback()
 client/api.js            api() fetch helper and login token, shared by both pages
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
+client/money.js          formatMoney() for the reports
+client/percent.js        getPercent(), formatPercent() for the reports
 client/employees.js      which employees can be booked for a service (both booking forms)
 client/useSlots.js        hook: loads the free times for a service on a date (booking forms, change dialog)
 client/bookingHours.js   text with the hours a customer can book on a date (booking page)

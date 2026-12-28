@@ -31,7 +31,7 @@ Add a row for each new feature.
 | Closing before opening | Hours: opening 09:00, closing 08:00 → save | "שעת הסגירה צריכה להיות אחרי שעת הפתיחה" |
 | No open day | Uncheck all days → save | "יש לבחור לפחות יום פתוח אחד" |
 | Hours on the booking page | `/book/demo`, choose a Tuesday, then a Saturday | "פתוח ביום הזה בין 09:00 ל-19:00", then "העסק סגור ביום הזה, בחרו תאריך אחר" |
-| Ends after closing | `/book/demo`: 45-minute service on a Friday at 13:30 | "התור לא נכנס בשעות הפתיחה של העסק" |
+| Ends after closing | Business screen, קביעת תור חדש: 45-minute service on a Friday at 13:30 | "התור לא נכנס בשעות הפתיחה של העסק" |
 | Ends exactly at closing | The same service at 13:15 | Booked |
 | Business screen too | Book on a Saturday from the business screen | "התור לא נכנס בשעות הפתיחה של העסק" |
 | Hours not set | A business that skipped the hours: book at any future time | Allowed |
@@ -84,7 +84,7 @@ with עובדים → שעות וחופשים.
 
 ## Free slots (API)
 
-No screen shows the slots yet, so open the address in the browser while `pnpm dev` is running. Run after `pnpm db:init`
+These rows check the server alone (the booking page is tested below): open the address in the browser while `pnpm dev` is running. Run after `pnpm db:init`
 (it deletes everything), or choose a day with no appointments. רון (employee 2) works Sunday-Wednesday 12:00-19:00, the
 business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת גברים", 30 minutes.
 
@@ -113,7 +113,7 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 | New customer, taken time | "+ לקוח חדש" at a time the employee is busy | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the typed details stay, no customer is created |
 | New customer, phone in the list | "+ לקוח חדש" with the phone of an existing customer | "כבר קיים לקוח עם מספר הטלפון הזה"; the existing customer's name doesn't change |
 | New customer, bad phone | "+ לקוח חדש" with phone `123` | "מספר הטלפון לא תקין" |
-| Date and time open on click | Click the text of the date field, then of the time field (also on `/book/demo`, the day filter and days off) | The calendar opens, then the time list in 15-minute steps |
+| Date and time open on click | Click the text of the date field, then of the time field (the date also on `/book/demo`, the day filter and days off) | The calendar opens, then the time list in 15-minute steps |
 | Overlap | Book another appointment with the same employee, starting inside the first one | "השעה הזו תפוסה" |
 | Back to back | Book right when the previous one ends | Allowed |
 | Cancel | Cancel an appointment | Marked as cancelled, the time is free again |
@@ -131,7 +131,13 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 | --- | --- | --- |
 | Book as a new customer | Service, employee, date, time, name, phone → book | Confirmation; customer appears on the business screen |
 | Same phone again | Book with the same phone and a different name | Same customer, name updated |
-| Taken slot | Book a time that overlaps with the same employee | "השעה הזו תפוסה"; no new customer is created |
+| Nothing chosen yet | Open the page | Under "שעות פנויות": "בחרו שירות, עובד ותאריך כדי לראות את השעות הפנויות" |
+| Free times | Choose a service, an employee and a date | Buttons with the free times only; a time with an appointment isn't there |
+| No free times | Choose a Saturday | "העסק סגור ביום הזה, בחרו תאריך אחר" and "אין שעות פנויות בתאריך הזה" |
+| No time chosen | Fill everything except a time → הזמנת תור | Red "יש לבחור שעה מהרשימה" |
+| Change the date | Choose a time, then a date on which it isn't free | No time is chosen any more |
+| Taken in the meantime | Choose the same time in two windows, book in the first, then in the second | Second window: "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה"; the time disappears from the list, the typed details stay, no new customer is created |
+| Invalid phone | Choose a time, phone `12` → הזמנת תור | "מספר הטלפון לא תקין"; the chosen time stays |
 | Past time | Book yesterday | "אי אפשר לקבוע תור בזמן שכבר עבר" |
 | Bad start time (API) | POST `/api/public/demo/appointments` with `start_time: "abc"` | 400 `START_TIME_INVALID` |
 | Impossible date or hour (API) | Same POST with `start_time: "2027-02-30 10:00"`, then `"2027-01-05 25:00"` | 400 `START_TIME_INVALID` (not 500) |
@@ -206,7 +212,7 @@ Run these last, or run `pnpm db:init` afterwards: the other tests expect an almo
 | Old demo business | A database from before the employees → `pnpm db:migrate` → `pnpm db:demo` | 3 employees added; the employee named after the business and their appointments are unchanged |
 | Run again | `pnpm db:demo` once more | `0 employees, 0 customers, 0 appointments` |
 | Other businesses | Sign up a second business, add a customer and an appointment → `pnpm db:demo` | Nothing changed in the second business |
-| Taken time | `/book/demo`: book מאיה at a time she already has a scheduled appointment | "השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה" |
+| Taken time | `/book/demo`: מאיה, on a day she already has scheduled appointments | The times of those appointments aren't offered |
 | Tables not updated | `pnpm db:demo` before `pnpm db:migrate` on an old database | `Failed to add demo data, nothing was changed: relation "employees" does not exist` |
 | No demo business | A database with only real businesses → `pnpm db:demo` | `Failed to add demo data, nothing was changed: there is no demo business (link name "demo")` |
 

@@ -2,7 +2,7 @@
 import { Box, Button, Typography } from '@mui/material';
 import { t } from '../i18n.js';
 
-const MAX_HEIGHT = 248; // about five rows; a longer day scrolls inside the frame
+const MAX_HEIGHT = 282; // five and a half rows: a longer day scrolls, and the cut row shows there is more
 
 // slots: ['09:00', ...], or null while loading. value: the chosen time, or ''.
 // hint: text to show instead of the times (what to choose first, or an error).

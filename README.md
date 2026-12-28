@@ -19,6 +19,7 @@ pnpm install
 cp server/.env.example server/.env    # לעדכן את פרטי מסד הנתונים ואת JWT_SECRET
 cp client/.env.example client/.env    # API_PORT = אותו מספר כמו PORT של השרת
 pnpm db:init            # יוצר את הטבלאות ועסק לדוגמה
+pnpm db:migrate         # אחרי git pull: מעדכן את מבנה הטבלאות בלי למחוק נתונים
 pnpm dev                # מצב פיתוח עם Vite: לפתוח http://localhost:5173
 pnpm start              # בנייה והרצה רגילה: http://localhost:3002
 ```

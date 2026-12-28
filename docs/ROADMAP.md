@@ -18,6 +18,7 @@
 | Time zone | Israel only, no conversion |
 | Demo | The app runs on the laptop |
 | Database | Neon free plan (online). Postgres.app on the laptop is the offline backup |
+| Schema changes | Numbered SQL migrations, run with `pnpm db:migrate`, no data loss |
 | Colors | Teal palette, suits all business types |
 | Design | MUI theme in `client/theme.js` (tokens + component defaults), Heebo font, RTL. See `docs/DESIGN.md` |
 
@@ -32,6 +33,7 @@
 - Client moved to React + MUI: theme, Snackbar messages, confirm Dialog, status chips (`docs/DESIGN.md`)
 - Input checks: ids, text lengths, service duration and price (no more 500 on bad input)
 - New business setup after sign up, and weekly opening hours per business
+- Database migrations (`pnpm db:migrate`), so a schema change keeps the data
 
 ## Next (in this order)
 

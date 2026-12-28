@@ -1,6 +1,6 @@
 // Small input helpers shared by several routes
 
-// Text limits, matching the VARCHAR sizes in server/db/schema.sql, so a long value is a clear 400 and not
+// Text limits, matching the VARCHAR sizes in server/db/migrations/, so a long value is a clear 400 and not
 // a database error (500)
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 100;

@@ -1,17 +1,18 @@
-// Creates the tables (schema.sql) and adds a demo business with sample data
-const fs = require('fs');
-const path = require('path');
+// Deletes everything, recreates the tables with the migrations and adds a demo business with sample data
 const bcrypt = require('bcryptjs');
 const pool = require('./db');
 const { BCRYPT_ROUNDS } = require('./auth');
+const { migrate } = require('./migrate');
 
 const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = '123456';
+// Children before parents. schema_migrations is dropped too, so all migrations run again.
+const TABLES = ['appointments', 'services', 'customers', 'opening_hours', 'businesses', 'schema_migrations'];
 
 // Drops and recreates all tables, then adds the demo business with services, opening hours and customers
 async function init() {
-  const sql = fs.readFileSync(path.join(__dirname, 'db', 'schema.sql'), 'utf8');
-  await pool.query(sql);
+  await pool.query(`DROP TABLE IF EXISTS ${TABLES.join(', ')}`);
+  await migrate();
 
   // Demo business (passwords are never stored as plain text, only as a hash)
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, BCRYPT_ROUNDS);

@@ -7,6 +7,7 @@
     "dev": "concurrently --kill-others --names api,web \"node --watch server/server.js\" \"vite --config client/vite.config.mjs\"",
     "build": "vite build --config client/vite.config.mjs",
     "start": "pnpm build && node server/server.js",
+    "db:migrate": "node server/migrate.js",
     "db:init": "node server/initDb.js"
   },
   "dependencies": {

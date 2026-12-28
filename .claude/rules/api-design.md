@@ -47,7 +47,7 @@ paths:
 
 ## Checklist: adding a new resource
 
-1. Table in `server/db/schema.sql` with `business_id` (see database rules) + seed rows in `server/initDb.js`.
+1. New migration in `server/db/migrations/` that creates the table, with `business_id` (see database rules) + seed rows in `server/initDb.js`.
 2. Router `server/routes/<resource>.js` with `router.use(requireAuth)` and business filtering.
 3. Mount it in `server/server.js`.
 4. Error codes in `client/locales/he.js`.

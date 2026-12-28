@@ -1,13 +1,8 @@
 // Booking logic shared by the business screen and the public booking page
 const pool = require('./db');
+const { nowDateTime } = require('./dateTime');
 const { isInsideOpeningHours } = require('./openingHours');
-
-// The current local time as "YYYY-MM-DD HH:MM". The server runs in Israel, so local time is Israel time.
-function nowDateTime() {
-  const d = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+const { checkWorkingTime } = require('./workingHours');
 
 // The service's duration in minutes, or null if it isn't a service of this business
 async function getServiceDuration(client, businessId, serviceId) {
@@ -115,6 +110,8 @@ async function createAppointment({ businessId, employeeId, customerId, newCustom
     if (!(await isInsideOpeningHours(client, businessId, startTime, duration))) {
       return refuse(client, 409, 'OUTSIDE_OPENING_HOURS');
     }
+    const timeProblem = await checkWorkingTime(client, employeeId, startTime, duration);
+    if (timeProblem) return refuse(client, timeProblem.status, timeProblem.error);
     if (await hasOverlap(client, employeeId, startTime, duration)) {
       return refuse(client, 409, 'APPOINTMENT_OVERLAP');
     }

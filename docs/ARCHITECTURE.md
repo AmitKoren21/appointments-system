@@ -62,15 +62,17 @@ All bookings, from the business screen and from the public page, go through
 4. Check the employee (`checkEmployee()`): belongs to this business, is active, and gives the service.
 5. Check the opening hours (`isInsideOpeningHours()` in `server/openingHours.js`): the whole
    appointment must fit between opening and closing of that weekday. No hours set = no limit.
-6. Look for an active appointment **of the same employee** that overlaps:
+6. Check the employee's own time (`checkWorkingTime()` in `server/workingHours.js`): not a day off, and
+   inside their weekly hours if they have any.
+7. Look for an active appointment **of the same employee** that overlaps:
    `new_start < existing_end AND new_end > existing_start`. Cancelled appointments are ignored.
    An appointment that starts exactly when another ends is allowed.
-7. For the public page only: find the customer by `(business_id, phone)` or create them
+8. For the public page only: find the customer by `(business_id, phone)` or create them
    (`INSERT ... ON CONFLICT DO UPDATE`). This happens after the overlap check, so a failed booking
    doesn't leave a new customer behind.
-8. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
+9. Insert the appointment with `end_time = start_time + duration`, then `COMMIT`.
 
-Steps 3, 4 and 6-8 are small helpers in the same file (`getServiceDuration()`, `checkEmployee()`, `hasOverlap()`,
+Steps 3, 4 and 7-9 are small helpers in the same file (`getServiceDuration()`, `checkEmployee()`, `hasOverlap()`,
 `upsertCustomer()`, `insertAppointment()`), so `createAppointment()` reads as the list above.
 It never touches `req`/`res`: it returns `{ appointment }` or `{ error, status }`, and the route
 turns that into the HTTP answer.
@@ -89,6 +91,21 @@ be booked right away.
 
 On both booking forms the user picks a service first, and then one of the active employees who give it
 (`client/employees.js`). If only one gives it, they are chosen automatically.
+
+## Working hours and days off
+
+An appointment must fit both the opening hours of the business and the hours of the employee. Both are a
+week of open days with the same shape, so one function, `fitsWeek()` in `server/openingHours.js`, checks both.
+
+- An employee with no rows in `working_hours` works in all the opening hours. They aren't copied, so when
+  the business changes its opening hours these employees follow. Hours are saved only for an employee who
+  is different, and the form then starts from the opening hours.
+- `days_off` holds single dates. Appointments booked before the day off was added stay, and the business
+  sees how many there are.
+- `saveWorkingHours()` takes the same lock as a booking (`pg_advisory_xact_lock(employeeId)`), so hours
+  can't change in the middle of a booking of that employee.
+- The booking page shows the hours for the chosen employee and date (`client/bookingHours.js`). This is only
+  a hint; the server makes the decision.
 
 ## Setup of a new business
 
@@ -146,6 +163,7 @@ book.jsx  -> AppProviders -> BookingPage
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
 | `dates.js` | `today()`, `formatTime()`, `formatDate()` |
 | `employees.js` | Which employees can be booked for a service, used by both booking forms |
+| `bookingHours.js` | Text with the hours that can be booked for an employee on a date |
 | `components/*.jsx` | One component per screen or reusable part (`PageHeader`, `ListTable`) |
 
 - **State:** each form keeps its fields in one `useState` object; `update(e)` copies the field by its `name`.

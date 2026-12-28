@@ -15,8 +15,8 @@ async function findBusiness(slug) {
   return result.rows[0];
 }
 
-// GET /api/public/:slug - business name, services, active employees and opening hours, for the
-// booking page. A service that no active employee gives can't be booked, so it isn't sent.
+// GET /api/public/:slug - business name, services, active employees (with their hours and days off)
+// and opening hours, for the booking page. A service that no active employee gives can't be booked, so it isn't sent.
 router.get('/:slug', async (req, res, next) => {
   try {
     const business = await findBusiness(req.params.slug);
@@ -29,7 +29,9 @@ router.get('/:slug', async (req, res, next) => {
     const allEmployees = await getEmployees(pool, business.id);
     const employees = allEmployees
       .filter((e) => e.active)
-      .map(({ id, full_name, service_ids }) => ({ id, full_name, service_ids }));
+      .map(({ id, full_name, service_ids, working_hours, days_off }) => ({
+        id, full_name, service_ids, working_hours, days_off: days_off.map((d) => d.day), // dates only
+      }));
     const services = allServices.rows.filter((s) => employees.some((e) => e.service_ids.includes(s.id)));
     const openingHours = await getOpeningHours(pool, business.id);
     res.json({ name: business.name, services, employees, opening_hours: openingHours });

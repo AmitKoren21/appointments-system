@@ -30,7 +30,7 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 ## Calculations
 
 - Do time math in **minutes since midnight** (integers), e.g. `09:30` → `570`. Convert with two small
-  helpers (`toMinutes('09:30')`, `toTime(570)`), not with `Date` objects. This avoids time zone and
+  helpers (`toMinutes('09:30')` in `server/dateTime.js`, and `toTime(570)` when it is needed), not with `Date` objects. This avoids time zone and
   daylight-saving surprises and is easy to explain.
 - In SQL, use `timestamp + make_interval(mins => $n)` for "start + duration".
 - Slots start every `SLOT_MINUTES = 15` minutes. A service may be longer than one slot.
@@ -50,5 +50,5 @@ The system works in Israel time only. There is no time zone conversion anywhere.
 
 - No bookings in the past (compare with the current Israel time on the server).
 - Bookings must fit inside the business's opening hours (`server/openingHours.js`), if they are set.
-- Once working hours exist (ROADMAP step 1): bookings must fit inside the employee's working hours
-  for that weekday and not on a day off.
+- Bookings must also fit inside the employee's own working hours for that weekday, if they have any, and
+  not fall on a day off (`checkWorkingTime()` in `server/workingHours.js`).

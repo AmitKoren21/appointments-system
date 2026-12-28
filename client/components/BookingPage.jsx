@@ -4,7 +4,8 @@ import {
   Alert, Box, Button, Card, CardContent, Container, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { formatDate, formatTime, getWeekday, SLOT_SECONDS, today } from '../dates.js';
+import { getHoursText } from '../bookingHours.js';
+import { formatDate, formatTime, SLOT_SECONDS, today } from '../dates.js';
 import { getDefaultEmployeeId, getServiceEmployees } from '../employees.js';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
@@ -14,14 +15,6 @@ import PageHeader from './PageHeader.jsx';
 const slug = location.pathname.split('/').filter(Boolean).pop();
 const CHECK_SIZE = 56;
 const EMPTY_FORM = { service_id: '', employee_id: '', date: today(), time: '', full_name: '', phone: '', notes: '' };
-
-// Text under the date and time: the opening hours of the chosen date.
-// Empty if no date is chosen or the business hasn't set its hours.
-function getHoursText(openingHours, date) {
-  if (!date || openingHours.length === 0) return '';
-  const day = openingHours.find((d) => d.weekday === getWeekday(date));
-  return day ? t('booking.openHours', { open: day.open_time, close: day.close_time }) : t('booking.closedDay');
-}
 
 // Shown after a successful booking: a green check mark and the details
 function SuccessCard({ text, onBookAnother }) {
@@ -75,7 +68,6 @@ function BookingPage() {
         body: JSON.stringify({ ...form, start_time: `${form.date} ${form.time}` }),
       });
       const service = business.services.find((s) => s.id === form.service_id);
-      const employee = business.employees.find((e) => e.id === form.employee_id);
       setSuccessText(t('booking.successText', {
         service: service ? service.name : '',
         employee: employee ? employee.full_name : '',
@@ -93,7 +85,9 @@ function BookingPage() {
 
   const ltr = { htmlInput: { dir: 'ltr' } };
 
-  const hoursText = business ? getHoursText(business.opening_hours, form.date) : '';
+  // Text under the date and time: when the chosen employee (or the business) can be booked on that date
+  const employee = business?.employees.find((e) => e.id === form.employee_id);
+  const hoursText = business ? getHoursText(business.opening_hours, employee, form.date) : '';
 
   return (
     <>

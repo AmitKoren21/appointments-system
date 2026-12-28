@@ -8,11 +8,12 @@ const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = '123456';
 // Children before parents. schema_migrations is dropped too, so all migrations run again.
 const TABLES = [
-  'appointments', 'employee_services', 'employees', 'services', 'customers', 'opening_hours', 'businesses',
-  'schema_migrations',
+  'appointments', 'employee_services', 'working_hours', 'days_off', 'employees', 'services', 'customers',
+  'opening_hours', 'businesses', 'schema_migrations',
 ];
 
-// Drops and recreates all tables, then adds the demo business with services, employees, opening hours and customers
+// Drops and recreates all tables, then adds the demo business with services, employees and their hours,
+// opening hours and customers
 async function init() {
   await pool.query(`DROP TABLE IF EXISTS ${TABLES.join(', ')}`);
   await migrate();
@@ -58,6 +59,14 @@ async function init() {
        ($1, 3, '09:00', '19:00'),
        ($1, 4, '09:00', '19:00'),
        ($1, 5, '09:00', '14:00')`,
+    [businessId]
+  );
+
+  // Ron works Sunday-Wednesday 12:00-19:00. Maya has no hours of her own: she works in all the opening hours.
+  await pool.query(
+    `INSERT INTO working_hours (employee_id, weekday, open_time, close_time)
+     SELECT e.id, weekday, '12:00', '19:00' FROM employees e, generate_series(0, 3) AS weekday
+     WHERE e.business_id = $1 AND e.full_name = 'רון ביטון'`,
     [businessId]
   );
 

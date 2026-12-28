@@ -5,6 +5,7 @@
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 100;
 const MAX_NOTES_LENGTH = 500; // notes are TEXT (no limit in the database); 500 is plenty for a remark
+const MAX_WEEKDAY = 6; // 0 = Sunday ... 6 = Saturday
 const MAX_ID = 2147483647; // largest INTEGER in PostgreSQL
 
 // Keep digits only, so "050-123 4567" and "0501234567" are the same customer
@@ -43,6 +44,21 @@ function isValidTime(value) {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
+// One day of weekly hours: a real weekday, two valid times, and closing after opening.
+// Both times are "HH:MM", so comparing them as text works.
+function isValidDay(day) {
+  return Boolean(day)
+    && Number.isInteger(day.weekday) && day.weekday >= 0 && day.weekday <= MAX_WEEKDAY
+    && isValidTime(day.open_time) && isValidTime(day.close_time)
+    && day.open_time < day.close_time;
+}
+
+// Weekly hours (opening hours or working hours): every day is valid and no weekday appears twice
+function isValidWeek(days) {
+  const hasDuplicates = new Set(days.map((day) => day?.weekday)).size !== days.length;
+  return !hasDuplicates && days.every(isValidDay);
+}
+
 // Row id from the URL or body: a positive whole number that fits in INTEGER.
 // Without this check "abc" or "1.5" reaches SQL and fails as a server error.
 function isValidId(value) {
@@ -65,6 +81,6 @@ module.exports = {
   isValidEmail,
   isValidDate,
   isValidDateTime,
-  isValidTime,
+  isValidWeek,
   isValidSlug,
 };

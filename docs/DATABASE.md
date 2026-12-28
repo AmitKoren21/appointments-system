@@ -17,7 +17,7 @@ A migration is a numbered SQL file with one change to the tables (`002_opening_h
 
 To change the tables:
 
-1. Add a file with the next number, e.g. `004_working_hours.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
+1. Add a file with the next number, e.g. `005_short_name.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
 2. Run `pnpm db:migrate`.
 3. Add a new table to `TABLES` in `server/initDb.js`, and update this file.
 
@@ -29,6 +29,8 @@ Never change a file that already ran: databases that ran it won't run it again. 
 businesses 1 ──< opening_hours
            1 ──< services  1 ──< employee_services >── 1 employees
            1 ──< employees 1 ──< appointments
+                           1 ──< working_hours
+                           1 ──< days_off
            1 ──< customers 1 ──< appointments >── 1 services
            1 ──< appointments
 ```
@@ -101,6 +103,30 @@ Which employee gives which service (many to many).
 | service_id | FK → services | ON DELETE CASCADE |
 | | PRIMARY KEY (employee_id, service_id) | the same pair can't repeat |
 
+### working_hours
+Weekly hours of one employee, in the same shape as `opening_hours`: one row per working day, and a day
+without a row is a day they don't work. An employee with no rows at all has no hours of their own and
+works in all the opening hours. `business_id` isn't here: the employee carries it.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | SERIAL PK | |
+| employee_id | FK → employees | ON DELETE CASCADE |
+| weekday | SMALLINT | 0-6, 0 = Sunday |
+| open_time | TIME | start of the working day |
+| close_time | TIME | CHECK close > open |
+| | UNIQUE (employee_id, weekday) | one range per day; also the index for the lookup |
+
+### days_off
+Specific dates on which an employee doesn't work, one row per date.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | SERIAL PK | |
+| employee_id | FK → employees | ON DELETE CASCADE |
+| day | DATE | |
+| | UNIQUE (employee_id, day) | the same date can't be added twice |
+
 ### appointments
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -130,6 +156,7 @@ Written by `server/migrate.js`. The only table that isn't part of the app's data
 - 4 services and 2 customers
 - 2 employees: מאיה אברהם gives all the services, רון ביטון only the two haircuts
 - Open Sunday-Thursday 09:00-19:00 and Friday 09:00-14:00
+- רון works Sunday-Wednesday 12:00-19:00; מאיה has no hours of her own, so she works in all the opening hours
 
 ## Notes
 

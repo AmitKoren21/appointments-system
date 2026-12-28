@@ -1,5 +1,6 @@
 // Adds employees, customers and weeks of appointments to the demo business only, and deletes nothing (pnpm db:demo)
 const pool = require('./db');
+const { getBreaks } = require('./breaks');
 const { today, addDays, getWeekday, toMinutes, toTime } = require('./dateTime');
 const { getOpeningHours } = require('./openingHours');
 const { getWorkingHours } = require('./workingHours');
@@ -61,7 +62,7 @@ async function addCustomers(client, businessId) {
   return { added: added.rowCount, ids: all.rows.map((row) => row.id) };
 }
 
-// The active demo employees, each with the services they give and their own working days.
+// The active demo employees, each with the services they give, their own working days and their breaks.
 // Locks their calendars like createAppointment() does, so nobody can book while we fill them.
 async function loadEmployees(client, businessId) {
   const result = await client.query(
@@ -77,9 +78,11 @@ async function loadEmployees(client, businessId) {
     await client.query('SELECT pg_advisory_xact_lock($1)', [employee.id]);
   }
   const workingHours = await getWorkingHours(client, businessId);
+  const breaks = await getBreaks(client, businessId);
   return result.rows.map((employee) => ({
     ...employee,
     workingDays: workingHours.filter((day) => day.employee_id === employee.id),
+    breaks: breaks.filter((b) => b.employee_id === employee.id),
   }));
 }
 
@@ -109,22 +112,36 @@ function getShift(openingDays, workingDays, date) {
   };
 }
 
+// The breaks of the employee on this date, in minutes since midnight
+function getDayBreaks(breaks, date) {
+  return breaks
+    .filter((b) => b.day === date || b.weekday === getWeekday(date))
+    .map((b) => ({ start: toMinutes(b.start_time), end: toMinutes(b.end_time) }));
+}
+
 // Fill a day algorithm
 // Idea: walk along the working day from start to end. Each appointment starts after the previous one
 //   ended, so two appointments can never overlap and no overlap check is needed.
 // Steps: 1. start at the beginning of the shift
 //        2. pick a random service of the employee; if it doesn't end inside the shift, stop
-//        3. add the appointment, and move to its end plus a random gap, rounded up to a full slot
-//        4. go back to step 2
-// Complexity: O(k) where k = number of appointments in the day.
+//        3. if it would overlap a break, move to the end of the break and go back to step 2
+//        4. add the appointment, and move to its end plus a random gap, rounded up to a full slot
+//        5. go back to step 2
+// Complexity: O(k * b) where k = number of appointments in the day and b = number of breaks in it.
 // Returns [{ employee_id, service_id, start_time, status }].
 function fillDay(employee, date, shift) {
   const appointments = [];
+  const breaks = getDayBreaks(employee.breaks, date);
   let start = shift.start;
   while (true) {
     const service = employee.services[randomInt(employee.services.length - 1)];
     const end = start + service.duration;
     if (end > shift.end) return appointments;
+    const breakInTheWay = breaks.find((b) => start < b.end && end > b.start);
+    if (breakInTheWay) {
+      start = breakInTheWay.end;
+      continue;
+    }
     appointments.push({
       employee_id: employee.id,
       service_id: service.id,

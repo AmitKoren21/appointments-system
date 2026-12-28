@@ -63,7 +63,7 @@ All bookings, from the business screen and from the public page, go through
 5. Check the opening hours (`isInsideOpeningHours()` in `server/openingHours.js`): the whole
    appointment must fit between opening and closing of that weekday. No hours set = no limit.
 6. Check the employee's own time (`checkWorkingTime()` in `server/workingHours.js`): not a day off, and
-   inside their weekly hours if they have any.
+   inside their weekly hours if they have any. Then their breaks (`isOnBreak()` in `server/breaks.js`).
 7. Look for an active appointment **of the same employee** that overlaps:
    `new_start < existing_end AND new_end > existing_start`. Cancelled appointments are ignored.
    An appointment that starts exactly when another ends is allowed.
@@ -107,6 +107,19 @@ week of open days with the same shape, so one function, `fitsWeek()` in `server/
 - The booking page shows the hours for the chosen employee and date (`client/bookingHours.js`). This is only
   a hint; the server makes the decision.
 
+## Breaks
+
+An employee can have weekly breaks (13:00-14:00 every Monday) and one-time breaks (10:00-11:30 on one date). Both are in
+the table `breaks`; a row has either a weekday or a date. The code is in `server/breaks.js`.
+
+- `getBreaksOnDate()` returns the breaks of a date, both kinds together. The free-slot search and `isOnBreak()`, which
+  checks a booking, both use it, so a time that is offered is never refused because of a break.
+- An appointment overlaps a break by the same rule as two appointments: `start < break_end AND end > break_start`. An
+  appointment may end exactly when the break starts. Like a day off, a break is checked on the date the appointment starts.
+- Appointments booked before the break was added stay, and the business sees how many there are.
+- `addBreak()` takes the same lock as a booking and refuses a break that overlaps another of the same kind. A one-time
+  break may overlap a weekly one, for example a longer lunch on one date.
+
 ## Free slots
 
 `findAvailableSlots(businessId, serviceId, date)` in `server/slots.js` returns the times that can be booked for a
@@ -114,20 +127,19 @@ service on a date, for each employee who gives it. For every employee:
 
 1. `findWorkRange()`: the time inside both the opening hours and the employee's own hours, from now on if the date
    is today. A closed day, a day off or a past date gives no slots.
-2. `getAppointments()`: the employee's scheduled appointments on that date, sorted by start time.
-3. `findGaps()`: one pass finds the free gaps before, between and after the appointments.
+2. `getBusyTimes()`: the employee's scheduled appointments and breaks on that date, in one list sorted by start time.
+3. `findGaps()`: one pass finds the free gaps before, between and after the busy times.
 4. `findSlotsInGap()`: in each gap, start times one service length apart, while the service still ends inside
    the gap. The first one is the start of the gap, rounded up to :00, :15, :30 or :45 (`ROUND_MINUTES = 15`).
 
-Example: work 09:00-14:00, appointments 10:00-10:45 and 12:00-12:30, a 45-minute service. The gaps are 09:00-10:00,
+Example: work 09:00-14:00, an appointment 10:00-10:45 and a break 12:00-12:30, a 45-minute service. The gaps are 09:00-10:00,
 10:45-12:00 and 12:30-14:00, so the slots are 09:00 · 10:45 · 12:30, 13:15.
 
 The list is a choice of good times, not every possible one: 11:00 is also free here, and `createAppointment()` would
 accept it.
 
-Complexity: O(n + k) per employee, where n is the employee's appointments that day and k the slots returned. If the
-database has to sort the appointments instead of reading them in order from the index on `(employee_id, start_time)`,
-the sort adds O(n log n).
+Complexity: O(n log n + k) per employee, where n is the employee's appointments and breaks that day and k the slots
+returned. The O(n log n) is the sort of the two kinds of busy time into one list; the pass after it is O(n + k).
 
 The search takes no lock, because it only shows times. `createAppointment()` checks everything again when booking,
 so a slot that was taken in the meantime is refused with `APPOINTMENT_OVERLAP`.

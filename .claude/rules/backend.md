@@ -65,7 +65,8 @@ paths:
 - Overlap is **per employee**, and so is the lock (`pg_advisory_xact_lock(employeeId)`). The employee
   must be active and give the service (`checkEmployee()`).
 - A booking must also fall inside the employee's own working hours for that weekday, if they have any,
-  and not on one of their days off (`checkWorkingTime()` in `server/workingHours.js`).
+  and not on one of their days off (`checkWorkingTime()` in `server/workingHours.js`) or during one of their
+  breaks (`isOnBreak()` in `server/breaks.js`).
 - Free times come only from `findAvailableSlots()` in `server/slots.js`. A new booking rule in
   `createAppointment()` must be added there too, so a time that is offered can always be booked.
 - Time handling follows `.claude/rules/dates-and-times.md`.

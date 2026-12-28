@@ -82,6 +82,26 @@ with עובדים → שעות וחופשים.
 | Data separation | A second business: PUT `/api/employees/2/working-hours`, POST `/api/employees/2/days-off` | 404 `EMPLOYEE_NOT_FOUND` |
 | Phone width | Open the dialog at 360px | Full screen, no sideways scroll |
 
+## Breaks
+
+Run after `pnpm db:init`. Open the dialog with עובדים → שעות וחופשים, in the row of מאיה, part "הפסקות". 2027-01-05 is a Tuesday.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Weekly break | "כל שבוע", choose א׳ to ה׳, 13:00 to 14:00 → הוסף | Green "ההפסקה נוספה"; five rows, "יום ראשון, 13:00 עד 14:00" and so on |
+| Free times | `/book/demo`: "תספורת גברים" (30 minutes) with מאיה on 2027-01-05 | `12:30` and then `14:00`; `13:00` and `13:30` aren't there. The same in the business form |
+| One-time break | "פעם אחת", 05/01/2027, 10:00 to 11:30 → הוסף | "05/01/2027, 10:00 עד 11:30" in the list; on that date `09:30` and then `11:30`. A week later 10:00 is free |
+| Added in the meantime | Choose מאיה at 16:00 on `/book/demo`, add a one-time break 16:00-17:00 on that date, then הזמנת תור | "העובד שנבחר בהפסקה בשעה הזו"; the time disappears, the typed details stay, no customer is created |
+| Break with appointments | Book מאיה on a Tuesday at 15:00, then add a weekly break on ג׳, 15:00 to 15:30 | The appointment stays; the row shows "תורים קרובים שכבר נקבעו בשעות האלה: 1" in red |
+| No weekday | "כל שבוע" with no day → הוסף | "יש לבחור לפחות יום אחד להפסקה" |
+| No hours | Choose a day and no hours → הוסף | "יש לבחור שעת התחלה ושעת סיום להפסקה" |
+| End before start | 13:00 to 12:30 → הוסף | "שעת הסיום צריכה להיות אחרי שעת ההתחלה" |
+| Overlapping break | With the weekly break, add ב׳ and ש׳, 13:30 to 14:30 | "כבר יש לעובד הפסקה שחופפת לשעות האלה"; nothing is added, not even on Saturday |
+| Past break (API) | POST `/api/employees/1/breaks` with `{"day":"2026-12-01","start_time":"10:00","end_time":"11:00"}` | 400 `BREAK_IN_PAST` ("אי אפשר להוסיף הפסקה בזמן שכבר עבר") |
+| Remove a break | הסרה → "הסרת ההפסקה" | "ההפסקה הוסרה"; the times are offered again |
+| Data separation | A second business: POST `/api/employees/1/breaks`, DELETE `/api/employees/1/breaks/1` | 404 `EMPLOYEE_NOT_FOUND`, 404 `BREAK_NOT_FOUND` |
+| Phone width | Open the dialog at 360px | No sideways scroll; the hours open as a dialog |
+
 ## Free slots (API)
 
 These rows check the server alone (the booking page is tested below): open the address in the browser while `pnpm dev` is running. Run after `pnpm db:init`
@@ -202,9 +222,10 @@ These run in the terminal, so the messages are in English.
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Running 003_...`, `Running 004_...`, `Database updated successfully`; all the data is still there |
+| Existing database | A database with data from before the migrations → `pnpm db:migrate` | `Running 001_...`, `Running 002_...`, `Running 003_...`, `Running 004_...`, `Running 005_...`, `Database updated successfully`; all the data is still there |
 | Upgrade to employees | A database after 002 with appointments → `pnpm db:migrate` | `Running 003_employees.sql`; the עובדים tab shows one employee named after the business, with all the services, and every old appointment is under them |
 | Upgrade to working hours | A database after 003 with appointments → `pnpm db:migrate` | `Running 004_working_hours.sql`; all employees and appointments are unchanged, and every employee shows "לפי שעות הפתיחה" |
+| Upgrade to breaks | A database after 004 with appointments → `pnpm db:migrate` | `Running 005_breaks.sql`; all employees and appointments are unchanged, and nobody has breaks |
 | Run again | `pnpm db:migrate` once more | `Database is already up to date` |
 | Empty database | New database in `DATABASE_URL` → `pnpm db:migrate` | All the tables are created, with no demo data |
 | Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |

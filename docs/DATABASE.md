@@ -17,7 +17,7 @@ A migration is a numbered SQL file with one change to the tables (`002_opening_h
 
 To change the tables:
 
-1. Add a file with the next number, e.g. `005_short_name.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
+1. Add a file with the next number, e.g. `006_short_name.sql`, with the `CREATE TABLE` / `ALTER TABLE`.
 2. Run `pnpm db:migrate`.
 3. Add a new table to `TABLES` in `server/initDb.js`, and update this file.
 
@@ -31,6 +31,7 @@ businesses 1 ──< opening_hours
            1 ──< employees 1 ──< appointments
                            1 ──< working_hours
                            1 ──< days_off
+                           1 ──< breaks
            1 ──< customers 1 ──< appointments >── 1 services
            1 ──< appointments
 ```
@@ -127,6 +128,22 @@ Specific dates on which an employee doesn't work, one row per date.
 | day | DATE | |
 | | UNIQUE (employee_id, day) | the same date can't be added twice |
 
+### breaks
+Hours inside the working day in which an employee can't be booked. One table for both kinds: a weekly break has a
+`weekday` (one row per weekday), a one-time break has a `day`.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | SERIAL PK | |
+| employee_id | FK → employees | ON DELETE CASCADE |
+| weekday | SMALLINT | 0-6, 0 = Sunday; NULL for a one-time break |
+| day | DATE | NULL for a weekly break |
+| start_time | TIME | |
+| end_time | TIME | CHECK end > start |
+| | CHECK ((weekday IS NULL) <> (day IS NULL)) | exactly one of the two is set |
+
+Index: `(employee_id)`. Migration 005 creates the table empty, so existing employees and appointments don't change.
+
 ### appointments
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -162,7 +179,8 @@ Written by `server/migrate.js`. The only table that isn't part of the app's data
 
 - The employees that are missing out of מאיה, רון and נועה שלו (color and blow-dry, Monday-Friday 09:00-14:00)
 - 80 customers with made-up phones (`0500000100` to `0500000179`)
-- Appointments from 4 weeks ago to 4 weeks ahead, about 1 in 10 cancelled, inside each employee's hours
+- Appointments from 4 weeks ago to 4 weeks ahead, about 1 in 10 cancelled, inside each employee's hours and
+  outside their breaks
 - The opening hours above, only if the business has none
 
 It fills only days on which the employee has no appointment and no day off, so running it twice adds

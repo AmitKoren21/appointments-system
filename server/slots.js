@@ -1,6 +1,7 @@
 // Free-slot search: the times at which a service can be booked on a date, for each employee who gives it
 const pool = require('./db');
 const { getServiceDuration } = require('./booking');
+const { getBreaksOnDate } = require('./breaks');
 const { nowDateTime, toMinutes, toTime, getWeekday } = require('./dateTime');
 const { getOpeningHours } = require('./openingHours');
 const { getWorkingHours } = require('./workingHours');
@@ -9,28 +10,28 @@ const ROUND_MINUTES = 15; // the first time in a gap is rounded up to :00, :15, 
 const MINUTES_PER_DAY = 24 * 60;
 
 // Free-slot algorithm (all times are minutes since midnight)
-// Idea: instead of testing every possible time against every appointment, find the gaps between the
-//   appointments, and offer times only inside gaps that are long enough for the service.
+// Idea: an employee is busy during appointments and breaks. Instead of testing every possible time against
+//   every busy time, find the gaps between them, and offer times only inside gaps that are long enough
+//   for the service.
 // Steps, for each employee who gives the service:
 //   1. findWorkRange(): when the employee works on this date. Not working = no slots
-//   2. getAppointments(): their scheduled appointments on this date, sorted by start time
-//   3. findGaps(): one pass over the appointments finds the free gaps before, between and after them
+//   2. getBusyTimes(): their scheduled appointments and their breaks on this date, sorted by start time
+//   3. findGaps(): one pass over the busy times finds the free gaps before, between and after them
 //   4. findSlotsInGap(): in each gap, start times one service length apart (09:00, 10:00, 11:00 for a
 //      60-minute service), while the service still ends inside the gap
-// Complexity per employee: O(n + k), where n = appointments of the employee on that date and
-//   k = slots returned. The database returns the appointments sorted; sorting them costs O(n log n)
-//   when it can't read them in order from the index on (employee_id, start_time).
-//   The naive way, every possible time against every appointment, is O(m * n), m = times in a day.
+// Complexity per employee: O(n log n + k), where n = appointments and breaks of the employee on that date
+//   and k = slots returned. O(n log n) is the sort; finding the gaps and the slots after it is O(n + k).
+//   The naive way, every possible time against every busy time, is O(m * n), m = times in a day.
 
 // Step 3. The free gaps between range.start and range.end.
-// appointments: [{ start, end }] sorted by start. freeFrom = the end of the busy time so far.
-function findGaps(range, appointments) {
+// busyTimes: [{ start, end }] sorted by start. freeFrom = the end of the busy time so far.
+function findGaps(range, busyTimes) {
   const gaps = [];
   let freeFrom = range.start;
-  for (const appointment of appointments) {
-    if (appointment.start >= range.end) break; // sorted, so the rest are also after the working day
-    if (appointment.start > freeFrom) gaps.push({ start: freeFrom, end: appointment.start });
-    freeFrom = Math.max(freeFrom, appointment.end); // max: an appointment before the range can't move it back
+  for (const busy of busyTimes) {
+    if (busy.start >= range.end) break; // sorted, so the rest are also after the working day
+    if (busy.start > freeFrom) gaps.push({ start: freeFrom, end: busy.start });
+    freeFrom = Math.max(freeFrom, busy.end); // max: a break inside an appointment can't move it back
   }
   if (freeFrom < range.end) gaps.push({ start: freeFrom, end: range.end });
   return gaps;
@@ -97,8 +98,8 @@ function toMinutesOnDate(dateTime, date) {
   return day > date ? MINUTES_PER_DAY : toMinutes(time);
 }
 
-// Step 2. The scheduled appointments of these employees on the date, sorted by start time, as
-// [{ employeeId, start, end }]. One query for all the employees.
+// The scheduled appointments of these employees on the date, as [{ employeeId, start, end }].
+// One query for all the employees.
 // A service lasts a day at most, so an appointment that is still going on this date started no more
 // than a day before it. This lower limit lets the index skip all the older appointments.
 async function getAppointments(employeeIds, date) {
@@ -108,8 +109,7 @@ async function getAppointments(employeeIds, date) {
        AND status = 'scheduled'
        AND start_time >= $2::date - 1
        AND start_time < $2::date + 1
-       AND end_time > $2::date
-     ORDER BY employee_id, start_time`,
+       AND end_time > $2::date`,
     [employeeIds, date]
   );
   return result.rows.map((a) => ({
@@ -117,6 +117,14 @@ async function getAppointments(employeeIds, date) {
     start: toMinutesOnDate(a.start_time, date),
     end: toMinutesOnDate(a.end_time, date),
   }));
+}
+
+// Step 2. All the times at which these employees are busy on the date, sorted by start time. An appointment
+// and a break may overlap, when the break was added after the appointment was booked.
+async function getBusyTimes(employeeIds, date) {
+  const appointments = await getAppointments(employeeIds, date);
+  const breaks = await getBreaksOnDate(pool, employeeIds, date);
+  return [...appointments, ...breaks].sort((a, b) => a.start - b.start);
 }
 
 // Runs the algorithm for every employee who gives the service.
@@ -131,7 +139,7 @@ async function findAvailableSlots(businessId, serviceId, date) {
   const employees = await getServiceEmployees(businessId, serviceId, date);
   const openingHours = await getOpeningHours(pool, businessId);
   const workingHours = await getWorkingHours(pool, businessId);
-  const appointments = await getAppointments(employees.map((e) => e.id), date);
+  const busyTimes = await getBusyTimes(employees.map((e) => e.id), date);
   const weekday = getWeekday(date);
   const earliestStart = getEarliestStart(date);
 
@@ -140,8 +148,8 @@ async function findAvailableSlots(businessId, serviceId, date) {
     const ownHours = workingHours.filter((w) => w.employee_id === employee.id);
     const range = findWorkRange(openingHours, ownHours, weekday, earliestStart);
     if (!range) return [];
-    const ownAppointments = appointments.filter((a) => a.employeeId === employee.id);
-    const gaps = findGaps(range, ownAppointments);
+    const ownBusyTimes = busyTimes.filter((busy) => busy.employeeId === employee.id);
+    const gaps = findGaps(range, ownBusyTimes);
     return gaps.flatMap((gap) => findSlotsInGap(gap, duration)).map(toTime);
   };
   return {

@@ -66,5 +66,5 @@ paths:
 - In MUI 9 layout props go in `sx` (`<Stack sx={{ alignItems: 'center' }}>`), not as props.
 - Look for an MUI component first (see "Use an existing component" in `general.md`), then reuse ours
   (`PageHeader`, `ListTable`, `PickerField`). Write a new one only when neither fits.
-- Dates are chosen with `PickerField` (MUI X `DatePicker`) and appointment times with `TimeSlotPicker` (free
-  times only), never with `<input type="date">` or `<input type="time">`.
+- Dates are chosen with `PickerField` (MUI X `DatePicker`), the hours of a break with `PickerField type="time"`
+  (MUI X `TimePicker`), and appointment times with `TimeSlotPicker` (free times only), never with `<input type="date">` or `<input type="time">`.

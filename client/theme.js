@@ -7,6 +7,8 @@ const COLORS = {
   primaryDark: '#0D3A3D',  // end of the header gradient
   accent: '#1F8A84',       // buttons, links, focus
   accentMuted: '#7FBFBA',  // the second color of a chart
+  chart: ['#1F8A84', '#E8A33D', '#3F6FB5', '#D8674E', '#8E5BA6', '#7DB356'], // slices of a pie, easy to tell apart
+  chartOther: '#B8C4C6',   // the slice of everything that has no color of its own
   accentLight: '#E3F3F1',  // light highlights
   background: '#F4F7F7',   // page background
   surface: '#FFFFFF',      // cards, fields
@@ -37,7 +39,7 @@ const theme = createTheme({
     background: { default: COLORS.background, paper: COLORS.surface },
     text: { primary: COLORS.text, secondary: COLORS.textMuted },
     divider: COLORS.border,
-    brand: { gradientEnd: COLORS.primaryDark, surfaceMuted: COLORS.surfaceMuted, accentMuted: COLORS.accentMuted, onDarkMuted: COLORS.onDarkMuted },
+    brand: { gradientEnd: COLORS.primaryDark, surfaceMuted: COLORS.surfaceMuted, accentMuted: COLORS.accentMuted, onDarkMuted: COLORS.onDarkMuted, chartColors: COLORS.chart, chartOther: COLORS.chartOther },
   },
   typography: {
     fontFamily: "'Heebo Variable', 'Segoe UI', Arial, sans-serif",

@@ -73,6 +73,7 @@ client/feedback.jsx      Snackbar messages + confirm Dialog, used through useFee
 client/api.js            api() fetch helper and login token, shared by both pages
 client/dates.js          today(), formatTime(), formatDate() (no time zones)
 client/money.js          formatMoney() for the reports
+client/percent.js        getPercent(), formatPercent() for the reports
 client/employees.js      which employees can be booked for a service (both booking forms)
 client/useSlots.js        hook: loads the free times for a service on a date (booking forms, change dialog)
 client/bookingHours.js   text with the hours a customer can book on a date (booking page)

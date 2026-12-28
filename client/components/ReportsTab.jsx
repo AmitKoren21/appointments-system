@@ -56,13 +56,13 @@ function RangeCard({ range, onChange }) {
     <Card>
       <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
         <Typography variant="h2" sx={{ mb: 2 }}>{t('reports.title')}</Typography>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ alignItems: { md: 'center' } }}>
           <ToggleButtonGroup
             exclusive value={period} aria-label={t('reports.period')}
             onChange={(e, name) => { if (name) onChange(getPeriodRange(PERIODS[name])); }} // null = a click on the chosen one
           >
             {Object.keys(PERIODS).map((name) => (
-              <ToggleButton key={name} value={name} sx={{ px: { xs: 1, sm: 2 }, flexGrow: 1 }}>{t(`reports.periods.${name}`)}</ToggleButton>
+              <ToggleButton key={name} value={name} sx={{ px: { xs: 1, sm: 2 }, flexGrow: 1, whiteSpace: 'nowrap' }}>{t(`reports.periods.${name}`)}</ToggleButton>
             ))}
           </ToggleButtonGroup>
           <PickerField label={t('reports.from')} value={range.from} onChange={(from) => onChange({ ...range, from })} />

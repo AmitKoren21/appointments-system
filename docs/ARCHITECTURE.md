@@ -135,8 +135,9 @@ Occupancy starts at the first appointment of the employee, so someone who joined
 For an inactive employee it ends at the last one. Past dates use the working hours that are set now, because older hours
 aren't kept.
 
-In the client, `ReportsTab` chooses the dates and loads, `Reports` shows the cards, and `IncomeChart` (the months) and
-`HorizontalBars` (the services and the employees) draw them with `BarChart` of `@mui/x-charts`.
+In the client, `ReportsTab` chooses the dates and loads, and `Reports` shows the cards. The charts are of
+`@mui/x-charts`: `IncomeChart` (`BarChart`, the months), `ServicesChart` (`PieChart` as a donut, the part of each service)
+and `OccupancyRings` (a `Gauge` per employee, because their percentages don't add up to 100%).
 
 ## Editing a service
 
@@ -273,6 +274,7 @@ book.jsx  -> AppProviders -> BookingPage
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
 | `dates.js` | `today()`, `formatTime()`, `formatDate()`, `addDays()`, `getMonthStart()`, `formatMonth()`, `hasPassed()` |
 | `money.js` | `formatMoney()`: an amount with ₪ and thousands separators, for the reports |
+| `percent.js` | `getPercent()`, `formatPercent()`: a part of a whole in percent, 0 when the whole is 0 |
 | `useCancelAppointment.js` | Hook that cancels an appointment after confirmation, for the day table and the calendar |
 | `employees.js` | Which employees can be booked for a service, used by the booking forms and the change dialog |
 | `useSlots.js` | Hook that loads the free times for a service and an employee on a date, for the booking forms and the change dialog |

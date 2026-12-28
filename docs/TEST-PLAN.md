@@ -208,9 +208,11 @@ Run after `pnpm db:init` and `pnpm db:demo`, so there are weeks of appointments.
 | Period | Click החודש, חודש שעבר, שנה | The two dates change to whole months, and all the numbers with them |
 | Any dates | Choose "מתאריך" and "עד תאריך" | The numbers are of these dates only, and no period is marked |
 | Bar details | Hover over a bar | The month, הכנסות and הכנסות צפויות, the same as in the table |
-| Services and employees | Look at the two lower cards | A horizontal bar for each, names on the right and the value after the bar; the occupancy scale goes from 0% to 100%, with the booked hours out of the possible ones in a table |
-| Long name | Add a service with a very long name | The name is cut with "…" and is shown in full on hover |
-| No working hours | A business without opening hours, with an employee | No bar for the employee, and "אין שעות עבודה" in the table |
+| Services | Look at "שירותים מבוקשים", hover over a slice | A donut with the number of appointments in the middle; the list beside it has the color, count and percent of each service, and the hover shows the same |
+| Many services | A business with more than six services that have appointments | The six most booked have their own colors, and the rest are one grey slice, "שאר השירותים" |
+| No appointments | Choose dates without appointments | "אין תורים בתאריכים האלה." in the services card |
+| Occupancy | Look at "תפוסה לפי עובד" | A ring for each employee with the percent in it, and under it the name and "... מתוך ... שעות" |
+| No working hours | A business without opening hours, with an employee | An empty ring with "–", and "אין שעות עבודה" under the name |
 | Cancel | Cancel a future appointment, come back to דוחות | הכנסות צפויות goes down by its price, and שיעור ביטולים goes up |
 | Changed price | Change the price of a service, come back to דוחות | The income doesn't change |
 | Day off | Add a day off to an employee this month | The hours they could be booked go down, and their occupancy goes up |

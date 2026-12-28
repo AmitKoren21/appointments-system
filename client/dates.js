@@ -40,10 +40,10 @@ function getMonthStart(offset) {
   return toText(new Date(d.getFullYear(), d.getMonth() + offset, 1));
 }
 
-// "2027-01" -> "01/2027"
-function formatMonth(value) {
-  const [y, m] = value.split('-');
-  return `${m}/${y}`;
+// "2027-01" -> "ינואר 2027". length: 'short' = "ינו׳ 2027"
+function formatMonth(value, length = 'long') {
+  const [y, m] = value.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('he-IL', { month: length, year: 'numeric' });
 }
 
 // Is this moment ("2027-01-05 10:30:00") already over? Both texts have the same format, so they compare as text.

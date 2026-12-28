@@ -158,6 +158,16 @@ Written by `server/migrate.js`. The only table that isn't part of the app's data
 - Open Sunday-Thursday 09:00-19:00 and Friday 09:00-14:00
 - רון works Sunday-Wednesday 12:00-19:00; מאיה has no hours of her own, so she works in all the opening hours
 
+`pnpm db:demo` (`server/addDemo.js`) adds to this business, without deleting or changing anything:
+
+- The employees that are missing out of מאיה, רון and נועה שלו (color and blow-dry, Monday-Friday 09:00-14:00)
+- 80 customers with made-up phones (`0500000100` to `0500000179`)
+- Appointments from 4 weeks ago to 4 weeks ahead, about 1 in 10 cancelled, inside each employee's hours
+- The opening hours above, only if the business has none
+
+It fills only days on which the employee has no appointment and no day off, so running it twice adds
+nothing. The other businesses are never touched.
+
 ## Notes
 
 - `server/db.js` makes `pg` return `TIMESTAMP` columns as plain text so times don't shift by time zone

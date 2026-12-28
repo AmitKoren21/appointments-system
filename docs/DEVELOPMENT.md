@@ -54,6 +54,7 @@ matching `.env.example` with a placeholder value.
 | `pnpm build` | builds the client into `client/dist/` |
 | `pnpm start` | builds, then runs Express alone on `PORT`, serving `client/dist/` (the way to run the demo) |
 | `pnpm db:migrate` | runs the new files in `server/db/migrations/`, keeps the data. Run it after a `git pull` that adds a migration; running it again does no harm |
+| `pnpm db:demo` | adds 3 employees, 80 customers and 8 weeks of appointments (4 back, 4 ahead) to the demo business. Deletes nothing and leaves other businesses alone. Run it again any time: it fills only empty days, so it adds just the new ones |
 | `pnpm db:init` | **deletes all data**: drops and recreates all tables + demo data |
 
 ## Trying it out
@@ -77,6 +78,7 @@ matching `.env.example` with a placeholder value.
 | `relation "businesses" does not exist` | run `pnpm db:init` |
 | `relation "opening_hours" does not exist` (or another table or column) | the code is newer than the database: run `pnpm db:migrate`. It keeps your data |
 | `Migration failed, nothing was changed: ...` | the SQL error in the newest migration file, or no connection to the database. Fix it and run `pnpm db:migrate` again |
+| `Failed to add demo data, nothing was changed: ...` | `relation ... does not exist`: run `pnpm db:migrate` first. `there is no demo business`: no business has the link name `demo` with the email `demo@example.com`; only `pnpm db:init` creates it |
 | `EADDRINUSE` | the port is taken; change `PORT` in `server/.env` and `API_PORT` in `client/.env` (Vite picks the next free port for itself and prints it) |
 | `[vite] http proxy error ... ECONNREFUSED` right after a port change | `API_PORT` in `client/.env` doesn't match `PORT` in `server/.env` |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | a package in `pnpm-lock.yaml` is less than a day old. Don't turn the rule off: pin the newest version that is at least a day old (`pnpm add -D vite@<version>`) and commit the new lockfile |

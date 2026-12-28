@@ -12,6 +12,7 @@ pnpm dev          # Express API + Vite dev server with hot reload (open http://l
 pnpm build        # build the client into client/dist/ with Vite
 pnpm start        # build, then run Express alone, serving client/dist/ (http://localhost:<PORT>)
 pnpm db:migrate   # update the tables without deleting data (run after a git pull that adds a migration)
+pnpm db:demo      # add employees, customers and weeks of appointments to the demo business (deletes nothing)
 pnpm db:init      # DROP and recreate all tables + demo data (deletes everything)
 ```
 
@@ -52,6 +53,8 @@ server/routes/*.js       one router per resource (auth, public, customers, servi
 server/db/migrations/    numbered SQL files, one per schema change; the tables are defined only here
 server/migrate.js        runs the migrations that haven't run yet (pnpm db:migrate)
 server/initDb.js         drops everything, runs all migrations and seeds demo data (pnpm db:init)
+server/addDemo.js        adds more demo data to the demo business, deletes nothing (pnpm db:demo)
+server/demoBusiness.js   the demo business's opening hours and employees, shared by the two above
 
 client/.env(.example)    API_PORT for the dev proxy (= PORT in server/.env)
 client/vite.config.mjs   Vite: client/ root, /api proxy, /book/<slug> in dev, two-page build

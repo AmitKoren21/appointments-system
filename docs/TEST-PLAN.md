@@ -1,7 +1,24 @@
 # Manual test plan
 
-Run `pnpm db:init` and `pnpm dev` before testing, and open `http://localhost:5173`.
-Add a row for each new feature.
+The detailed list of checks for each feature, for development. Add a row for each new feature.
+The order to go through the whole system before the defense, with a place to mark pass or fail, is in
+[the test flow (Hebrew)](https://claude.ai/artifact/96YygLe3oDGktqaiSjSgz4). It runs on the normal database and deletes nothing.
+
+## Before testing: use a separate test database
+
+**Never run `pnpm db:init` on the database you use.** It deletes everything in the database of `DATABASE_URL`,
+including businesses that really signed up. The tables below expect an almost empty demo business, so they need a
+database only for tests. Create an empty one in Postgres.app called `appointments_test`, and give its address in the
+command itself. It wins over `server/.env`, so the file stays as it is:
+
+```bash
+export DATABASE_URL=postgresql://postgres:password@localhost:5432/appointments_test
+pnpm db:init   # deletes and refills only appointments_test
+pnpm dev       # the same terminal, so the app uses appointments_test too
+```
+
+Close that terminal when you finish. A new one uses `server/.env` again. Wherever a section below says
+`pnpm db:init`, it means in that terminal. Open `http://localhost:5173`.
 
 ## Business account
 
@@ -311,7 +328,7 @@ These run in the terminal, so the messages are in English.
 | Run again | `pnpm db:migrate` once more | `Database is already up to date` |
 | Empty database | New database in `DATABASE_URL` → `pnpm db:migrate` | All the tables are created, with no demo data |
 | Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |
-| Start over | `pnpm db:init` | All migrations run, then `Database created successfully`; the demo login works |
+| Start over | `pnpm db:init` (test database only) | All migrations run, then `Database created successfully`; the demo login works |
 
 ## Demo data (`pnpm db:demo`)
 

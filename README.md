@@ -20,7 +20,7 @@ bcrypt להצפנת סיסמאות ו-JWT להתחברות.
 pnpm install
 cp server/.env.example server/.env    # לעדכן את פרטי מסד הנתונים ואת JWT_SECRET
 cp client/.env.example client/.env    # API_PORT = אותו מספר כמו PORT של השרת
-pnpm db:init            # יוצר את הטבלאות ועסק לדוגמה
+pnpm db:init            # רק בפעם הראשונה: מוחק את כל הנתונים במסד ויוצר טבלאות ועסק לדוגמה
 pnpm db:demo            # לא חובה: מוסיף לעסק הדוגמה עובדים, לקוחות ותורים, בלי למחוק כלום
 pnpm db:migrate         # אחרי git pull: מעדכן את מבנה הטבלאות בלי למחוק נתונים
 pnpm dev                # מצב פיתוח עם Vite: לפתוח http://localhost:5173

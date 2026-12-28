@@ -9,7 +9,7 @@ see `docs/CHALLENGES.md` #23 and #24.)
 
 | Group | Where | Values |
 | --- | --- | --- |
-| Colors | `COLORS` -> `palette` | Teal palette. `primary` = accent `#1F8A84` (buttons, links, focus), `secondary` = deep teal `#134E52` (header, titles), `error` / `success`, `background`, `text`, `divider` |
+| Colors | `COLORS` -> `palette` | Teal palette. `primary` = accent `#1F8A84` (buttons, links, focus), `secondary` = deep teal `#134E52` (header, titles), `error` / `success` / `warning`, `background`, `text`, `divider` |
 | Brand extras | `palette.brand` | `gradientEnd` (header gradient), `surfaceMuted` (table header) |
 | Font | `typography.fontFamily` | Heebo (`@fontsource-variable/heebo`, bundled into `client/dist/`, works offline) |
 | Headings | `typography.h1`, `h2` | 1.5rem page title, 1.2rem card titles |
@@ -41,6 +41,8 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | `WeekHoursForm` | Opening hours, employee hours | A row per day: checkbox and two time lists |
 | `PickerField` | Every date field, and the hours of a break (`type="time"`) | MUI X `DatePicker` / `TimePicker`, opened by a click anywhere in the field. Computer: a calendar or time lists under the field. Phone: a dialog with a calendar or a clock |
 | `ListTable` | All lists | Framed table, grey header, friendly empty row |
+| `CalendarGrid` | Calendar tab | `react-big-calendar` in our colors: light teal appointments, grey when they ended, orange when they are in a blocked time; grey background for breaks, days off and hours without work. 15 minutes = 18px. On a phone it scrolls sideways inside its card |
+| `AppointmentDetailsDialog` | Calendar tab | Small `Dialog` with the details, an orange `Alert` if the time is blocked now, and the change and cancel buttons |
 | `ChangeAppointmentDialog` | Appointments tab | `Dialog` with service, employee, date, free times and notes; the price and length under the service; full screen on a phone |
 | `CustomerHistoryDialog` | Customers tab | Wide `Dialog` with a `ListTable`, newest first; full screen on a phone |
 | `StatusChip` | Appointments, customer history | Green "מתוכנן", grey "הסתיים" (the end time has passed), outlined grey "בוטל"; a cancelled row is struck through except the chip |

@@ -5,6 +5,7 @@ export const he = {
     title: 'מערכת ניהול תורים',
   },
   tabs: {
+    calendar: 'יומן',
     appointments: 'תורים',
     customers: 'לקוחות',
     services: 'שירותים',
@@ -96,6 +97,21 @@ export const he = {
     confirmCancelButton: 'ביטול התור',
     created: 'התור נקבע בהצלחה',
     cancelled: 'התור בוטל',
+  },
+  calendar: {
+    dayTitle: 'יום {weekday}, {date}',
+    weekTitle: '{from} עד {to}',
+    view: 'תצוגה',
+    day: 'יום',
+    week: 'שבוע',
+    previous: 'הקודם',
+    today: 'היום',
+    next: 'הבא',
+    noEmployees: 'עוד אין עובדים. אחרי שתוסיפו עובד, היומן שלו יופיע כאן.',
+    // Why an employee can't be booked at this time, sent by the server
+    reasons: { not_working: 'לא עובד', break: 'הפסקה', day_off: 'יום חופש' },
+    detailsTitle: 'התור של {name}',
+    conflict: 'התור נקבע לזמן שכבר לא פנוי אצל העובד: {reason}. אפשר לשנות אותו, לבטל אותו או להשאיר.',
   },
   changeAppointment: {
     title: 'שינוי התור של {name}',
@@ -253,6 +269,7 @@ export const he = {
     SERVICE_NOT_FOUND: 'השירות לא נמצא',
     DATE_REQUIRED: 'יש לבחור תאריך',
     DATE_INVALID: 'התאריך לא תקין',
+    DATE_RANGE_INVALID: 'אפשר להציג ביומן עד שבוע אחד',
     START_TIME_INVALID: 'מועד התור לא תקין',
     APPOINTMENT_FIELDS_REQUIRED: 'יש לבחור לקוח, שירות, עובד ומועד',
     APPOINTMENT_OVERLAP: 'השעה הזו תפוסה אצל העובד שנבחר - יש תור אחר שחופף לה',

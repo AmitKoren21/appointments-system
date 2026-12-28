@@ -16,6 +16,8 @@ const COLORS = {
   onDarkMuted: 'rgba(255, 255, 255, .75)', // tabs that aren't selected, on the header
   danger: '#B42318',
   success: '#14704C',
+  warning: '#B26A00',      // an appointment at a time that is blocked now
+  warningLight: '#FFF4E0',
 };
 
 const RADIUS = 10;   // buttons, fields (cards get double)
@@ -30,6 +32,7 @@ const theme = createTheme({
     secondary: { main: COLORS.primary, light: COLORS.accentLight },
     error: { main: COLORS.danger },
     success: { main: COLORS.success },
+    warning: { main: COLORS.warning, light: COLORS.warningLight },
     background: { default: COLORS.background, paper: COLORS.surface },
     text: { primary: COLORS.text, secondary: COLORS.textMuted },
     divider: COLORS.border,

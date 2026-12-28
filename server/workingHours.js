@@ -36,6 +36,18 @@ async function getDaysOff(db, businessId) {
   return result.rows;
 }
 
+// The days off of all the employees between two dates, also past ones, for the calendar
+async function getDaysOffInRange(businessId, from, to) {
+  const result = await pool.query(
+    `SELECT d.employee_id, to_char(d.day, 'YYYY-MM-DD') AS day
+     FROM days_off d
+     JOIN employees e ON e.id = d.employee_id
+     WHERE e.business_id = $1 AND d.day BETWEEN $2 AND $3`,
+    [businessId, from, to]
+  );
+  return result.rows;
+}
+
 // Replaces the whole week of the employee. days: [{ weekday, open_time, close_time }], already checked
 // by the route; an empty list means no hours of their own, so the opening hours apply again.
 // Returns { days } on success, or { error, status } if this business has no such employee.
@@ -123,5 +135,5 @@ async function checkWorkingTime(client, employeeId, startTime, duration) {
 }
 
 module.exports = {
-  getWorkingHours, getDaysOff, saveWorkingHours, addDayOff, deleteDayOff, checkWorkingTime,
+  getWorkingHours, getDaysOff, getDaysOffInRange, saveWorkingHours, addDayOff, deleteDayOff, checkWorkingTime,
 };

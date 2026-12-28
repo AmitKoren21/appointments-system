@@ -17,6 +17,7 @@
 | Breaks | Per employee, weekly (on chosen weekdays) or once on a date. Never offered as free times and refused when booking. Appointments already booked stay, and the business sees how many. Not in the original proposal, added on 2026-12-28 |
 | Editing a service | A new length or price applies only to bookings from then on. An appointment keeps the length and price it was booked with, also when it moves to another time; choosing another service brings that service's current ones |
 | Changing an appointment | The business changes service, employee, time or notes, with the checks of a new booking. Not the customer, and not after it ended |
+| Calendar | Day view: a column per employee. Week view: one employee. Only scheduled appointments; a click opens the details, and from there change or cancel |
 | Cancellations | Only the business cancels. Customers call the business |
 | Notifications | No SMS or email |
 | Automated tests | None (not required). Manual test plan in `docs/TEST-PLAN.md` |
@@ -48,13 +49,13 @@
 - Booking page shows the free times: the customer picks service → employee → date → a free time
 - The new appointment form of the business shows the same free times, also for a new customer
 - Changing an appointment, editing a service, and a customer's appointment history
+- Business calendar: a day with all the employees, or a week of one employee, with working hours, breaks and days off
 
 ## Next (in this order)
 
-1. **Business calendar:** daily and weekly view per employee, including their breaks.
-2. **Reports:** income per month (from `appointments.price`), popular services, cancellation rate, load per employee.
-3. **Hardening:** login rate limit (see backend rules).
-4. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
+1. **Reports:** income per month (from `appointments.price`), popular services, cancellation rate, load per employee.
+2. **Hardening:** login rate limit (see backend rules).
+3. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
    (`nowDateTime()` in `server/dateTime.js`) uses Israel time, because it reads the server clock.
 
 ## Possible extensions (only if time allows)

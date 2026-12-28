@@ -7,6 +7,7 @@ import { api } from '../api.js';
 import { formatTime, hasPassed, today } from '../dates.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
+import useCancelAppointment from '../useCancelAppointment.js';
 import ChangeAppointmentDialog from './ChangeAppointmentDialog.jsx';
 import ListTable from './ListTable.jsx';
 import NewAppointmentForm from './NewAppointmentForm.jsx';
@@ -40,7 +41,7 @@ function AppointmentRow({ appointment: a, onChange, onCancel }) {
 
 // slug: the booking link name. customers, services, employees: lists for the form. version / onChange: see Dashboard.
 function AppointmentsTab({ slug, customers, services, employees, version, onChange }) {
-  const { showMessage, confirm } = useFeedback();
+  const { showMessage } = useFeedback();
   const [day, setDay] = useState(today());
   const [appointments, setAppointments] = useState(null); // null until loaded
   const [employeeFilter, setEmployeeFilter] = useState(ALL_EMPLOYEES); // or the id of one employee
@@ -53,15 +54,7 @@ function AppointmentsTab({ slug, customers, services, employees, version, onChan
       .catch((err) => showMessage(err.message, 'error'));
   }, [day, version]);
 
-  // Cancels an appointment after confirmation (the time becomes free again)
-  const cancel = async (id) => {
-    if (!(await confirm(t('appointments.confirmCancel'), t('appointments.confirmCancelButton')))) return;
-    try {
-      await api(`/api/appointments/${id}/cancel`, { method: 'PATCH' });
-      showMessage(t('appointments.cancelled'));
-      onChange();
-    } catch (err) { showMessage(err.message, 'error'); }
-  };
+  const cancel = useCancelAppointment(onChange);
 
   // After booking or changing, show the day of the appointment, whoever it is with
   const booked = (date) => { setChanging(null); setDay(date); setEmployeeFilter(ALL_EMPLOYEES); onChange(); };

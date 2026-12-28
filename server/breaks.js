@@ -41,6 +41,24 @@ async function getBreaksOnDate(db, employeeIds, date) {
   }));
 }
 
+// The breaks of all the employees on every date from one date to another, for the calendar, as
+// [{ employeeId, date, start, end }]. generate_series makes a row for each date, so a weekly break is
+// returned once for every date on its weekday.
+async function getBreaksInRange(businessId, from, to) {
+  const result = await pool.query(
+    `SELECT b.employee_id, to_char(d, 'YYYY-MM-DD') AS date,
+            to_char(b.start_time, 'HH24:MI') AS start_time, to_char(b.end_time, 'HH24:MI') AS end_time
+     FROM generate_series($2::timestamp, $3::timestamp, '1 day') AS d
+     JOIN breaks b ON b.day = d::date OR b.weekday = EXTRACT(DOW FROM d)
+     JOIN employees e ON e.id = b.employee_id
+     WHERE e.business_id = $1`,
+    [businessId, from, to]
+  );
+  return result.rows.map((b) => ({
+    employeeId: b.employee_id, date: b.date, start: toMinutes(b.start_time), end: toMinutes(b.end_time),
+  }));
+}
+
 // Checks if an appointment overlaps a break of the employee: the same rule as hasOverlap() in booking.js.
 // Like a day off, a break is checked on the date the appointment starts.
 async function isOnBreak(client, employeeId, startTime, duration) {
@@ -122,4 +140,4 @@ async function deleteBreak(businessId, employeeId, breakId) {
   return result.rowCount > 0;
 }
 
-module.exports = { getBreaks, getBreaksOnDate, isOnBreak, addBreak, deleteBreak };
+module.exports = { getBreaks, getBreaksOnDate, getBreaksInRange, isOnBreak, addBreak, deleteBreak };

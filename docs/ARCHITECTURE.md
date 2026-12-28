@@ -4,6 +4,7 @@
 
 A three-layer web app. In production one Node.js process serves both the API and the client
 that Vite built into `client/dist/`. In development Vite serves the client and forwards `/api` to Express.
+On Vercel the API is a function and Vercel serves the client: see "Running on Vercel".
 
 ```
 Browser (client/)  --HTTP/JSON-->  Express server (server/)  --SQL-->  PostgreSQL
@@ -24,7 +25,7 @@ There are two kinds of users:
 ## Request flow
 
 1. The browser calls the API with `fetch` through the `api()` helper.
-2. `server/server.js` parses JSON and routes `/api/...` to a router in `server/routes/`.
+2. `server/app.js` parses JSON and routes `/api/...` to a router in `server/routes/`.
 3. Protected routers run `requireAuth` first. It verifies the JWT and sets `req.businessId`.
 4. The handler validates input, runs parameterized SQL through the `pg` pool (`server/db.js`),
    and returns JSON, or `{ error: 'CODE' }` with a status code.
@@ -48,7 +49,7 @@ There are two kinds of users:
   - The counters are in the table `rate_limits`, not in memory: on Vercel each request may run in another copy
     of the server.
   - An email is counted together with the address, so a stranger can't lock a business owner out from elsewhere.
-  - `req.ip` is the visitor's address. On Vercel it comes from `X-Forwarded-For` (`trust proxy` in `server/server.js`).
+  - `req.ip` is the visitor's address. On Vercel it comes from `X-Forwarded-For` (`trust proxy` in `api/index.js`).
 - **Change password** (`PATCH /api/auth/password`) needs the current password too, so somebody who finds the screen open
   can't take over the account. Wrong tries use the same counters as the login. A wrong current password answers 400 and
   not 401, because the client logs out on every 401. Tokens already given stay valid until they expire (7 days).
@@ -273,6 +274,32 @@ Vite (`client/vite.config.mjs`) turns JSX into JavaScript with `@vitejs/plugin-r
   It has two entry points, `index.html` and `book.html`.
 - Because the browser always talks to one origin (5173 in dev, 3002 in production), there is no
   CORS setup.
+
+## Running on Vercel
+
+The same API code runs in both places. Only the entry point differs:
+
+| | Laptop (`pnpm start`) | Vercel |
+| --- | --- | --- |
+| Entry point | `server/server.js` | `api/index.js` |
+| API | `server/app.js`, one process that keeps running | `server/app.js`, a function that starts when a request arrives and freezes when idle |
+| Client files | Express, from `client/dist/` | Vercel's own network (`outputDirectory` in `vercel.json`) |
+| `/book/<slug>` | route in `server/server.js` | rewrite in `vercel.json` |
+| `/api/...` | goes straight to Express | rewrite in `vercel.json` sends all of it to `api/index.js` |
+| Secrets | `server/.env` | Environment Variables of the Vercel project |
+
+What `api/index.js` adds, because only Vercel needs it:
+
+- **`JWT_SECRET` is required.** Without it the function stops with an error. On the laptop there is a default, for
+  convenience; online, anyone who read the code could sign a login token with that default.
+- **`trust proxy`**, so `req.ip` is the visitor's address. Vercel overwrites `X-Forwarded-For`, so it can't be faked.
+- **`attachDatabasePool(pool)`** (package `@vercel/functions`): closes unused database connections before the function
+  freezes. `server/db.js` also listens to the pool's `error` event, so a connection cut by the database doesn't stop
+  the server.
+
+"Now" is always Israel's: `nowDateTime()` in `server/dateTime.js` asks for the time zone `Asia/Jerusalem`, summer time
+included, so the server's own clock setting doesn't matter (Vercel's is UTC). The function runs in Frankfurt
+(`"regions": ["fra1"]`), next to the Neon database. The steps for deploying are in `docs/DEVELOPMENT.md`.
 
 ## Client structure (React + MUI)
 

@@ -25,7 +25,7 @@
 | Cancellations | Only the business cancels. Customers call the business |
 | Notifications | No SMS or email |
 | Automated tests | None (not required). Manual test plan in `docs/TEST-PLAN.md` |
-| Time zone | Israel only, no conversion |
+| Time zone | Israel only. "Now" is read by Israel's clock, also when the server runs abroad |
 | Hosting | The laptop during development; deployed to Vercel at the end, after the features (public HTTPS address, as in the project proposal) |
 | Database | Neon free plan (online). Postgres.app on the laptop is the offline backup |
 | Schema changes | Numbered SQL migrations, run with `pnpm db:migrate`, no data loss |
@@ -57,13 +57,13 @@
 - Reports: income by month, popular services, cancellation rate and occupancy per employee
 - Limit on failed logins and on sign ups (`server/loginLimits.js`), counted in the database
 - Hiding a service (active / inactive), and changing the password from the account menu
+- Code ready for Vercel: Israel time on any server, required `JWT_SECRET`, database connections closed when idle
 
 ## Next (in this order)
 
-1. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
-   (`nowDateTime()` in `server/dateTime.js`) uses Israel time, because it reads the server clock. Check also that `rate_limits` holds the
-   visitor's real address after a failed login there (see `trust proxy` in `server/server.js`): if all visitors
-   shared one address, they would block each other.
+1. **Deployment to Vercel (not done yet):** the code is ready (`vercel.json`, `api/index.js`). What is left is signing in to
+   Vercel, importing the repository and entering the two secrets: steps in `docs/DEVELOPMENT.md`. Then run the section
+   "Vercel" in `docs/TEST-PLAN.md`, including the check that `rate_limits` holds the visitor's real address.
 
 ## Possible extensions (only if time allows)
 

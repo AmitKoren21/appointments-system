@@ -371,6 +371,21 @@ Run these last, or run `pnpm db:init` afterwards: the other tests expect an almo
 | Production run | Stop dev, `pnpm start`, open `http://localhost:3002` and `/book/demo` | Both pages work; `client/dist/` was rebuilt |
 | Unknown booking link | `http://localhost:3002/book/nope` | "העסק לא נמצא" |
 
+## Vercel
+
+The first rows work before the deployment; the rest only on the public address.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Israel time on a server abroad | `TZ=UTC pnpm start`, open `/book/demo` and choose today | No time that has passed in Israel is offered |
+| Laptop without a secret | Remove `JWT_SECRET` from `server/.env`, `pnpm dev` | A warning in the terminal, and the app works |
+| Vercel without a secret | `node -e "require('./api/index.js')"` without `JWT_SECRET` in the terminal | Stops with `JWT_SECRET is missing` |
+| Business screen online | Open the Vercel address, log in with a real business | The business's own appointments |
+| Wrong password online | Log in with a wrong password | "אימייל או סיסמה שגויים" |
+| Booking online | Open `/book/<slug>` on a phone, not on the home Wi-Fi, and book | "התור נקבע", and it appears in the business screen |
+| Unknown booking link online | `/book/nope` | "העסק לא נמצא" |
+| Real visitor address | Fail to log in once from the phone, then read `rate_limits` in the database | The key holds the phone's address, different from the laptop's |
+
 ## Design and feedback (React + MUI)
 
 | Test | Steps | Expected |

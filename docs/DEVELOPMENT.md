@@ -43,7 +43,7 @@ matching `.env.example` with a placeholder value.
 | --- | --- | --- | --- |
 | `server/.env` | `PORT` | `3002` | port the server listens on |
 | `server/.env` | `DATABASE_URL` | `postgresql://postgres:password@localhost:5432/appointments` | PostgreSQL connection |
-| `server/.env` | `JWT_SECRET` | any long random text | signs login tokens; without it a weak default is used and a warning is printed |
+| `server/.env` | `JWT_SECRET` | any long random text | signs login tokens; without it a weak default is used and a warning is printed. On Vercel it is required |
 | `client/.env` | `API_PORT` | `3002` | where the Vite dev server sends `/api`; must equal `PORT` above. Only used by `pnpm dev` |
 
 ## Scripts
@@ -64,6 +64,28 @@ matching `.env.example` with a placeholder value.
 2. Copy the booking link from the top of the business screen and open it in another tab to book
    as a customer.
 3. The booking shows up on the business screen for that day.
+
+## Deploying to Vercel
+
+Not done yet. Only the owner of the GitHub and Vercel accounts can do it. **Never run `pnpm db:init` while `DATABASE_URL`
+points to Neon: it deletes all the data, also of the online site.**
+
+1. On the laptop: `git pull`, `pnpm install`, `pnpm db:migrate`.
+2. Sign up at [vercel.com/signup](https://vercel.com/signup) with GitHub, on the free Hobby plan.
+3. Open [vercel.com/new](https://vercel.com/new), let Vercel access the repository `appointments-system`, and press Import.
+4. Leave the build settings as they are (they come from `vercel.json`). Under Environment Variables add two, for
+   **Production** only, as type Secret:
+   - `DATABASE_URL`: the value from `server/.env`. The host should contain `-pooler` (Neon: Connect → Connection pooling)
+     and the end should be `?sslmode=verify-full`.
+   - `JWT_SECRET`: a new random value. Create it with
+     `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+5. Press Deploy. After that every merge to `main` deploys by itself.
+6. Run the section "Vercel" in `docs/TEST-PLAN.md`.
+
+A changed variable takes effect only after a new deployment (Deployments → ⋯ → Redeploy). A change that adds a migration
+needs `pnpm db:migrate` from the laptop **before** the merge, because the new code goes online right after it. Every other
+branch gets a preview address; its pages open, but the API answers 500 there, because the variables are for Production only.
+That is on purpose: unfinished code must not touch the real data.
 
 ## Common problems
 
@@ -87,6 +109,7 @@ matching `.env.example` with a placeholder value.
 | Old client version on port 3002 | run `pnpm build` again (or just `pnpm start`) |
 | `[vite] http proxy error ... ECONNREFUSED` | Express isn't running or crashed: look at the `[api]` lines |
 | Blank page, `404 /api.js` in the console | the proxy key in `client/vite.config.mjs` must be `'/api/'` (with the slash), otherwise the client file `api.js` is sent to Express |
+| Vercel: every `/api` request answers 500, `FUNCTION_INVOCATION_FAILED` | open Logs in the Vercel project. `JWT_SECRET is missing`: add it and redeploy. A database error: check `DATABASE_URL` there |
 | Logged out right away | the token is invalid (e.g. `JWT_SECRET` changed); log in again |
 
 ## Git

@@ -7,7 +7,8 @@ paths:
 
 # Dates and times
 
-The system works in Israel time only. There is no time zone conversion anywhere.
+The system works in Israel time only. The only conversion is in `nowDateTime()` (`server/dateTime.js`), which reads
+Israel's clock because Vercel's clock is UTC. Never read the server's local time (`getHours()`, SQL `NOW()`) for a rule.
 
 ## Storage
 

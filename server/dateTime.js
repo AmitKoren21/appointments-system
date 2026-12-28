@@ -1,10 +1,16 @@
-// Date and time helpers for the scheduling code (Israel only, no time zones)
+// Date and time helpers for the scheduling code (Israel time only)
 
-// The current local time as "YYYY-MM-DD HH:MM". The server runs in Israel, so local time is Israel time.
+// Writes a moment as Israel's clock shows it, summer time included, wherever the server runs (Vercel's clock
+// is UTC). Swedish ('sv-SE') is used only because it writes dates as "2027-01-05 10:30", our own format.
+const israelClock = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Jerusalem',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+// The current time in Israel as "YYYY-MM-DD HH:MM"
 function nowDateTime() {
-  const d = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return israelClock.format(new Date());
 }
 
 // Today's date as "YYYY-MM-DD"

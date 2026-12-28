@@ -10,4 +10,8 @@ types.setTypeParser(1114, (value) => value);
 // Pool = a set of connections opened once and reused
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
+// A connection that waits in the pool can be cut from the other side (Neon goes to sleep, the network drops).
+// The pool replaces it by itself, but without this listener Node would stop the whole server.
+pool.on('error', (err) => console.error('Idle database connection closed:', err.message));
+
 module.exports = pool;

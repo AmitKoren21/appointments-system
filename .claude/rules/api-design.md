@@ -1,7 +1,7 @@
 ---
 paths:
   - "server/routes/**/*.js"
-  - "server/server.js"
+  - "server/app.js"
   - "docs/API.md"
 ---
 
@@ -49,7 +49,7 @@ paths:
 
 1. New migration in `server/db/migrations/` that creates the table, with `business_id` (see database rules) + seed rows in `server/initDb.js`.
 2. Router `server/routes/<resource>.js` with `router.use(requireAuth)` and business filtering.
-3. Mount it in `server/server.js`.
+3. Mount it in `server/app.js`.
 4. Error codes in `client/locales/he.js`.
 5. UI: a component in `client/components/` (or a new tab in `Dashboard.jsx`), texts in `he.js`.
 6. Document in `docs/API.md` and `docs/DATABASE.md`.

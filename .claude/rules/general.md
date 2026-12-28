@@ -11,9 +11,10 @@
 - Every new feature or fixed bug adds rows to `docs/TEST-PLAN.md`: the main path and at least one
   error path, with the exact Hebrew message the user should see.
 - Israel only: one time zone (Asia/Jerusalem), no time zone handling.
-- The app runs on the student's laptop. The database is a free Neon project (online), with
+- The app runs on the student's laptop during development and is deployed to Vercel at the end,
+  after the features (see `docs/CHALLENGES.md` #32). The database is a free Neon project (online), with
   Postgres.app as the offline backup; both work by changing only `DATABASE_URL`. Don't add
-  deployment config unless asked.
+  deployment config before that stage unless asked.
 - Planned scope and open items are in `docs/ROADMAP.md`. Check it before building a feature.
 - New dependencies: only when they clearly save work, with the reason in `docs/CHALLENGES.md`.
   `pnpm-workspace.yaml` accepts only versions published at least a day ago; don't turn that off

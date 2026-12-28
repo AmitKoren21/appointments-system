@@ -16,7 +16,7 @@
 | Notifications | No SMS or email |
 | Automated tests | None (not required). Manual test plan in `docs/TEST-PLAN.md` |
 | Time zone | Israel only, no conversion |
-| Demo | The app runs on the laptop |
+| Hosting | The laptop during development; deployed to Vercel at the end, after the features (public HTTPS address, as in the project proposal) |
 | Database | Neon free plan (online). Postgres.app on the laptop is the offline backup |
 | Schema changes | Numbered SQL migrations, run with `pnpm db:migrate`, no data loss |
 | Colors | Teal palette, suits all business types |
@@ -47,8 +47,10 @@
 5. **Business calendar:** daily and weekly view per employee.
 6. **Reports:** income per month, popular services, cancellation rate, load per employee.
 7. **Hardening:** login rate limit (see backend rules).
+8. **Deployment to Vercel:** public HTTPS address, database stays on Neon. Check that "now"
+   (`nowDateTime()` in `server/booking.js`) uses Israel time, because it reads the server clock.
 
 ## Possible extensions (only if time allows)
 
 Customer self-cancellation by link, SMS/email reminders, waiting list, recurring appointments,
-employee logins, online deployment.
+employee logins.

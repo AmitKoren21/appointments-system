@@ -90,10 +90,11 @@ business is open Sunday-Thursday 09:00-19:00, and service 2 is "תספורת ג�
 
 | Test | Steps | Expected |
 | --- | --- | --- |
-| Empty day | `http://localhost:5173/api/public/demo/slots?service_id=2&date=2027-01-05` (Tuesday) | מאיה: every 15 minutes from `09:00` to `18:30`. רון: from `12:00` to `18:30` |
-| Around an appointment | Book רון on that Tuesday at 14:00 for "תספורת גברים", open the address again | `13:30` and `14:30` are in his list; `13:45`, `14:00` and `14:15` aren't. מאיה's list didn't change |
-| Cancelled appointment | Cancel that appointment, open the address again | `13:45`, `14:00` and `14:15` are back |
-| Longer service | The same with `service_id=3` ("צבע", 90 minutes) | Only מאיה (רון doesn't give it), and the last slot is `17:30` |
+| Empty day | `http://localhost:5173/api/public/demo/slots?service_id=2&date=2027-01-05` (Tuesday) | The times are 30 minutes apart, the length of the service. מאיה: from `09:00` to `18:30`. רון: from `12:00` to `18:30` |
+| Around an appointment | Book רון on that Tuesday at 14:00 for "תספורת גברים", open the address again | `13:30` and `14:30` are in his list, `14:00` isn't. מאיה's list didn't change |
+| Counting from the gap | With the 14:00 appointment, open the address with `service_id=1` ("תספורת נשים", 45 minutes) | רון: `12:00`, `12:45`, then `14:30`, `15:15` and on to `18:15`: the count starts again when the appointment ends |
+| Cancelled appointment | Cancel that appointment, open the first address again | `14:00` is back |
+| Longer service | The same with `service_id=3` ("צבע", 90 minutes) | Only מאיה (רון doesn't give it): `09:00`, `10:30`, `12:00`, `13:30`, `15:00`, `16:30` |
 | Day the employee doesn't work | `date=2027-01-07` (Thursday) | רון has `"slots":[]` |
 | Day off | Add a day off for מאיה on 2027-01-05 | מאיה has `"slots":[]` on that date |
 | Closed day | `date=2027-01-09` (Saturday) | Everyone has `"slots":[]` |

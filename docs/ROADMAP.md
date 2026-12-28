@@ -12,7 +12,8 @@
 | Opening hours | Weekly hours per business, one range per day. Limit every booking, also from the business screen |
 | New business setup | Four steps after sign up (hours, services, employees, link), each can be skipped; a reminder stays until done |
 | Employees | Each has their own calendar and gives some of the services. Never deleted, only inactive. A business that works alone adds its owner as an employee |
-| Working hours | Weekly hours per employee + specific days off; slots every 15 minutes. An employee without hours of their own works in all the opening hours. A booking must fit both |
+| Spacing of the free times | By the length of the chosen service, from the start of each free gap (rounded up to :00, :15, :30, :45) |
+| Working hours | Weekly hours per employee + specific days off. An employee without hours of their own works in all the opening hours. A booking must fit both |
 | Cancellations | Only the business cancels. Customers call the business |
 | Notifications | No SMS or email |
 | Automated tests | None (not required). Manual test plan in `docs/TEST-PLAN.md` |

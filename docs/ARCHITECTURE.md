@@ -116,11 +116,14 @@ service on a date, for each employee who gives it. For every employee:
    is today. A closed day, a day off or a past date gives no slots.
 2. `getAppointments()`: the employee's scheduled appointments on that date, sorted by start time.
 3. `findGaps()`: one pass finds the free gaps before, between and after the appointments.
-4. `findSlotsInGap()`: in each gap, a start time every `SLOT_MINUTES = 15` minutes (at :00, :15, :30, :45) while the
-   service still ends inside the gap.
+4. `findSlotsInGap()`: in each gap, start times one service length apart, while the service still ends inside
+   the gap. The first one is the start of the gap, rounded up to :00, :15, :30 or :45 (`ROUND_MINUTES = 15`).
 
 Example: work 09:00-14:00, appointments 10:00-10:45 and 12:00-12:30, a 45-minute service. The gaps are 09:00-10:00,
-10:45-12:00 and 12:30-14:00, so the slots are 09:00, 09:15 · 10:45, 11:00, 11:15 · 12:30, 12:45, 13:00, 13:15.
+10:45-12:00 and 12:30-14:00, so the slots are 09:00 · 10:45 · 12:30, 13:15.
+
+The list is a choice of good times, not every possible one: 11:00 is also free here, and `createAppointment()` would
+accept it.
 
 Complexity: O(n + k) per employee, where n is the employee's appointments that day and k the slots returned. If the
 database has to sort the appointments instead of reading them in order from the index on `(employee_id, start_time)`,

@@ -33,7 +33,8 @@ The system works in Israel time only. There is no time zone conversion anywhere.
   helpers in `server/dateTime.js` (`toMinutes('09:30')` and `toTime(570)`), not with `Date` objects.
   This avoids time zone and daylight-saving surprises and is easy to explain.
 - In SQL, use `timestamp + make_interval(mins => $n)` for "start + duration".
-- Slots start every `SLOT_MINUTES = 15` minutes on the clock (:00, :15, :30, :45), in `server/slots.js`. A service may be longer than one slot.
+- Free times are one service length apart, from the start of each free gap rounded up to :00, :15, :30 or :45
+  (`ROUND_MINUTES = 15` in `server/slots.js`).
 - An appointment fits a free gap when `slot_start + duration <= gap_end`.
 - Compare `"HH:MM"` or `"YYYY-MM-DD HH:MM"` strings only when both have the exact same format;
   otherwise convert to minutes first.

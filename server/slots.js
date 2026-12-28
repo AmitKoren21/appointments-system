@@ -5,7 +5,7 @@ const { nowDateTime, toMinutes, toTime, getWeekday } = require('./dateTime');
 const { getOpeningHours } = require('./openingHours');
 const { getWorkingHours } = require('./workingHours');
 
-const SLOT_MINUTES = 15; // free times are offered at :00, :15, :30 and :45
+const ROUND_MINUTES = 15; // the first time in a gap is rounded up to :00, :15, :30 or :45
 const MINUTES_PER_DAY = 24 * 60;
 
 // Free-slot algorithm (all times are minutes since midnight)
@@ -15,8 +15,8 @@ const MINUTES_PER_DAY = 24 * 60;
 //   1. findWorkRange(): when the employee works on this date. Not working = no slots
 //   2. getAppointments(): their scheduled appointments on this date, sorted by start time
 //   3. findGaps(): one pass over the appointments finds the free gaps before, between and after them
-//   4. findSlotsInGap(): in each gap, a start time every 15 minutes while the service still ends
-//      inside the gap
+//   4. findSlotsInGap(): in each gap, start times one service length apart (09:00, 10:00, 11:00 for a
+//      60-minute service), while the service still ends inside the gap
 // Complexity per employee: O(n + k), where n = appointments of the employee on that date and
 //   k = slots returned. The database returns the appointments sorted; sorting them costs O(n log n)
 //   when it can't read them in order from the index on (employee_id, start_time).
@@ -37,11 +37,12 @@ function findGaps(range, appointments) {
 }
 
 // Step 4. The start times inside one gap. The first one is the gap start rounded up to a quarter of an
-// hour (09:20 -> 09:30), and the last one is the last that lets the service end by the end of the gap.
+// hour (09:20 -> 09:30). Each next one is when the previous one would end, so customers who take them all
+// leave no holes. The last one is the last that lets the service end by the end of the gap.
 function findSlotsInGap(gap, duration) {
   const slots = [];
-  const firstSlot = Math.ceil(gap.start / SLOT_MINUTES) * SLOT_MINUTES;
-  for (let start = firstSlot; start + duration <= gap.end; start += SLOT_MINUTES) {
+  const firstSlot = Math.ceil(gap.start / ROUND_MINUTES) * ROUND_MINUTES;
+  for (let start = firstSlot; start + duration <= gap.end; start += duration) {
     slots.push(start);
   }
   return slots;

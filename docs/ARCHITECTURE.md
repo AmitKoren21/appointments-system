@@ -117,10 +117,31 @@ from there the same change dialog and cancellation as in the appointments tab. A
 
 The calendar loads again when the dates change, after every change on the screen, and each time its tab opens.
 
+## Reports
+
+The reports tab shows a ready period or any two dates, up to a year. `getReports()` in `server/reports.js` returns:
+
+- **Income by month** (`getMonths()`): one `GROUP BY` query. The price is `appointments.price`, never the current price of
+  the service. The system has no payments, so an appointment counts as income once it ended, and as expected income
+  until then. A cancelled one counts as neither.
+- **Cancellation rate**: cancelled appointments out of all the appointments of the range.
+- **Popular services** (`getPopularServices()`): how many appointments each service had, without the cancelled ones.
+- **Occupancy per employee** (`getOccupancy()`): booked minutes out of the minutes that could be booked. The second
+  number uses `findWorkRange()` and `findGaps()` of the free-slot search, with the breaks and without the appointments.
+  Overlapping breaks are counted once, because `findGaps()` merges them. O(d + b log b) per employee, where d is the
+  number of dates and b the number of breaks in them.
+
+Occupancy starts at the first appointment of the employee, so someone who joined later isn't shown as empty before that.
+For an inactive employee it ends at the last one. Past dates use the working hours that are set now, because older hours
+aren't kept.
+
+In the client, `ReportsTab` chooses the dates and loads, `Reports` shows the cards, and `IncomeChart` draws the months with
+`BarChart` of `@mui/x-charts`.
+
 ## Editing a service
 
 An appointment saves what was agreed when it was booked: its end time (so its length) and its price. Editing a service
-changes only the bookings from now on; existing appointments, and later the reports, keep their values. The name is not
+changes only the bookings from now on; existing appointments, and the reports, keep their values. The name is not
 copied, so a corrected name shows everywhere.
 
 ## Employees
@@ -238,7 +259,7 @@ Each page has a tiny entry file that draws one top component inside `<div id="ro
 
 ```
 main.jsx  -> AppProviders -> BusinessApp -> AuthScreen  (no token)
-                                         -> Dashboard   (logged in) -> CalendarTab, AppointmentsTab, CustomersTab, ServicesTab, EmployeesTab, OpeningHoursTab
+                                         -> Dashboard   (logged in) -> CalendarTab, AppointmentsTab, CustomersTab, ServicesTab, EmployeesTab, OpeningHoursTab, ReportsTab
                                                          or SetupWizard (after sign up)
 book.jsx  -> AppProviders -> BookingPage
 ```
@@ -250,7 +271,8 @@ book.jsx  -> AppProviders -> BookingPage
 | `feedback.jsx` | `FeedbackProvider` + `useFeedback()`: `showMessage(text, type)` shows a Snackbar, `confirm(text, label)` opens a Dialog and returns a Promise of true/false |
 | `useSending.js` | Hook for every form: disables the button while the request runs and turns errors into a red message |
 | `api.js` | `api()` fetch helper for both pages, the login token, and the "token expired" handler |
-| `dates.js` | `today()`, `formatTime()`, `formatDate()`, `addDays()`, `hasPassed()` |
+| `dates.js` | `today()`, `formatTime()`, `formatDate()`, `addDays()`, `getMonthStart()`, `formatMonth()`, `hasPassed()` |
+| `money.js` | `formatMoney()`: an amount with ₪ and thousands separators, for the reports |
 | `useCancelAppointment.js` | Hook that cancels an appointment after confirmation, for the day table and the calendar |
 | `employees.js` | Which employees can be booked for a service, used by the booking forms and the change dialog |
 | `useSlots.js` | Hook that loads the free times for a service and an employee on a date, for the booking forms and the change dialog |

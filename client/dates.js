@@ -34,6 +34,18 @@ function addDays(value, days) {
   return toText(new Date(y, m - 1, d + days));
 }
 
+// The first day of a month, counted from the current one: 0 = this month, -1 = the previous one, 1 = the next one
+function getMonthStart(offset) {
+  const d = new Date();
+  return toText(new Date(d.getFullYear(), d.getMonth() + offset, 1));
+}
+
+// "2027-01" -> "01/2027"
+function formatMonth(value) {
+  const [y, m] = value.split('-');
+  return `${m}/${y}`;
+}
+
 // Is this moment ("2027-01-05 10:30:00") already over? Both texts have the same format, so they compare as text.
 function hasPassed(value) {
   const d = new Date();
@@ -41,4 +53,4 @@ function hasPassed(value) {
   return String(value).slice(0, 16) <= `${today()} ${time}`;
 }
 
-export { today, formatTime, formatDate, getWeekday, addDays, hasPassed };
+export { today, formatTime, formatDate, getWeekday, addDays, getMonthStart, formatMonth, hasPassed };

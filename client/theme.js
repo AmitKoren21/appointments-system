@@ -6,6 +6,7 @@ const COLORS = {
   primary: '#134E52',      // header, titles
   primaryDark: '#0D3A3D',  // end of the header gradient
   accent: '#1F8A84',       // buttons, links, focus
+  accentMuted: '#7FBFBA',  // the second color of a chart
   accentLight: '#E3F3F1',  // light highlights
   background: '#F4F7F7',   // page background
   surface: '#FFFFFF',      // cards, fields
@@ -36,7 +37,7 @@ const theme = createTheme({
     background: { default: COLORS.background, paper: COLORS.surface },
     text: { primary: COLORS.text, secondary: COLORS.textMuted },
     divider: COLORS.border,
-    brand: { gradientEnd: COLORS.primaryDark, surfaceMuted: COLORS.surfaceMuted, onDarkMuted: COLORS.onDarkMuted },
+    brand: { gradientEnd: COLORS.primaryDark, surfaceMuted: COLORS.surfaceMuted, accentMuted: COLORS.accentMuted, onDarkMuted: COLORS.onDarkMuted },
   },
   typography: {
     fontFamily: "'Heebo Variable', 'Segoe UI', Arial, sans-serif",

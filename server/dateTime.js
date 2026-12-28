@@ -37,4 +37,11 @@ function getWeekday(date) {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-module.exports = { nowDateTime, today, toMinutes, toTime, addDays, getWeekday };
+// The dates from the first to the last, including both
+function listDates(from, to) {
+  const dates = [];
+  for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date);
+  return dates;
+}
+
+module.exports = { nowDateTime, today, toMinutes, toTime, addDays, getWeekday, listDates };

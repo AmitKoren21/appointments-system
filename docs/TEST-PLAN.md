@@ -198,6 +198,26 @@ Run after `pnpm db:init` and `pnpm db:demo`, so there are weeks of appointments.
 | Data separation | A second business opens its calendar | None of the first business's appointments or employees |
 | Phone | 360px width | The grid scrolls sideways inside its card; the page doesn't |
 
+## Reports
+
+Run after `pnpm db:init` and `pnpm db:demo`, so there are weeks of appointments.
+
+| Test | Steps | Expected |
+| --- | --- | --- |
+| Opens | Click the דוחות tab | "חצי שנה" is chosen; four totals, a bar for each of six months with a table under it, the services and the employees |
+| Period | Click החודש, חודש שעבר, שנה | The two dates change to whole months, and all the numbers with them |
+| Any dates | Choose "מתאריך" and "עד תאריך" | The numbers are of these dates only, and no period is marked |
+| Bar details | Hover over a bar | The month, הכנסות and הכנסות צפויות, the same as in the table |
+| Cancel | Cancel a future appointment, come back to דוחות | הכנסות צפויות goes down by its price, and שיעור ביטולים goes up |
+| Changed price | Change the price of a service, come back to דוחות | The income doesn't change |
+| Day off | Add a day off to an employee this month | The hours they could be booked go down, and their occupancy goes up |
+| End before start | חודש שעבר, then choose a "מתאריך" in this month | Red message "תאריך הסיום צריך להיות אחרי תאריך ההתחלה, ועד שנה ממנו", and no old numbers |
+| More than a year | Choose dates more than 366 days apart | The same message |
+| New business | A new business, skip the setup, open דוחות | Zeros everywhere, "עוד אין שירותים." and "עוד אין עובדים." |
+| Bad date (API) | GET `/api/reports?from=2026-02-31&to=2026-03-01` with the token | 400 `DATE_INVALID` |
+| Data separation | A second business opens its reports | None of the first business's income, services or employees |
+| Phone | 360px width | The totals are two in a row; only the table scrolls sideways inside its frame |
+
 ## Public booking page (`/book/demo`)
 
 | Test | Steps | Expected |

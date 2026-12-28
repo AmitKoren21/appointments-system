@@ -10,13 +10,14 @@ import AppointmentsTab from './AppointmentsTab.jsx';
 import CalendarTab from './CalendarTab.jsx';
 import CustomersTab from './CustomersTab.jsx';
 import EmployeesTab from './EmployeesTab.jsx';
+import ReportsTab from './ReportsTab.jsx';
 import ServicesTab from './ServicesTab.jsx';
 import BookingLinkBar from './BookingLinkBar.jsx';
 import OpeningHoursTab from './OpeningHoursTab.jsx';
 import SetupReminder from './SetupReminder.jsx';
 import SetupWizard from './SetupWizard.jsx';
 
-const TAB_NAMES = ['calendar', 'appointments', 'customers', 'services', 'employees', 'hours'];
+const TAB_NAMES = ['calendar', 'appointments', 'customers', 'services', 'employees', 'hours', 'reports'];
 
 // Tabs drawn on the dark header: white text, white underline
 const tabsStyle = {
@@ -102,6 +103,9 @@ function Dashboard({ isNewBusiness, onLogout }) {
           </Box>
           <Box hidden={tab !== 'hours'}>
             {openingHours && <OpeningHoursTab openingHours={openingHours} onSaved={refresh} />}
+          </Box>
+          <Box hidden={tab !== 'reports'}>
+            <ReportsTab isShown={tab === 'reports'} version={version} />
           </Box>
         </Container>
       )}

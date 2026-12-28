@@ -3,39 +3,53 @@ import { Card, CardContent, Grid, TableCell, TableRow, Typography } from '@mui/m
 import { formatMonth } from '../dates.js';
 import { t } from '../i18n.js';
 import { formatMoney } from '../money.js';
-import BarList from './BarList.jsx';
+import HorizontalBars from './HorizontalBars.jsx';
 import IncomeChart from './IncomeChart.jsx';
 import ListTable from './ListTable.jsx';
 
 const MINUTES_PER_HOUR = 60;
+const FULL_PERCENT = 100;
+const OCCUPANCY_TICKS = [0, 50, FULL_PERCENT]; // the scale under the occupancy chart, in percent
 const MONTH_HEADERS = ['month', 'income', 'expectedIncome', 'appointments', 'cancelled', 'cancellationRate'].map((key) => t(`reports.${key}`));
+const EMPLOYEE_HEADERS = ['employee', 'bookedHours', 'availableHours'].map((key) => t(`reports.${key}`));
 
 // (1, 8) -> 13. No appointments at all is 0, not a division by zero.
 function getPercent(part, whole) {
-  return whole === 0 ? 0 : Math.round((part / whole) * 100);
+  return whole === 0 ? 0 : Math.round((part / whole) * FULL_PERCENT);
 }
 
-const getCancellationRate = (row) => `${getPercent(row.cancelled_count, row.appointments_count)}%`;
+const formatPercent = (percent) => `${percent}%`;
+const getCancellationRate = (row) => formatPercent(getPercent(row.cancelled_count, row.appointments_count));
 
-// The services as bars: the most booked one is a full bar, and the others are compared to it
-function getServiceBars(services) {
-  const most = services[0]?.appointments_count ?? 0; // the server sorts them, the most booked first
-  return services.map((s) => ({
-    id: s.id, name: s.name, value: t('reports.serviceCount', { n: s.appointments_count }),
-    percent: getPercent(s.appointments_count, most),
-  }));
+// The services for the chart: how many appointments each one had
+function getServiceItems(services) {
+  return services.map((s) => ({ id: s.id, name: s.name, value: s.appointments_count }));
 }
 
-// The employees as bars: booked time out of the time they could be booked
-function getEmployeeBars(employees) {
-  const toHours = (minutes) => Math.round(minutes / MINUTES_PER_HOUR);
-  return employees.map((e) => {
-    const percent = getPercent(e.booked_minutes, e.available_minutes);
-    const value = e.available_minutes === 0
-      ? t('reports.noWorkingHours')
-      : t('reports.occupancyValue', { percent, booked: toHours(e.booked_minutes), available: toHours(e.available_minutes) });
-    return { id: e.id, name: e.full_name, value, percent };
-  });
+// How busy an employee is, in percent, or null when they have no working hours in these dates
+function getOccupancy(employee) {
+  return employee.available_minutes === 0 ? null : getPercent(employee.booked_minutes, employee.available_minutes);
+}
+
+const toHours = (minutes) => Math.round(minutes / MINUTES_PER_HOUR);
+
+// The chart of how busy each employee is, and under it a table with the hours
+function Occupancy({ employees }) {
+  const items = employees.map((e) => ({ id: e.id, name: e.full_name, value: getOccupancy(e) }));
+  return (
+    <>
+      <HorizontalBars items={items} label={t('reports.occupancy')} formatValue={formatPercent} ticks={OCCUPANCY_TICKS} />
+      <ListTable headers={EMPLOYEE_HEADERS}>
+        {employees.map((e) => (
+          <TableRow key={e.id} hover>
+            <TableCell>{e.full_name}</TableCell>
+            <TableCell>{toHours(e.booked_minutes)}</TableCell>
+            <TableCell>{e.available_minutes === 0 ? t('reports.noWorkingHours') : toHours(e.available_minutes)}</TableCell>
+          </TableRow>
+        ))}
+      </ListTable>
+    </>
+  );
 }
 
 // One big number with its name
@@ -92,12 +106,12 @@ function Reports({ reports: { totals, months, services, employees } }) {
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <ReportCard title={t('reports.servicesTitle')} hint={t('reports.servicesHint')}>
-          {services.length === 0 ? <Typography>{t('reports.noServices')}</Typography> : <BarList items={getServiceBars(services)} />}
+          {services.length === 0 ? <Typography>{t('reports.noServices')}</Typography> : <HorizontalBars items={getServiceItems(services)} label={t('reports.keptAppointments')} />}
         </ReportCard>
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <ReportCard title={t('reports.employeesTitle')} hint={t('reports.employeesHint')}>
-          {employees.length === 0 ? <Typography>{t('reports.noEmployees')}</Typography> : <BarList items={getEmployeeBars(employees)} />}
+          {employees.length === 0 ? <Typography>{t('reports.noEmployees')}</Typography> : <Occupancy employees={employees} />}
         </ReportCard>
       </Grid>
     </Grid>

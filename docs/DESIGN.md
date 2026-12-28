@@ -44,7 +44,7 @@ see `docs/CHALLENGES.md` #23 and #24.)
 | `CalendarGrid` | Calendar tab | `react-big-calendar` in our colors: light teal appointments, grey when they ended, orange when they are in a blocked time; grey background for breaks, days off and hours without work. 15 minutes = 18px. On a phone it scrolls sideways inside its card |
 | `AppointmentDetailsDialog` | Calendar tab | Small `Dialog` with the details, an orange `Alert` if the time is blocked now, and the change and cancel buttons |
 | `IncomeChart` | Reports tab | MUI X `BarChart`, right to left: a bar per month, income in the accent color and expected income above it in a lighter one. Details on hover, and the same numbers in a table under it |
-| `BarList` | Reports tab | Name, value and an MUI `LinearProgress`, for the services and the employees |
+| `HorizontalBars` | Reports tab | MUI X `BarChart` with horizontal bars, right to left: the name on the right and the value at the end of each bar, for the services and the employees. Occupancy has a scale from 0% to 100% and a table with the hours under it |
 | `ChangeAppointmentDialog` | Appointments tab | `Dialog` with service, employee, date, free times and notes; the price and length under the service; full screen on a phone |
 | `CustomerHistoryDialog` | Customers tab | Wide `Dialog` with a `ListTable`, newest first; full screen on a phone |
 | `StatusChip` | Appointments, customer history | Green "מתוכנן", grey "הסתיים" (the end time has passed), outlined grey "בוטל"; a cancelled row is struck through except the chip |

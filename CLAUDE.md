@@ -26,7 +26,7 @@ In dev, open Vite at `http://localhost:5173`; it forwards `/api` to Express on `
 - Auth: `bcryptjs` (password hashes) + `jsonwebtoken` (JWT in `Authorization: Bearer`)
 - Client: React + MUI (Material UI) in `client/`, plain JavaScript with JSX (no TypeScript); dates
   are chosen with the MUI X pickers (`@mui/x-date-pickers` + `dayjs`); the calendar is `react-big-calendar`, the
-  income chart is `@mui/x-charts`
+  charts of the reports are `@mui/x-charts`
 - Vite (+ `@vitejs/plugin-react`): dev server with hot reload (proxies `/api/` to Express) and the
   production build into `client/dist/`
 - In production one Express server serves the API and the built client from `client/dist/`

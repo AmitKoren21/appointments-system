@@ -135,8 +135,8 @@ Occupancy starts at the first appointment of the employee, so someone who joined
 For an inactive employee it ends at the last one. Past dates use the working hours that are set now, because older hours
 aren't kept.
 
-In the client, `ReportsTab` chooses the dates and loads, `Reports` shows the cards, and `IncomeChart` draws the months with
-`BarChart` of `@mui/x-charts`.
+In the client, `ReportsTab` chooses the dates and loads, `Reports` shows the cards, and `IncomeChart` (the months) and
+`HorizontalBars` (the services and the employees) draw them with `BarChart` of `@mui/x-charts`.
 
 ## Editing a service
 

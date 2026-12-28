@@ -1,16 +1,23 @@
-// Services tab: add or edit a service, and the list of services with duration and price.
+// Services tab: add or edit a service, and the list of services with duration, price and active / hidden.
 // Also used in the services step of the setup.
 import { useEffect, useState } from 'react';
-import { Button, Card, CardContent, Stack, TableCell, TableRow, TextField, Typography } from '@mui/material';
+import {
+  Button, Card, CardContent, Chip, Stack, TableCell, TableRow, TextField, Typography,
+} from '@mui/material';
 import { api } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
 import useSending from '../useSending.js';
 import ListTable from './ListTable.jsx';
 
-const EMPTY_FORM = { id: null, name: '', duration_minutes: '', price: '' };
+const EMPTY_FORM = { id: null, name: '', duration_minutes: '', price: '', active: true };
 const DURATION_STEP = 5; // minutes
 const PRICE_STEP = 0.01; // one agora
+
+// Sends all the fields of an existing service
+function updateService({ id, name, duration_minutes, price, active }) {
+  return api(`/api/services/${id}`, { method: 'PUT', body: JSON.stringify({ name, duration_minutes, price, active }) });
+}
 
 // Add / edit form. editing: the service being edited, or null for "add".
 function ServiceForm({ editing, onSaved, onCancelEdit }) {
@@ -28,9 +35,8 @@ function ServiceForm({ editing, onSaved, onCancelEdit }) {
   const submit = (e) => {
     e.preventDefault();
     send(async () => {
-      const body = JSON.stringify({ name: form.name, duration_minutes: form.duration_minutes, price: form.price });
-      if (form.id) await api(`/api/services/${form.id}`, { method: 'PUT', body });
-      else await api('/api/services', { method: 'POST', body });
+      if (form.id) await updateService(form);
+      else await api('/api/services', { method: 'POST', body: JSON.stringify(form) });
       showMessage(form.id ? t('services.updated') : t('services.added'));
       setForm(EMPTY_FORM);
       onSaved();
@@ -66,10 +72,45 @@ function ServiceForm({ editing, onSaved, onCancelEdit }) {
   );
 }
 
-// services: the business's services (loaded by Dashboard, null until loaded). onChange: reload after a change.
+// One row of the list
+function ServiceRow({ service, onEdit, onToggleActive }) {
+  const { name, duration_minutes, price, active } = service;
+  return (
+    <TableRow hover>
+      <TableCell>{name}</TableCell>
+      <TableCell>{t('common.minutes', { n: duration_minutes })}</TableCell>
+      <TableCell>₪{Number(price)}</TableCell>
+      <TableCell>
+        <Chip
+          size="small" label={active ? t('services.active') : t('services.inactive')}
+          color={active ? 'success' : 'default'} variant={active ? 'filled' : 'outlined'}
+        />
+      </TableCell>
+      <TableCell>
+        <Button size="small" onClick={() => onEdit(service)}>{t('common.edit')}</Button>
+        <Button size="small" color={active ? 'error' : 'primary'} onClick={() => onToggleActive(service)}>
+          {active ? t('services.deactivate') : t('services.activate')}
+        </Button>
+      </TableCell>
+    </TableRow>
+  );
+}
+
+// services: the business's services, active and hidden (loaded by Dashboard, null until loaded). onChange: reload after a change.
 function ServicesTab({ services, onChange }) {
+  const { showMessage, confirm } = useFeedback();
   const [editing, setEditing] = useState(null);
   const saved = () => { setEditing(null); onChange(); };
+
+  // Services are never deleted, because past appointments and the reports point to them
+  const toggleActive = async (service) => {
+    if (service.active && !(await confirm(t('services.confirmDeactivate'), t('services.confirmDeactivateButton')))) return;
+    try {
+      await updateService({ ...service, active: !service.active });
+      showMessage(service.active ? t('services.deactivated') : t('services.activated'));
+      saved(); // also closes the edit form, which may hold the old status
+    } catch (err) { showMessage(err.message, 'error'); }
+  };
 
   return (
     <>
@@ -79,17 +120,12 @@ function ServicesTab({ services, onChange }) {
         <CardContent sx={{ p: 3 }}>
           <Typography variant="h2">{t('services.listTitle')}</Typography>
           <ListTable
-            headers={[t('services.name'), t('services.duration'), t('services.price'), '']}
+            headers={[t('services.name'), t('services.duration'), t('services.price'), t('services.status'), '']}
             isEmpty={services?.length === 0}
             emptyText={t('services.empty')}
           >
             {services?.map((s) => (
-              <TableRow key={s.id} hover>
-                <TableCell>{s.name}</TableCell>
-                <TableCell>{t('common.minutes', { n: s.duration_minutes })}</TableCell>
-                <TableCell>₪{Number(s.price)}</TableCell>
-                <TableCell><Button size="small" onClick={() => setEditing(s)}>{t('common.edit')}</Button></TableCell>
-              </TableRow>
+              <ServiceRow key={s.id} service={s} onEdit={setEditing} onToggleActive={toggleActive} />
             ))}
           </ListTable>
         </CardContent>

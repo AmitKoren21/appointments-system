@@ -69,7 +69,7 @@ async function loadEmployees(client, businessId) {
     `SELECT e.id, json_agg(json_build_object('id', s.id, 'duration', s.duration_minutes)) AS services
      FROM employees e
      JOIN employee_services es ON es.employee_id = e.id
-     JOIN services s ON s.id = es.service_id
+     JOIN services s ON s.id = es.service_id AND s.active
      WHERE e.business_id = $1 AND e.active AND e.full_name = ANY($2)
      GROUP BY e.id ORDER BY e.id`,
     [businessId, DEMO_EMPLOYEES.map((employee) => employee.fullName)]

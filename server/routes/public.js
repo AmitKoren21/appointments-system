@@ -16,7 +16,7 @@ async function findBusiness(slug) {
   return result.rows[0];
 }
 
-// GET /api/public/:slug - business name, services, active employees (with their hours and days off)
+// GET /api/public/:slug - business name, active services, active employees (with their hours and days off)
 // and opening hours, for the booking page. A service that no active employee gives can't be booked, so it isn't sent.
 router.get('/:slug', async (req, res, next) => {
   try {
@@ -24,7 +24,7 @@ router.get('/:slug', async (req, res, next) => {
     if (!business) return res.status(404).json({ error: 'BUSINESS_NOT_FOUND' });
 
     const allServices = await pool.query(
-      'SELECT id, name, duration_minutes, price FROM services WHERE business_id = $1 ORDER BY name',
+      'SELECT id, name, duration_minutes, price FROM services WHERE business_id = $1 AND active ORDER BY name',
       [business.id]
     );
     const allEmployees = await getEmployees(pool, business.id);

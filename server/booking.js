@@ -19,16 +19,19 @@ async function findAppointment(db, businessId, appointmentId, { lock = false } =
   return result.rows[0];
 }
 
-// The length and price for a booking: { duration_minutes, price }, or undefined if it isn't a service of
-// this business. appointment: the one being changed, or null for a new booking. While it stays with the same
-// service it keeps the length and price it was booked with, even if the service was edited since.
+// The length and price for a booking: { duration_minutes, price }, or { status, error } if it isn't a service
+// of this business or it is hidden. appointment: the one being changed, or null for a new booking. While it stays with the same
+// service it keeps the length and price it was booked with, even if the service was edited or hidden since.
 async function getLengthAndPrice(db, businessId, serviceId, appointment) {
   if (appointment && appointment.service_id === Number(serviceId)) return appointment;
   const result = await db.query(
-    'SELECT duration_minutes, price FROM services WHERE id = $1 AND business_id = $2',
+    'SELECT duration_minutes, price, active FROM services WHERE id = $1 AND business_id = $2',
     [serviceId, businessId]
   );
-  return result.rows[0];
+  const service = result.rows[0];
+  if (!service) return { status: 404, error: 'SERVICE_NOT_FOUND' };
+  if (!service.active) return { status: 409, error: 'SERVICE_INACTIVE' };
+  return service;
 }
 
 // Checks that the employee belongs to this business, is active, and gives the service.
@@ -140,7 +143,7 @@ async function createAppointment({ businessId, employeeId, customerId, newCustom
     await client.query('SELECT pg_advisory_xact_lock($1)', [employeeId]);
 
     const service = await getLengthAndPrice(client, businessId, serviceId, null);
-    if (!service) return refuse(client, 404, 'SERVICE_NOT_FOUND');
+    if (service.error) return refuse(client, service.status, service.error);
     const { duration_minutes: duration, price } = service;
     const problem = await checkBooking(client, {
       businessId, employeeId, serviceId, startTime, duration, ignoredId: null,
@@ -173,7 +176,7 @@ async function applyChange(client, { businessId, appointmentId, employeeId, serv
   // Then the calendar the appointment moves to, exactly like a new booking
   await client.query('SELECT pg_advisory_xact_lock($1)', [employeeId]);
   const service = await getLengthAndPrice(client, businessId, serviceId, current);
-  if (!service) return { status: 404, error: 'SERVICE_NOT_FOUND' };
+  if (service.error) return service;
   const { duration_minutes: duration, price } = service;
 
   // Only the notes changed: the time was already approved, so a day off added since doesn't block it

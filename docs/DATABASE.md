@@ -81,6 +81,9 @@ No login; identified by phone within a business.
 | name | VARCHAR(100) | |
 | duration_minutes | INTEGER | CHECK > 0 |
 | price | NUMERIC(8,2) | CHECK >= 0 |
+| active | BOOLEAN | default TRUE; FALSE = hidden, no new bookings. Services are never deleted |
+
+Migration 008 added `active`; all the existing services stayed active.
 
 ### employees
 No login. Each employee has their own calendar.

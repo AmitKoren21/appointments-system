@@ -49,6 +49,9 @@ There are two kinds of users:
     of the server.
   - An email is counted together with the address, so a stranger can't lock a business owner out from elsewhere.
   - `req.ip` is the visitor's address. On Vercel it comes from `X-Forwarded-For` (`trust proxy` in `server/server.js`).
+- **Change password** (`PATCH /api/auth/password`) needs the current password too, so somebody who finds the screen open
+  can't take over the account. Wrong tries use the same counters as the login. A wrong current password answers 400 and
+  not 401, because the client logs out on every 401. Tokens already given stay valid until they expire (7 days).
 - Customers never log in. The public routes (`/api/public/...`) don't use `requireAuth`.
 
 ## Multi-tenancy
@@ -67,7 +70,7 @@ All new bookings, from the business screen and from the public page, go through
 2. `pg_advisory_xact_lock(employeeId)`: only one booking per employee runs at a time, so two
    customers who pick the same slot at the same moment can't both succeed. Bookings with other
    employees don't wait. The lock is released automatically at `COMMIT` / `ROLLBACK`.
-3. Read the length and price of the service (only from this business's services).
+3. Read the length and price of the service (only from this business's active services).
 4. Check the employee (`checkEmployee()`): belongs to this business, is active, and gives the service.
 5. Check the opening hours (`isInsideOpeningHours()` in `server/openingHours.js`): the whole
    appointment must fit between opening and closing of that weekday. No hours set = no limit.
@@ -153,6 +156,14 @@ and `OccupancyRings` (a `Gauge` per employee, because their percentages don't ad
 An appointment saves what was agreed when it was booked: its end time (so its length) and its price. Editing a service
 changes only the bookings from now on; existing appointments, and the reports, keep their values. The name is not
 copied, so a corrected name shows everywhere.
+
+## Hiding a service
+
+A service is never deleted, because past appointments point to it. It becomes inactive (`services.active`), like an
+employee. `getLengthAndPrice()` in `server/booking.js` refuses a hidden service, and both the booking and the free-slot
+search use it, so they can't disagree. An appointment already booked keeps its hidden service and can still move to another
+time, but no appointment can move to a hidden service. The booking forms list only active services; the employees tab
+marks a hidden one with "(לא פעיל)", because the employee will give it again when it is activated.
 
 ## Employees
 
@@ -286,6 +297,8 @@ book.jsx  -> AppProviders -> BookingPage
 | `percent.js` | `getPercent()`, `formatPercent()`: a part of a whole in percent, 0 when the whole is 0 |
 | `useCancelAppointment.js` | Hook that cancels an appointment after confirmation, for the day table and the calendar |
 | `employees.js` | Which employees can be booked for a service, used by the booking forms and the change dialog |
+| `services.js` | `getServiceLabel()`: the name of a service, with a note when it is hidden |
+| `password.js` | `MIN_PASSWORD_LENGTH`, for sign up and for changing the password |
 | `useSlots.js` | Hook that loads the free times for a service and an employee on a date, for the booking forms and the change dialog |
 | `bookingHours.js` | Text with the hours that can be booked for an employee on a date |
 | `components/*.jsx` | One component per screen or reusable part (`PageHeader`, `ListTable`) |

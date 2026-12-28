@@ -20,7 +20,12 @@ Add a row for each new feature.
 | Not registered yet | Log in with `new@example.com` / `123456` → click להרשמה in the blue hint | Red "אימייל או סיסמה שגויים", blue hint "עוד לא נרשמתם? אפשר לפתוח חשבון חדש עם האימייל הזה."; the sign-up card opens with `new@example.com` already filled in, and the red message disappears |
 | Hint does not leak | Log in with `demo@example.com` / `wrong` | The same blue hint appears as for an unknown email (the server does not reveal which emails exist) |
 | Hint only after failure | Open the login card, or switch to sign up and back | No blue hint until a login fails |
-| Log out | Click יציאה, refresh | Login screen stays |
+| Change the password | החשבון שלי → שינוי סיסמה: `123456`, then `abcdef` twice → שמירת הסיסמה | Green "הסיסמה שונתה"; after logging out `123456` shows "אימייל או סיסמה שגויים" and `abcdef` logs in. Change it back |
+| Wrong current password | The same dialog with a wrong current password | "הסיסמה הנוכחית שגויה"; the dialog stays open and the business stays logged in |
+| New passwords differ | Type two different new passwords | "שתי הסיסמאות החדשות לא זהות" |
+| New password too short | New password `123` | The browser rejects it; the API answers 400 `PASSWORD_TOO_SHORT` ("הסיסמה צריכה להכיל לפחות 6 תווים") |
+| Guessing the current password | A wrong current password 5 times, then the correct one | "יותר מדי ניסיונות. אפשר לנסות שוב בעוד 15 דק'"; the login screen is blocked too for this email from this computer |
+| Log out | Click החשבון שלי → יציאה, refresh | Login screen stays |
 | Invalid token | Set `localStorage.token` to garbage, refresh | Back to login screen |
 | Data separation | Sign up a 2nd business | It sees no customers/services/appointments of the demo business |
 
@@ -267,6 +272,11 @@ Run after `pnpm db:init` and `pnpm db:demo`, so there are weeks of appointments.
 | Customer without appointments | היסטוריה on a new customer | "עוד אין תורים ללקוח הזה" |
 | History of another business (API) | A second business: GET `/api/customers/1/appointments` | 404 `CUSTOMER_NOT_FOUND` ("הלקוח לא נמצא") |
 | No services | Sign up a new business, open שירותים | The list shows "עוד אין שירותים", not an empty table |
+| Hide a service | שירותים: השבתה on פן → "השבתת השירות" | Green "השירות הושבת", grey "לא פעיל"; פן isn't on `/book/demo` or in the new appointment form, and its existing appointments and the reports still show it |
+| Hidden while chosen | Choose פן in the new appointment form, hide it in the services tab, go back | The service is empty again and has to be chosen |
+| Hidden while a customer books | Open `/book/demo` and choose פן and a time, hide it in another window, then book | "אי אפשר לקבוע תור לשירות הזה כרגע" |
+| Appointment of a hidden service | שינוי on an appointment of פן after hiding it | "פן (לא פעיל)" is chosen, and the appointment can move to another time; other appointments don't offer פן |
+| Show it again | הפעלה on פן | Green "השירות פעיל"; it can be booked again, with the same employees |
 
 ## Server robustness
 
@@ -310,6 +320,7 @@ These run in the terminal, so the messages are in English.
 | Upgrade to breaks | A database after 004 with appointments → `pnpm db:migrate` | `Running 005_breaks.sql`; all employees and appointments are unchanged, and nobody has breaks |
 | Run again | `pnpm db:migrate` once more | `Database is already up to date` |
 | Empty database | New database in `DATABASE_URL` → `pnpm db:migrate` | All the tables are created, with no demo data |
+| Upgrade to hidden services | A database after 007 with services → `pnpm db:migrate` | `Running 008_service_active.sql`; every service is "פעיל" |
 | Bad migration | Add `999_bad.sql` with `CREATE TABLE oops (;` → `pnpm db:migrate`, then delete the file | `Migration failed, nothing was changed: syntax error at or near ";"`, and no new table |
 | Start over | `pnpm db:init` | All migrations run, then `Database created successfully`; the demo login works |
 

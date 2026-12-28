@@ -4,11 +4,11 @@ import { Alert, Button, Card, CardContent, Container, Link, Stack, TextField, Ty
 import { api, saveToken } from '../api.js';
 import { useFeedback } from '../feedback.jsx';
 import { t } from '../i18n.js';
+import { MIN_PASSWORD_LENGTH } from '../password.js';
 import useSending from '../useSending.js';
 import PageHeader from './PageHeader.jsx';
 
 const EMPTY_FORM = { name: '', email: '', password: '', slug: '' };
-const MIN_PASSWORD_LENGTH = 6;
 const SLUG_PATTERN = '[a-z0-9\\-]{3,30}';
 
 // onLogin(isSignup): called after the token is saved
